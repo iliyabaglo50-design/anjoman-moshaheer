@@ -145,6 +145,31 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  .panel{padding:10px}
 }
 @media(min-width:761px){.mobile-brandbar,.mobile-nav{display:none!important}}
+
+/* Full-width canvas: prevent the app from being constrained by centered containers. */
+html,body{width:100%;min-width:0}
+#appShell{width:100%;max-width:none;min-width:0;grid-template-columns:260px minmax(0,1fr)}
+#appShell>main{width:100%;max-width:none;min-width:0;margin:0}
+@media(max-width:760px){
+ #appShell{display:block!important;width:100%!important;max-width:none!important;min-height:100vh}
+ #appShell>main{display:block;width:100%!important;max-width:none!important;min-width:0;margin:0!important;padding:10px 0 24px!important}
+ #appShell>main>.mobile-brandbar,#appShell>main>.topbar{width:calc(100% - 24px)!important;margin-left:12px!important;margin-right:12px!important}
+ #appShell>main>.mobile-nav{width:100vw!important;max-width:100vw!important;margin-left:calc(50% - 50vw)!important;margin-right:calc(50% - 50vw)!important;padding-left:clamp(14px,4vw,24px)!important;padding-right:clamp(14px,4vw,24px)!important}
+ #appShell>main>.view{display:none;width:100%!important;max-width:none!important;min-width:0;padding:0 12px!important;margin:0!important}
+ #appShell>main>.view.active{display:block;width:100%!important}
+ #appShell>main>.view>*{max-width:none;min-width:0}
+ #appShell>main>.view>.hero,#appShell>main>.view>.panel,#appShell>main>.view>.grid,#appShell>main>.view>.two,
+ #appShell>main>.view>.member-grid,#appShell>main>.view>.searchbar,#appShell>main>.view>.table-wrap,
+ #appShell>main>.view>.notice{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important}
+ #appShell>main>.view>.grid{margin-top:10px!important;margin-bottom:13px!important}
+ #appShell>main>.view>.two{gap:10px}
+ #appShell>main>.view>.two>.panel{width:100%!important;margin:0!important}
+ #appShell>main>.view>.panel{margin-top:0!important;margin-bottom:11px!important}
+ #appShell>main>.view>.hero{margin-top:0!important;margin-bottom:12px!important}
+ #appShell>main>.view .table-wrap{width:100%!important;max-width:100%!important}
+ #appShell>main>.view .member-grid{width:100%!important}
+}
+
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
