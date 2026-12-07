@@ -43,57 +43,70 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
 @media(max-width:760px){.shell{display:block}.sidebar{height:auto;position:relative;padding:12px;border-left:0;border-bottom:1px solid var(--line)}.brand{padding:5px 8px 12px}.nav-list{display:flex;overflow:auto;gap:5px}.nav-label,.side-foot{display:none}.nav{white-space:nowrap;width:auto;padding:9px 11px}.nav .ico{width:auto}main{padding:18px 13px}.topbar{align-items:flex-start}.top-actions .pill{display:none}.two{grid-template-columns:1fr}.member-grid{grid-template-columns:1fr}.hero{padding:20px}.hero-mark{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px;min-height:100px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:90px 1fr 30px}}
 
-/* Responsive layouts: desktop sidebar on wide screens; orderly mobile feature grid. */
-.mobile-nav{display:none}
+/* Responsive system: desktop sidebar + clean mobile header and equal feature tiles. */
+.mobile-brandbar,.mobile-nav{display:none}
 @media(max-width:760px){
  html,body{width:100%;overflow-x:hidden}
  .shell{display:block;min-height:100vh}
- .sidebar{height:auto;position:relative;z-index:2;padding:8px 13px;border:0;border-bottom:1px solid #2b3d56;background:rgba(8,16,30,.98)}
- .brand{padding:2px 3px;gap:10px}
- .brand .logo{width:38px;height:38px;border-radius:12px;font-size:19px}
- .brand b{font-size:14px}.brand small{font-size:10px}
- .sidebar>.nav-label,.sidebar>.nav-list,.sidebar>button.nav,.sidebar>.side-foot{display:none!important}
- main{width:100%;max-width:100%;min-width:0;margin:0;padding:14px 12px 25px}
- .topbar{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;padding:2px 1px 12px;border-bottom:1px solid #263850}
- .topbar>div:first-child{min-width:0}
- .topbar .eyebrow{font-size:9px;white-space:nowrap}
- .topbar h1{font-size:18px;line-height:1.45;margin-top:3px}
- .top-actions{display:flex;flex-direction:column;align-items:stretch;gap:5px;flex:0 0 auto}
+ .sidebar{display:none!important}
+ main{width:100%;max-width:100%;min-width:0;margin:0;padding:12px 12px 24px}
+ .mobile-brandbar{
+  display:flex;align-items:center;gap:10px;width:100%;
+  min-height:58px;padding:8px 10px;margin-bottom:12px;
+  background:linear-gradient(110deg,#172b44,#101d30);
+  border:1px solid #2b3e59;border-radius:13px;
+ }
+ .mobile-brand-mark{
+  flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;
+  border-radius:11px;background:linear-gradient(135deg,#f8d887,#a87836);
+  color:#172033;font-size:21px;font-weight:900
+ }
+ .mobile-brand-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+ .mobile-brand-copy b{font-size:13px;color:#f2f5fb}
+ .mobile-brand-copy small{font-size:10px;color:#9eafc6}
+ .topbar{
+  display:flex;flex-direction:row;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:8px;margin:0 0 12px;padding:0 2px 11px;
+  border-bottom:1px solid #293b54
+ }
+ .topbar>div:first-child{min-width:0;flex:1}
+ .topbar .eyebrow{display:none}
+ .topbar h1{font-size:17px;line-height:1.5;margin:0}
+ .top-actions{display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto}
  .top-actions .pill{display:none!important}
- .top-actions .btn{min-height:32px;padding:6px 9px;font-size:10px;white-space:nowrap}
+ .top-actions .btn{min-height:34px;padding:7px 9px;font-size:10px;white-space:nowrap}
  .mobile-nav{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  direction:rtl;gap:9px;width:100%;margin:0 0 16px;padding:12px;
-  background:linear-gradient(145deg,#142138,#101a2b);
-  border:1px solid #2b3e59;border-radius:16px;
-  box-shadow:0 8px 22px #0002;overflow:visible
+  direction:rtl;gap:8px;width:100%;margin:0 0 16px;padding:10px;
+  background:#111e31;border:1px solid #293d59;border-radius:15px;
+  box-shadow:0 5px 16px #0002;overflow:visible
  }
  .mobile-nav .mobile-nav-item{
-  width:100%;height:76px;min-width:0;min-height:76px;margin:0;padding:8px 4px;
+  width:100%;height:78px;min-width:0;min-height:78px;margin:0;padding:7px 3px;
   display:flex;flex-direction:column;justify-content:center;align-items:center;
-  gap:6px;border:1px solid #2b405b;border-radius:12px;
-  color:#c2cfe0;font-size:10px;font-weight:600;line-height:1.35;
-  white-space:normal;text-align:center;background:#172941;
-  box-shadow:0 2px 5px #0001
+  gap:5px;border:1px solid #2c405b;border-radius:11px;
+  color:#c5d1e0;font-size:10px;font-weight:600;line-height:1.3;
+  white-space:normal;text-align:center;background:#192b43;
+  box-shadow:none
  }
  .mobile-nav .mobile-nav-item .ico{
-  width:32px;height:32px;display:grid;place-items:center;
-  border-radius:10px;background:#233b58;color:#f1d18a;
+  width:31px;height:31px;display:grid;place-items:center;
+  border-radius:9px;background:#263e5c;color:#f2d18a;
   font-size:17px;line-height:1
  }
  .mobile-nav .mobile-nav-item.active{
-  color:#f8dfa7;background:#243b58;border-color:#94794a;
-  box-shadow:inset 0 0 0 1px #8a7043
+  color:#ffe7b0;background:#243a55;border-color:#967849;
+  box-shadow:inset 0 0 0 1px #79623b
  }
- .mobile-nav .mobile-nav-item.active .ico{background:#40516a;color:#ffe2a0}
- .hero{padding:17px 15px;border-radius:16px;margin-bottom:13px}
- .hero h2{font-size:19px;line-height:1.7}.hero p{font-size:11px;line-height:2}
- .panel{padding:13px;border-radius:14px;margin-bottom:12px}
+ .mobile-nav .mobile-nav-item.active .ico{background:#40516b;color:#ffe1a0}
+ .hero{padding:16px 14px;border-radius:14px;margin-bottom:12px}
+ .hero h2{font-size:18px;line-height:1.7}.hero p{font-size:11px;line-height:2}
+ .panel{padding:12px;border-radius:13px;margin-bottom:11px}
  .panel-head{align-items:flex-start;flex-wrap:wrap;gap:7px}
  .panel h3{font-size:13px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 14px}
- .stat{min-width:0;padding:11px;min-height:94px;border-radius:13px}
- .stat strong{font-size:21px;margin-top:8px}.stat-top{font-size:10px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 13px}
+ .stat{min-width:0;padding:10px;min-height:90px;border-radius:12px}
+ .stat strong{font-size:20px;margin-top:8px}.stat-top{font-size:10px}
  .two{grid-template-columns:minmax(0,1fr);gap:10px}
  .member-grid{grid-template-columns:minmax(0,1fr);gap:9px}
  .form-grid{grid-template-columns:minmax(0,1fr);gap:10px}
@@ -115,19 +128,17 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  .login-box{width:calc(100% - 24px);max-width:430px;margin:6vh auto!important;padding:21px 17px;border-radius:17px}
  .toast{left:10px;right:10px;bottom:12px;text-align:center;max-width:none;font-size:11px;padding:11px 13px}
 }
-@media(max-width:420px){
- main{padding-right:10px;padding-left:10px}
- .mobile-nav{gap:7px;padding:10px}
- .mobile-nav .mobile-nav-item{height:72px;min-height:72px;font-size:9px}
- .mobile-nav .mobile-nav-item .ico{width:30px;height:30px}
- .topbar h1{font-size:16px}
- .top-actions .btn{font-size:9px;padding:6px 7px}
- .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
- .stat{padding:9px;min-height:88px}.stat strong{font-size:19px}
- .hero h2{font-size:17px}
- .panel{padding:11px}
+@media(max-width:360px){
+ main{padding-right:9px;padding-left:9px}
+ .mobile-nav{gap:6px;padding:8px}
+ .mobile-nav .mobile-nav-item{height:73px;min-height:73px;font-size:9px}
+ .mobile-nav .mobile-nav-item .ico{width:28px;height:28px}
+ .topbar h1{font-size:15px}
+ .top-actions .btn{padding:6px 7px;font-size:9px}
+ .hero h2{font-size:16px}
+ .panel{padding:10px}
 }
-@media(min-width:761px){.mobile-nav{display:none!important}}
+@media(min-width:761px){.mobile-brandbar,.mobile-nav{display:none!important}}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -156,17 +167,21 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  <div class="side-foot"><small>نسخه آنلاین انجمن<br>ذخیره‌سازی امن روی سرور</small></div>
 </aside>
 <main>
+ <div class="mobile-brandbar">
+  <div class="mobile-brand-mark">✦</div>
+  <div class="mobile-brand-copy"><b>انجمن مشاهیر</b><small>سامانه مدیریت و ارزیابی</small></div>
+ </div>
  <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
- <nav class="mobile-nav" aria-label="منوی نسخه موبایل">
-  <button class="nav mobile-nav-item active" data-view="dashboard" aria-label="داشبورد"><span class="ico">⌂</span><span>داشبورد</span></button>
-  <button class="nav mobile-nav-item" data-view="members" aria-label="اعضای انجمن"><span class="ico">♙</span><span>اعضای انجمن</span></button>
-  <button class="nav mobile-nav-item" data-view="gradebook" aria-label="کارنامه اعضا"><span class="ico">▤</span><span>کارنامه اعضا</span></button>
-  <button class="nav mobile-nav-item" data-view="leaderboard" aria-label="لیگ برترین‌ها"><span class="ico">♛</span><span>لیگ برترین‌ها</span></button>
-  <button class="nav mobile-nav-item" data-view="speeches" aria-label="دفتر سخنرانی"><span class="ico">▣</span><span>دفتر سخنرانی</span></button>
-  <button class="nav mobile-nav-item" data-view="discipline" aria-label="مرکز انضباط"><span class="ico">✧</span><span>مرکز انضباط</span></button>
-  <button class="nav mobile-nav-item" data-view="calendar" aria-label="تقویم برنامه‌ها"><span class="ico">▦</span><span>تقویم برنامه‌ها</span></button>
-  <button class="nav mobile-nav-item" data-view="topics" aria-label="بانک موضوعات"><span class="ico">◈</span><span>بانک موضوعات</span></button>
-  <button class="nav mobile-nav-item" data-view="admin" aria-label="مدیریت سامانه"><span class="ico">⚙</span><span>مدیریت سامانه</span></button>
+ <nav class="mobile-nav" aria-label="بخش‌های سامانه">
+  <button class="nav mobile-nav-item active" data-view="dashboard" aria-label="داشبورد"><span class="ico">⌂</span><span>خانه</span></button>
+  <button class="nav mobile-nav-item" data-view="members" aria-label="اعضای انجمن"><span class="ico">♙</span><span>اعضا</span></button>
+  <button class="nav mobile-nav-item" data-view="gradebook" aria-label="کارنامه اعضا"><span class="ico">▤</span><span>کارنامه</span></button>
+  <button class="nav mobile-nav-item" data-view="leaderboard" aria-label="لیگ برترین‌ها"><span class="ico">♛</span><span>برترین‌ها</span></button>
+  <button class="nav mobile-nav-item" data-view="speeches" aria-label="دفتر سخنرانی"><span class="ico">▣</span><span>سخنرانی‌ها</span></button>
+  <button class="nav mobile-nav-item" data-view="discipline" aria-label="مرکز انضباط"><span class="ico">✧</span><span>انضباط</span></button>
+  <button class="nav mobile-nav-item" data-view="calendar" aria-label="تقویم برنامه‌ها"><span class="ico">▦</span><span>تقویم</span></button>
+  <button class="nav mobile-nav-item" data-view="topics" aria-label="بانک موضوعات"><span class="ico">◈</span><span>موضوعات</span></button>
+  <button class="nav mobile-nav-item" data-view="admin" aria-label="مدیریت سامانه"><span class="ico">⚙</span><span>مدیریت</span></button>
  </nav>
  <section class="view active" id="dashboard">
   <div class="hero"><div class="hero-row"><div><div class="eyebrow">خوش آمدید به مرکز فرماندهی انجمن</div><h2>هر سخن، یک اثر؛ هر تلاش، یک امتیاز.</h2><p>سامانه یکپارچه پایش عملکرد، مدیریت اعضا، ارزیابی سخنرانی‌ها و برنامه‌ریزی فعالیت‌های انجمن. داده‌های پایه از فایل اکسل شما وارد شده‌اند.</p></div><div class="hero-mark">✦</div></div></div>
