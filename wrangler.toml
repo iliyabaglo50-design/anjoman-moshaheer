@@ -10,5 +10,5 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "anjoman-moshaheer-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "0b9f58c1-0ac3-460c-b58a-dcc588bb8b0b"
 migrations_dir = "migrations"
