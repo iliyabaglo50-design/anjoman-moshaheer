@@ -206,10 +206,18 @@ export default {
     const path = url.pathname.replace(/\/$/, "") || "/";
     const headers = { "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "x-content-type-options": "nosniff" };
     if (path.startsWith("/api/")) {
-      const response = await handleApi(request, env, path);
-      const merged = new Headers(response.headers);
-      for (const [k, v] of Object.entries(headers)) merged.set(k, v);
-      return new Response(response.body, { status: response.status, headers: merged });
+      try {
+        const response = await handleApi(request, env, path);
+        const merged = new Headers(response.headers);
+        for (const [k, v] of Object.entries(headers)) merged.set(k, v);
+        return new Response(response.body, { status: response.status, headers: merged });
+      } catch (error) {
+        console.error("API_UNHANDLED_ERROR", path, request.method, error?.stack || error);
+        return json({
+          error: "خطای داخلی سرور در " + path,
+          diagnostic: String(error?.message || error || "unknown").slice(0, 240)
+        }, 500, headers);
+      }
     }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers });
     const assetPath = path === "/" ? "/index.html" : path;
