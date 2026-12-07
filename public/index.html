@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><meta name="description" content="سامانه مدیریت اعضا، سخنرانی‌ها، امتیازها و برنامه‌های انجمن">
+<title>سامانه جامع انجمن مشاهیر</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap');
+:root{--bg:#0b1120;--panel:#111b2e;--panel2:#162238;--line:#263650;--muted:#91a1ba;--txt:#edf3ff;--gold:#f4c76a;--cyan:#6ed9df;--green:#63d6a4;--red:#ff7d8b;--purple:#b4a0ff;--shadow:0 18px 50px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#203c60 0,transparent 34%),radial-gradient(ellipse at 0 40%,#17233e 0,transparent 30%),var(--bg);color:var(--txt);font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0} .shell{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.sidebar{background:#0a1221cc;border-left:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;overflow:auto;backdrop-filter:blur(18px)}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 10px 25px}.logo{width:46px;height:46px;border-radius:16px;background:linear-gradient(135deg,#f8d887,#a87836);display:grid;place-items:center;color:#172033;font-size:23px;font-weight:900;box-shadow:0 8px 24px #e6b95b33}
+.brand b{font-size:15px;display:block}.brand small{color:var(--muted);font-size:11px}
+.nav-label{color:#657793;font-size:10px;font-weight:800;padding:12px 12px 8px;letter-spacing:1px}
+.nav{width:100%;display:flex;align-items:center;gap:12px;text-align:right;color:#aebbd0;background:transparent;padding:12px;border-radius:12px;margin:3px 0;transition:.2s}
+.nav:hover,.nav.active{background:linear-gradient(90deg,#203653,#172941);color:white}.nav.active{box-shadow:inset -3px 0 var(--gold)}.nav .ico{width:22px;text-align:center;font-size:17px}
+.side-foot{margin-top:28px;padding:14px;border:1px solid var(--line);border-radius:15px;background:#111d30}.side-foot small{color:var(--muted);display:block;line-height:1.8}
+main{padding:28px clamp(16px,3vw,42px);min-width:0;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:1px}.topbar h1{margin:3px 0 0;font-size:clamp(21px,3vw,30px)}.top-actions{display:flex;gap:9px;align-items:center}
+.pill{border:1px solid var(--line);background:#142238;color:#b8c7dc;padding:8px 12px;border-radius:30px;font-size:11px}
+.btn{background:linear-gradient(135deg,#f4d58c,#d9a94c);color:#172033;padding:10px 16px;border-radius:11px;font-weight:800;font-size:12px;box-shadow:0 8px 18px #d9a94c22}
+.btn.secondary{background:#1a2b44;color:#dce8f8;border:1px solid #304560;box-shadow:none}.btn.danger{background:#512637;color:#ffdbe0;box-shadow:none}.btn.small{padding:7px 11px;font-size:11px}
+.view{display:none}.view.active{display:block}
+.hero{background:linear-gradient(115deg,#1a304a,#17243a 65%,#29364a);border:1px solid #354b67;border-radius:22px;padding:26px 28px;position:relative;overflow:hidden;box-shadow:var(--shadow);margin-bottom:20px}
+.hero:after{content:"✦";position:absolute;left:35px;top:-25px;font-size:170px;color:#f4d58c0b}.hero h2{font-size:24px;margin:0 0 7px}.hero p{color:#b4c3d7;font-size:12px;margin:0;max-width:620px;line-height:2}.hero-row{display:flex;justify-content:space-between;align-items:center;gap:20px}.hero-mark{font-size:48px;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 22px}
+.stat,.panel{background:linear-gradient(145deg,#142138,#101a2b);border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}
+.stat{padding:17px;min-height:112px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.stat-icon{font-size:20px}.stat strong{display:block;font-size:27px;margin-top:10px;letter-spacing:.5px}.stat small{color:#7488a5;font-size:10px}
+.panel{padding:18px;margin-bottom:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel h3{margin:0;font-size:15px}.muted{color:var(--muted);font-size:11px}
+.two{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}.bar-row{display:grid;grid-template-columns:130px 1fr 42px;gap:10px;align-items:center;margin:13px 0;font-size:11px}.bar{height:9px;border-radius:20px;background:#24334a;overflow:hidden}.bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#5bcbd2,#e7bd69)}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:11px;white-space:nowrap}th{color:#8ea2bd;font-weight:600;background:#17263c;text-align:right}td,th{padding:12px 11px;border-bottom:1px solid #26364d}tbody tr:hover{background:#1a2b43}td{color:#dbe5f3}.rank{color:var(--gold);font-weight:900}.tag{display:inline-block;border:1px solid #38506a;background:#1c3048;color:#a9dfe1;border-radius:20px;padding:4px 8px;font-size:10px}.tag.gold{color:#f7d68c;border-color:#655334;background:#342c20}.tag.green{color:#8ce4bd;border-color:#315b4a;background:#1b382f}
+.searchbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.field{background:#0d1727;border:1px solid #30435d;color:#e6eefb;padding:10px 12px;border-radius:10px;outline:none;min-width:0}.field:focus{border-color:#e3bd6d;box-shadow:0 0 0 3px #e3bd6d18}.searchbar .field{flex:1;min-width:180px}
+.member-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.member-card{background:linear-gradient(145deg,#172840,#111c2d);border:1px solid var(--line);border-radius:16px;padding:16px}.avatar{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#3b6680,#263d5a);display:grid;place-items:center;color:#fff;font-weight:900}.member-head{display:flex;align-items:center;gap:10px}.member-head b{font-size:13px}.member-head small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.member-numbers{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.member-numbers strong{font-size:18px;display:block}.member-numbers small{color:var(--muted);font-size:10px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.form-grid label{display:block;color:#9fb0c7;font-size:11px}.form-grid input,.form-grid select,.form-grid textarea{width:100%;margin-top:6px}.form-grid textarea{min-height:70px}.form-actions{display:flex;gap:8px;margin-top:14px}
+.notice{border:1px solid #62512d;background:#302a1d;color:#f2d89d;border-radius:12px;padding:12px 14px;font-size:11px;line-height:1.9;margin-bottom:15px}
+.login-box{max-width:430px;margin:55px auto;background:linear-gradient(145deg,#172942,#111b2c);border:1px solid #40536d;border-radius:22px;padding:28px;box-shadow:var(--shadow);text-align:center}.login-box .logo{margin:0 auto 14px}.login-box h2{margin:5px}.login-box p{color:var(--muted);font-size:12px;line-height:2}.login-box input{width:100%;margin:12px 0}
+.empty{text-align:center;color:var(--muted);padding:30px;font-size:12px}
+.progress{height:7px;background:#26364d;border-radius:20px;overflow:hidden;margin-top:8px}.progress i{height:100%;display:block;background:linear-gradient(90deg,#61d5a7,#f2c86f)}
+.toast{position:fixed;bottom:20px;left:20px;background:#1d3d34;border:1px solid #3f8a6b;color:#b9f2d9;padding:12px 18px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:50;font-size:12px}.toast.show{opacity:1;transform:none}
+footer{text-align:center;color:#647793;font-size:10px;padding:25px}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.member-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){.shell{display:block}.sidebar{height:auto;position:relative;padding:12px;border-left:0;border-bottom:1px solid var(--line)}.brand{padding:5px 8px 12px}.nav-list{display:flex;overflow:auto;gap:5px}.nav-label,.side-foot{display:none}.nav{white-space:nowrap;width:auto;padding:9px 11px}.nav .ico{width:auto}main{padding:18px 13px}.topbar{align-items:flex-start}.top-actions .pill{display:none}.two{grid-template-columns:1fr}.member-grid{grid-template-columns:1fr}.hero{padding:20px}.hero-mark{display:none}}
+@media(max-width:420px){.grid{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px;min-height:100px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:90px 1fr 30px}}
+</style></head>
+<body>
+<div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
+ <div class="logo">✦</div><div class="eyebrow">ورود اعضای انجمن</div><h2>سامانه جامع انجمن مشاهیر</h2>
+ <p>برای مشاهده اطلاعات و کارنامه اعضا، رمز مشترک انجمن را وارد کنید.</p>
+ <input class="field" id="sitePassword" type="password" placeholder="رمز ورود سامانه" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterSite()">
+ <button class="btn" style="width:100%" onclick="enterSite()">ورود به سامانه</button>
+ <p id="siteLoginError" style="color:#ff8792;min-height:20px"></p>
+</div>
+<div class="shell" id="appShell" style="display:none">
+<aside class="sidebar">
+ <div class="brand"><div class="logo">✦</div><div><b>انجمن مشاهیر</b><small>سامانه مدیریت و ارزیابی</small></div></div>
+ <div class="nav-label">فضای اصلی</div>
+ <div class="nav-list">
+ <button class="nav active" data-view="dashboard"><span class="ico">⌂</span>داشبورد</button>
+ <button class="nav" data-view="members"><span class="ico">♙</span>اعضای انجمن</button>
+ <button class="nav" data-view="gradebook"><span class="ico">▤</span>کارنامه اعضا</button>
+ <button class="nav" data-view="leaderboard"><span class="ico">♛</span>لیگ برترین‌ها</button>
+ <button class="nav" data-view="speeches"><span class="ico">▤</span>دفتر سخنرانی</button>
+ <button class="nav" data-view="discipline"><span class="ico">✧</span>مرکز انضباط</button>
+ <button class="nav" data-view="calendar"><span class="ico">▦</span>تقویم برنامه‌ها</button>
+ <button class="nav" data-view="topics"><span class="ico">◈</span>بانک موضوعات</button>
+ </div>
+ <div class="nav-label">دسترسی ویژه</div>
+ <button class="nav" data-view="admin"><span class="ico">⚙</span>مدیریت سامانه</button>
+ <div class="side-foot"><small>نسخه آنلاین انجمن<br>ذخیره‌سازی امن روی سرور</small></div>
+</aside>
+<main>
+ <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
+ <section class="view active" id="dashboard">
+  <div class="hero"><div class="hero-row"><div><div class="eyebrow">خوش آمدید به مرکز فرماندهی انجمن</div><h2>هر سخن، یک اثر؛ هر تلاش، یک امتیاز.</h2><p>سامانه یکپارچه پایش عملکرد، مدیریت اعضا، ارزیابی سخنرانی‌ها و برنامه‌ریزی فعالیت‌های انجمن. داده‌های پایه از فایل اکسل شما وارد شده‌اند.</p></div><div class="hero-mark">✦</div></div></div>
+  <div class="grid" id="stats"></div>
+  <div class="two"><div class="panel"><div class="panel-head"><h3>🏆 پیشتازان انجمن</h3><span class="muted">بر اساس میانگین سخنرانی</span></div><div id="topBars"></div></div>
+  <div class="panel"><div class="panel-head"><h3>⚡ دسترسی سریع</h3></div><div style="display:grid;gap:9px"><button class="btn secondary" onclick="showView('members')">مشاهده پرونده اعضا ←</button><button class="btn secondary" onclick="showView('leaderboard')">مشاهده جدول رتبه‌بندی ←</button><button class="btn secondary" onclick="showView('calendar')">برنامه سخنرانی‌های آینده ←</button><button class="btn secondary" onclick="showView('admin')">ورود به مدیریت ←</button></div><p class="muted" style="line-height:2;margin-top:15px">نمره انضباط بر اساس مجموع امتیاز سخنرانی و امتیازهای تکمیلی محاسبه می‌شود: هر ۲۵ امتیاز = ۱ نمره.</p></div></div>
+  <div class="panel"><div class="panel-head"><h3>📌 برنامه‌های نزدیک</h3><button class="btn secondary small" onclick="showView('calendar')">همه برنامه‌ها</button></div><div id="upcoming"></div></div>
+ </section>
+ <section class="view" id="members"><div class="panel-head"><h3>اعضای انجمن</h3><span class="muted">پرونده و شاخص‌های هر عضو</span></div><div class="searchbar"><input class="field" id="memberSearch" placeholder="جست‌وجوی نام یا مسئولیت..." oninput="renderMembers()"><select class="field" id="memberFilter" onchange="renderMembers()"><option value="">همه وضعیت‌ها</option><option>فعال</option><option>فعال - نیازمند پیگیری</option></select></div><div class="member-grid" id="memberGrid"></div></section>
+ <section class="view" id="gradebook">
+  <div class="hero"><h2>کارنامه اختصاصی اعضا</h2><p>تمام نمرات سخنرانی، امتیازهای مثبت و منفی و جمع‌بندی عملکرد عضو در یک پرونده یکپارچه.</p></div>
+  <div class="panel"><div class="searchbar"><select class="field" id="gradeMember" onchange="renderGradebook()"></select></div><div id="gradeSummary"></div><div class="panel-head"><h3>سوابق نمره‌های سخنرانی</h3></div><div class="table-wrap" id="gradeSpeechTable"></div><div class="panel-head" style="margin-top:20px"><h3>گردش امتیازها</h3></div><div class="table-wrap" id="gradePointsTable"></div></div>
+ </section>
+ <section class="view" id="leaderboard"><div class="panel"><div class="panel-head"><h3>لیگ برترین سخنرانان</h3><span class="tag gold">رتبه‌بندی مستقل از خدمات غیرسخنرانی</span></div><p class="muted">مبنای رتبه، میانگین امتیاز اجراهای ثبت‌شده است؛ امتیاز خدماتی و تشویقی در این لیگ دخالت داده نمی‌شود.</p><div class="table-wrap" id="leaderTable"></div></div></section>
+ <section class="view" id="speeches"><div class="panel"><div class="panel-head"><h3>دفتر ثبت سخنرانی‌ها</h3><span class="muted" id="speechCount"></span></div><div class="searchbar"><input class="field" id="speechSearch" placeholder="جست‌وجوی سخنران یا عنوان..." oninput="renderSpeeches()"></div><div class="table-wrap" id="speechTable"></div></div></section>
+ <section class="view" id="discipline"><div class="hero"><h2>مرکز هوشمند انضباط</h2><p>محاسبه شفاف نمره از مجموع امتیازهای سخنرانی و امتیازهای تکمیلی. هر ۲۵ امتیاز، یک نمره انضباط کامل است.</p></div><div class="notice">فرمول سامانه: نمره دقیق = مجموع امتیازهای مشمول ÷ ۲۵. نمره کامل، بخش صحیح این مقدار است و باقیمانده امتیاز نیز جداگانه نمایش داده می‌شود.</div><div class="panel"><div class="table-wrap" id="disciplineTable"></div></div></section>
+ <section class="view" id="calendar"><div class="panel"><div class="panel-head"><h3>تقویم و برنامه‌ریزی سخنرانی‌ها</h3><span class="muted">برنامه‌های ثبت‌شده در فایل اکسل</span></div><div class="table-wrap" id="calendarTable"></div></div><div class="panel"><div class="panel-head"><h3>برنامه هفتگی</h3></div><div class="table-wrap" id="weeklyTable"></div></div></section>
+ <section class="view" id="topics"><div class="panel"><div class="panel-head"><h3>بانک موضوعات سخنرانی</h3><span class="muted" id="topicCount"></span></div><div class="searchbar"><input class="field" id="topicSearch" placeholder="جست‌وجوی موضوع، حوزه یا سخنران..." oninput="renderTopics()"></div><div class="table-wrap" id="topicTable"></div></div></section>
+ <section class="view" id="admin">
+  <div id="adminLogin" class="login-box">
+   <div class="logo">⚿</div><div class="eyebrow">دسترسی محدود</div><h2>ورود به مدیریت</h2>
+   <p>برای ورود به پنل مدیریت، رمز عبور را وارد کنید.</p>
+   <input class="field" id="adminPass" type="password" placeholder="رمز عبور مدیریت" autocomplete="current-password" onkeydown="if(event.key==='Enter')loginAdmin()">
+   <button class="btn" style="width:100%" onclick="loginAdmin()">ورود به پنل مدیریت</button>
+   <p id="loginError" style="color:#ff8792;min-height:20px"></p>
+  </div>
+  <div id="adminPanel" style="display:none">
+   <div class="hero"><div class="hero-row"><div><div class="eyebrow">CONTROL CENTER / ADMIN</div><h2>پنل مدیریت سامانه</h2><p>ویرایش امتیازها، ثبت فعالیت جدید، مدیریت اعضا و تهیه نسخه پشتیبان.</p></div><button class="btn danger" onclick="logoutAdmin()">خروج از مدیریت</button></div></div>
+   <div class="notice">اطلاعات در فضای خصوصی سرور ذخیره می‌شود و بین دستگاه‌های واردشده همگام است. ویرایش و ثبت تغییرات فقط پس از احراز هویت مدیریت انجام می‌شود.</div>
+   <div class="grid" id="adminStats"></div>
+   <div class="panel"><div class="panel-head"><h3>✎ مدیریت امتیاز اعضا</h3><span class="muted">ویرایش امتیاز پایه خدماتی یا ثبت امتیاز تکمیلی</span></div>
+    <div class="form-grid"><label>انتخاب عضو<select class="field" id="editMember"></select></label><label>امتیاز خدماتی پایه<input class="field" id="servicePoints" type="number"></label><label>عنوان امتیاز تکمیلی<input class="field" id="extraType" placeholder="مثلاً امتیاز تشویقی"></label><label>مقدار امتیاز تکمیلی<input class="field" id="extraPoints" type="number" value="0"></label><label style="grid-column:1/-1">علت / توضیحات<textarea class="field" id="extraNote" placeholder="علت ثبت یا اصلاح امتیاز..."></textarea></label></div>
+    <div class="form-actions"><button class="btn" onclick="saveMemberPoints()">ذخیره امتیاز پایه</button><button class="btn secondary" onclick="addExtra()">ثبت امتیاز مثبت</button><button class="btn danger" onclick="deductPoints()">کسر امتیاز</button></div><div id="selectedMemberProfile" style="margin-top:16px"></div>
+   </div>
+   <div class="panel"><div class="panel-head"><h3>＋ ثبت سخنرانی جدید</h3></div><div class="form-grid">
+    <label>سخنران<select class="field" id="newSpeechMember"></select></label><label>تاریخ<input class="field" id="newSpeechDate" type="text" placeholder="۱۴۰۵/۰۹/۲۵"></label>
+    <label style="grid-column:1/-1">عنوان سخنرانی<input class="field" id="newSpeechTopic" placeholder="عنوان موضوع"></label>
+    <label>تسلط علمی (از ۲۵)<input class="field score-input" type="number" min="0" max="25" value="0"></label><label>فن بیان (از ۲۰)<input class="field score-input" type="number" min="0" max="20" value="0"></label>
+    <label>اعتمادبه‌نفس (از ۲۵)<input class="field score-input" type="number" min="0" max="25" value="0"></label><label>انتقال مفاهیم (از ۷)<input class="field score-input" type="number" min="0" max="7" value="0"></label>
+    <label>جذابیت (از ۱۵)<input class="field score-input" type="number" min="0" max="15" value="0"></label><label>نظم و آمادگی (از ۵)<input class="field score-input" type="number" min="0" max="5" value="0"></label>
+    <label>تعامل با مخاطب (از ۳)<input class="field score-input" type="number" min="0" max="3" value="0"></label>
+   </div><div class="form-actions"><button class="btn" onclick="addSpeech()">ثبت سخنرانی و محاسبه امتیاز</button></div></div>
+   <div class="panel"><div class="panel-head"><h3>👥 مدیریت اعضا</h3><span class="muted">افزودن عضو جدید یا تغییر وضعیت</span></div><div class="form-grid"><label>نام و نام خانوادگی<input class="field" id="newMemberName"></label><label>سمت / مسئولیت<input class="field" id="newMemberRole"></label><label>روز فعالیت<input class="field" id="newMemberDay"></label><label>وضعیت<select class="field" id="newMemberStatus"><option>فعال</option><option>فعال - نیازمند پیگیری</option><option>غیرفعال</option></select></label></div><div class="form-actions"><button class="btn" onclick="addMember()">افزودن عضو</button></div><div class="table-wrap" style="margin-top:15px" id="adminMemberTable"></div></div>
+   <div class="panel"><div class="panel-head"><h3>✏️ ویرایش امتیاز سخنرانی‌های ثبت‌شده</h3><span class="muted">با ذخیره هر تغییر، رتبه‌ها و محاسبات دوباره محاسبه می‌شوند</span></div><div class="table-wrap" id="adminSpeechTable"></div></div>
+   <div class="panel"><div class="panel-head"><h3>🛡 پشتیبان‌گیری و ابزارها</h3></div><div class="form-actions" style="flex-wrap:wrap"><button class="btn" onclick="exportBackup()">دانلود نسخه پشتیبان JSON</button><button class="btn secondary" onclick="exportCSV()">خروجی اعضا CSV</button><label class="btn secondary" for="importFile">بازیابی نسخه پشتیبان</label><input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackup(event)"><button class="btn danger" onclick="resetData()">بازگردانی اطلاعات اولیه</button></div><p class="muted" style="line-height:2">پیشنهاد: پس از هر دوره تغییر مهم، نسخه پشتیبان JSON بگیرید. بازیابی نسخه پشتیبان اطلاعات فعلی این مرورگر را جایگزین می‌کند.</p></div>
+  </div>
+ </section>
+ <footer>سامانه جامع مدیریت انجمن مشاهیر · نسخه ۲.۰ · کارنامه و مدیریت امتیاز یکپارچه · طراحی اختصاصی بر پایه فایل اکسل ارسالی</footer>
+</main></div><div class="toast" id="toast"></div>
+<script>
+let state=null,admin=false;
+async function save(){
+ if(!Array.isArray(state.audit)) state.audit=[];
+ state.audit.unshift({id:"LOG-"+Date.now(),at:new Date().toISOString(),action:"به‌روزرسانی اطلاعات",detail:"ذخیره آنلاین تغییرات و محاسبه مجدد آمار",actor:"مدیریت انجمن"});
+ state.audit=state.audit.slice(0,250);renderAll();
+ try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'ذخیره ناموفق بود')}toast("تغییرات با موفقیت روی سرور ذخیره شد")}
+ catch(e){toast(e.message||"ارتباط با سرور برقرار نشد")}
+}
+function toast(t){let el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function num(v){return Number(v)||0}
+function speechTotal(m){return state.speeches.filter(x=>x.name===m.name).reduce((a,x)=>a+num(x.total),0)}
+function extrasTotal(m){return state.extras.filter(x=>x.name===m.name).reduce((a,x)=>a+num(x.points),0)}
+function discipline(m){let total=speechTotal(m)+extrasTotal(m)+num(m.servicePoints);return {total,full:Math.trunc(total/25),remain:total%25,exact:total/25}}
+function avg(m){let a=state.speeches.filter(x=>x.name===m.name);return a.length?a.reduce((s,x)=>s+num(x.total),0)/a.length:0}
+function count(m){return state.speeches.filter(x=>x.name===m.name).length}
+function ranking(){return [...state.members].sort((a,b)=>avg(b)-avg(a))}
+function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));let titles={dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
+function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
+function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
+let max=Math.max(1,...leaders.map(avg));document.getElementById("topBars").innerHTML=leaders.slice(0,5).map((m,i)=>`<div class="bar-row"><span>${i+1}. ${esc(m.name)}</span><div class="bar"><i style="width:${avg(m)/max*100}%"></i></div><b>${avg(m).toFixed(1)}</b></div>`).join("");
+document.getElementById("upcoming").innerHTML=state.calendar.slice(0,5).map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:12px">${esc(x.topic)}</b><div class="muted">${esc(x.name)} · ${esc(x.category)}</div></div><span class="tag">${esc(x.date)}</span></div>`).join("")||'<div class="empty">برنامه‌ای ثبت نشده است</div>'}
+function renderMembers(){let q=(document.getElementById("memberSearch")?.value||"").trim();let f=document.getElementById("memberFilter")?.value||"";let arr=state.members.filter(m=>(m.name+m.role).includes(q)&&(!f||m.status===f));document.getElementById("memberGrid").innerHTML=arr.map(m=>{let d=discipline(m);return `<div class="member-card"><div class="member-head"><div class="avatar">${esc(m.name.slice(0,1))}</div><div><b>${esc(m.name)}</b><small>${esc(m.role)} · ${esc(m.status)}</small></div></div><div class="member-numbers"><div><strong>${avg(m).toFixed(1)}</strong><small>میانگین سخنرانی</small></div><div><strong>${count(m)}</strong><small>تعداد اجرا</small></div><div><strong>${d.exact.toFixed(2)}</strong><small>نمره انضباط</small></div></div><div class="progress"><i style="width:${Math.min(100,d.remain/25*100)}%"></i></div><div class="muted" style="margin-top:8px">امتیاز انضباط: ${d.total} · ${d.full} نمره کامل و ${d.remain} امتیاز باقی‌مانده</div><div style="margin-top:12px"><button class="btn secondary small" onclick="openGradebook('${esc(m.id)}')">مشاهده کارنامه ←</button></div></div>`}).join("")||'<div class="empty">عضوی با این مشخصات پیدا نشد</div>'}
+
+function memberById(id){return state.members.find(m=>m.id===id)}
+function openGradebook(id){
+ const sel=document.getElementById("gradeMember");
+ if(sel){sel.value=id;renderGradebook();}
+ showView("gradebook");
+}
+function renderGradebook(){
+ const sel=document.getElementById("gradeMember");
+ if(!sel)return;
+ const current=sel.value;
+ sel.innerHTML=state.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+ if(state.members.some(m=>m.id===current))sel.value=current;
+ const m=memberById(sel.value)||state.members[0];
+ const summary=document.getElementById("gradeSummary");
+ if(!m){summary.innerHTML='<div class="empty">عضوی ثبت نشده است</div>';return;}
+ const d=discipline(m), speeches=state.speeches.filter(x=>x.name===m.name);
+ const extras=state.extras.filter(x=>x.name===m.name);
+ summary.innerHTML=`<div class="grid">${stat("عضو",esc(m.name),"♙",esc(m.role||""))}${stat("مجموع امتیاز سخنرانی",speechTotal(m),"▤",speeches.length+" اجرا")}${stat("امتیاز پایه خدماتی",num(m.servicePoints),"✧","ثبت مدیریتی")}${stat("نمره انضباط",d.exact.toFixed(2),"★",d.total+" امتیاز خالص")}</div><p class="muted">وضعیت: ${esc(m.status||"—")} · امتیازهای مثبت و منفی در محاسبه نهایی لحاظ شده‌اند.</p>`;
+ document.getElementById("gradeSpeechTable").innerHTML=speeches.length?`<table><thead><tr><th>تاریخ</th><th>عنوان</th><th>تسلط علمی</th><th>فن بیان</th><th>اعتمادبه‌نفس</th><th>انتقال مفاهیم</th><th>جذابیت</th><th>نظم</th><th>تعامل</th><th>نمره کل</th></tr></thead><tbody>${speeches.map(x=>`<tr><td>${esc(x.date||"ثبت نشده")}</td><td>${esc(x.topic)}</td>${[0,1,2,3,4,5,6].map(i=>`<td>${x.scores&&x.scores[i]!=null?num(x.scores[i]):"—"}</td>`).join("")}<td><b>${num(x.total)}</b></td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز نمره سخنرانی ثبت نشده است</div>';
+ const pointRows=[];
+ if(num(m.servicePoints)!==0)pointRows.push({date:"—",type:"امتیاز پایه خدماتی",points:num(m.servicePoints),note:m.evaluation||"ثبت پایه"});
+ extras.forEach(x=>pointRows.push({date:x.date||"—",type:x.type||"امتیاز تکمیلی",points:num(x.points),note:x.note||"—"}));
+ document.getElementById("gradePointsTable").innerHTML=pointRows.length?`<table><thead><tr><th>تاریخ</th><th>شرح</th><th>امتیاز</th><th>توضیحات</th></tr></thead><tbody>${pointRows.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.type)}</td><td style="color:${x.points<0?'#ff7d8b':'#63d6a4'}"><b>${x.points>0?"+":""}${x.points}</b></td><td>${esc(x.note)}</td></tr>`).join("")}<tr><th colspan="2">جمع گردش امتیازها</th><th colspan="2">${extrasTotal(m)+num(m.servicePoints)} امتیاز</th></tr></tbody></table>`:'<div class="empty">گردش امتیازی ثبت نشده است</div>';
+}
+function renderSelectedMemberProfile(){
+ const box=document.getElementById("selectedMemberProfile");
+ const id=document.getElementById("editMember")?.value;
+ const m=memberById(id);
+ if(!box||!m)return;
+ const d=discipline(m), speeches=state.speeches.filter(x=>x.name===m.name), extras=state.extras.filter(x=>x.name===m.name);
+ box.innerHTML=`<div class="panel" style="background:#0d192a"><div class="panel-head"><h3>پرونده زنده: ${esc(m.name)}</h3><span class="tag gold">${esc(m.status||"")}</span></div><div class="grid">${stat("امتیاز سخنرانی",speechTotal(m),"▤",speeches.length+" اجرا")}${stat("امتیازهای تکمیلی",extrasTotal(m),"✧",extras.length+" ثبت")}${stat("امتیاز پایه",num(m.servicePoints),"＋","خدماتی")}${stat("نمره نهایی",d.exact.toFixed(2),"★",d.total+" امتیاز")}</div><div class="muted">سمت: ${esc(m.role||"—")} · روز فعالیت: ${esc(m.day||"—")}</div><div style="margin-top:10px"><button class="btn secondary small" onclick="openGradebook('${esc(m.id)}')">بازکردن کارنامه کامل</button></div></div>`;
+}
+function deductPoints(){
+ const m=memberById(document.getElementById("editMember").value);
+ const raw=Number(document.getElementById("extraPoints").value);
+ const reason=document.getElementById("extraNote").value.trim();
+ if(!m||!Number.isFinite(raw)||raw<=0||!reason){toast("عضو، مقدار مثبتِ کسر امتیاز و علت آن را وارد کنید");return;}
+ state.extras.push({id:"EX-"+Date.now(),name:m.name,points:-Math.abs(raw),type:document.getElementById("extraType").value||"کسر امتیاز",date:new Date().toLocaleDateString("fa-IR"),note:reason});
+ document.getElementById("extraPoints").value=0;document.getElementById("extraNote").value="";
+ save();
+}
+
+function renderLeaderboard(){let arr=ranking();document.getElementById("leaderTable").innerHTML=`<table><thead><tr><th>رتبه</th><th>نام عضو</th><th>سمت</th><th>تعداد اجرا</th><th>مجموع امتیاز</th><th>میانگین</th><th>بهترین اجرا</th></tr></thead><tbody>${arr.map((m,i)=>{let a=state.speeches.filter(x=>x.name===m.name);return `<tr><td class="rank">${["🥇","🥈","🥉"][i]||i+1}</td><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${a.length}</td><td>${a.reduce((s,x)=>s+num(x.total),0)}</td><td><b>${avg(m).toFixed(1)}</b></td><td>${a.length?Math.max(...a.map(x=>num(x.total))):"—"}</td></tr>`}).join("")}</tbody></table>`}
+function renderSpeeches(){let q=(document.getElementById("speechSearch")?.value||"").trim();let arr=state.speeches.filter(x=>(x.name+x.topic).includes(q));document.getElementById("speechCount").textContent=arr.length+" مورد";document.getElementById("speechTable").innerHTML=`<table><thead><tr><th>تاریخ</th><th>سخنران</th><th>عنوان</th><th>امتیاز نهایی</th><th>ارزیاب</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${esc(x.date||"ثبت نشده")}</td><td>${esc(x.name)}</td><td>${esc(x.topic)}</td><td><b>${num(x.total)}</b></td><td>${esc(x.evaluator||"—")}</td></tr>`).join("")}</tbody></table>`}
+function renderDiscipline(){let arr=[...state.members].sort((a,b)=>discipline(b).total-discipline(a).total);document.getElementById("disciplineTable").innerHTML=`<table><thead><tr><th>عضو</th><th>امتیاز سخنرانی</th><th>امتیاز تکمیلی</th><th>مجموع مشمول</th><th>نمره کامل</th><th>باقیمانده</th><th>نمره دقیق</th></tr></thead><tbody>${arr.map(m=>{let d=discipline(m);return `<tr><td>${esc(m.name)}</td><td>${speechTotal(m)}</td><td>${extrasTotal(m)}</td><td><b>${d.total}</b></td><td>${d.full}</td><td>${d.remain}</td><td class="rank">${d.exact.toFixed(2)}</td></tr>`}).join("")}</tbody></table>`}
+function renderCalendar(){document.getElementById("calendarTable").innerHTML=`<table><thead><tr><th>تاریخ</th><th>سخنران</th><th>موضوع</th><th>دسته</th><th>وضعیت</th><th>آمادگی</th></tr></thead><tbody>${state.calendar.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${esc(x.topic)}</td><td>${esc(x.category)}</td><td><span class="tag">${esc(x.status)}</span></td><td>${esc(x.readiness)}</td></tr>`).join("")}</tbody></table>`;document.getElementById("weeklyTable").innerHTML=`<table><thead><tr><th>روز</th><th>نوع هفته</th><th>عضو</th><th>توضیحات</th></tr></thead><tbody>${state.weekly.map(x=>`<tr><td>${esc(x.day)}</td><td>${esc(x.week)}</td><td>${esc(x.name)}</td><td>${esc(x.notes)}</td></tr>`).join("")}</tbody></table>`}
+function renderTopics(){let q=(document.getElementById("topicSearch")?.value||"").trim();let arr=state.topics.filter(x=>(x.title+x.field+x.speaker).includes(q));document.getElementById("topicCount").textContent=arr.length+" موضوع";document.getElementById("topicTable").innerHTML=`<table><thead><tr><th>عنوان موضوع</th><th>حوزه</th><th>سخنران پیشنهادی</th><th>دشواری</th><th>وضعیت</th></tr></thead><tbody>${arr.map(x=>`<tr><td>${esc(x.title)}</td><td>${esc(x.field)}</td><td>${esc(x.speaker)}</td><td>${esc(x.level)}</td><td><span class="tag">${esc(x.status)}</span></td></tr>`).join("")}</tbody></table>`}
+function renderAll(){renderDashboard();renderMembers();renderGradebook();renderLeaderboard();renderSpeeches();renderDiscipline();renderCalendar();renderTopics();if(admin)renderAdmin()}
+async function loginAdmin(){
+ const input=document.getElementById("adminPass"),error=document.getElementById("loginError");
+ try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();toast("ورود به پنل مدیریت موفق بود");}
+ catch(e){error.textContent=e.message;input.value=""}
+}
+function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";toast("از پنل مدیریت خارج شدید") }
+function renderAdmin(){if(!admin)return;
+ let auditEl=document.getElementById("auditTable");
+ if(auditEl){let logs=state.audit||[];auditEl.innerHTML=logs.length?`<table><thead><tr><th>زمان</th><th>رویداد</th><th>جزئیات</th><th>ثبت‌کننده</th></tr></thead><tbody>${logs.slice(0,50).map(x=>`<tr><td>${esc(new Date(x.at).toLocaleString("fa-IR"))}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td><td>${esc(x.actor)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز رویدادی ثبت نشده است</div>'}
+ document.getElementById("adminStats").innerHTML=stat("تعداد اعضا",state.members.length,"♙","")+stat("تعداد اجراها",state.speeches.length,"▤","")+stat("ثبت‌های تکمیلی",state.extras.length,"✧","")+stat("موضوعات",state.topics.length,"◈","");let opts=state.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");["editMember","newSpeechMember"].forEach(id=>document.getElementById(id).innerHTML=opts);fillMemberEditor();renderSelectedMemberProfile();document.getElementById("adminMemberTable").innerHTML=`<table><thead><tr><th>عضو</th><th>سمت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${state.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.status)}</td><td><button class="btn secondary small" onclick="toggleStatus('${m.id}')">تغییر وضعیت</button></td></tr>`).join("")}</tbody></table>`;
+document.getElementById("adminSpeechTable").innerHTML=state.speeches.length?`<table><thead><tr><th>تاریخ</th><th>سخنران</th><th>موضوع</th><th>امتیاز فعلی</th><th>امتیاز جدید</th><th>عملیات</th></tr></thead><tbody>${state.speeches.map(x=>`<tr><td>${esc(x.date||"—")}</td><td>${esc(x.name)}</td><td>${esc(x.topic)}</td><td>${num(x.total)}</td><td><input class="field" id="score-${esc(x.id)}" type="number" min="0" max="100" value="${num(x.total)}" style="width:85px;padding:6px"></td><td><button class="btn secondary small" onclick="updateSpeechScore('${esc(x.id)}')">ذخیره</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز سخنرانی ثبت نشده است</div>'}
+function fillMemberEditor(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value)||state.members[0];if(m)document.getElementById("servicePoints").value=num(m.servicePoints)}
+document.getElementById("editMember").addEventListener("change",()=>{fillMemberEditor();renderSelectedMemberProfile()});
+function saveMemberPoints(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value);if(!m)return;m.servicePoints=num(document.getElementById("servicePoints").value);save();toast("امتیاز پایه خدماتی به‌روزرسانی شد")}
+function addExtra(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value),p=num(document.getElementById("extraPoints").value);if(!m||!p){toast("عضو و مقدار امتیاز را مشخص کنید");return}state.extras.push({id:"EX-"+Date.now(),name:m.name,points:p,type:document.getElementById("extraType").value||"امتیاز تکمیلی",date:new Date().toLocaleDateString("fa-IR"),note:document.getElementById("extraNote").value});document.getElementById("extraPoints").value=0;document.getElementById("extraNote").value="";save()}
+function updateSpeechScore(id){let x=state.speeches.find(v=>v.id===id);let el=document.getElementById("score-"+id);if(!x||!el)return;let value=Number(el.value);if(!Number.isFinite(value)||value<0||value>100){toast("امتیاز باید بین ۰ تا ۱۰۰ باشد");return}x.total=value;save()}
+function addSpeech(){let m=state.members.find(x=>x.id===document.getElementById("newSpeechMember").value);if(!m)return;let scores=[...document.querySelectorAll(".score-input")].map(x=>Math.max(0,num(x.value)));let total=scores.reduce((a,b)=>a+b,0);state.speeches.push({id:"SP-"+Date.now(),date:document.getElementById("newSpeechDate").value,name:m.name,topic:document.getElementById("newSpeechTopic").value||"سخنرانی جدید",scores,total,evaluator:"مدیریت انجمن"});save();document.getElementById("newSpeechTopic").value="";document.querySelectorAll(".score-input").forEach(x=>x.value=0)}
+function addMember(){let name=document.getElementById("newMemberName").value.trim();if(!name){toast("نام عضو الزامی است");return}if(state.members.some(m=>m.name===name)){toast("این عضو قبلاً ثبت شده است");return}state.members.push({id:"MEM-"+Date.now(),name,role:document.getElementById("newMemberRole").value||"عضو",day:document.getElementById("newMemberDay").value,status:document.getElementById("newMemberStatus").value,servicePoints:0});document.getElementById("newMemberName").value="";save()}
+function toggleStatus(id){let m=state.members.find(x=>x.id===id);if(m)m.status=m.status==="غیرفعال"?"فعال":"غیرفعال";save()}
+function exportBackup(){let blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});download(blob,"anjoman-backup.json")}
+function exportCSV(){let rows=[["نام","سمت","وضعیت","تعداد اجرا","میانگین سخنرانی","امتیاز انضباط","نمره انضباط"]];state.members.forEach(m=>{let d=discipline(m);rows.push([m.name,m.role,m.status,count(m),avg(m).toFixed(2),d.total,d.exact.toFixed(2)])});let csv="\\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\n");download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"anjoman-members.csv")}
+function download(blob,name){let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s.members||!s.speeches)throw 0;state=s;save();toast("نسخه پشتیبان بازیابی شد")}catch(err){toast("فایل پشتیبان معتبر نیست")}};r.readAsText(f)}
+async function resetData(){if(confirm("تمام تغییرات فعلی حذف و داده‌های اولیه سامانه بازیابی شود؟")){try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({reset:true})});if(!r.ok)throw new Error();const fresh=await fetch('/api/state');state=await fresh.json();renderAll();toast("اطلاعات اولیه بازیابی شد")}catch{toast("بازیابی اطلاعات ناموفق بود")}}}
+document.getElementById("today").textContent=new Date().toLocaleDateString("fa-IR");
+async function unlockSite(){
+ try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw new Error('بارگذاری اطلاعات ناموفق بود');state=await r.json();if(!Array.isArray(state.audit))state.audit=[];document.getElementById('siteGate').style.display='none';document.getElementById('appShell').style.display='grid';const a=await fetch('/api/admin-auth');admin=!!(a.ok&&(await a.json()).authenticated);renderAll();showView('dashboard');return true}catch(e){document.getElementById('siteLoginError').textContent=e.message;return false}
+}
+async function enterSite(){const input=document.getElementById('sitePassword'),error=document.getElementById('siteLoginError');error.textContent='';try{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'ورود ناموفق بود');input.value='';await unlockSite()}catch(e){error.textContent=e.message;input.value=''}}
+async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
+(async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
+</script></body></html>
