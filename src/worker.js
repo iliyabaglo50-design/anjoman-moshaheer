@@ -174,17 +174,27 @@ async function handleApi(request, env, path) {
     if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
     try {
       const body = await readBody(request);
-      const current = await readState(env);
-      if (!current) return json({ error: "پایگاه داده هنوز مقداردهی اولیه نشده است" }, 503);
-      if (body.reset === true) {
-        const result = await env.DB.prepare("UPDATE app_state SET state_json = initial_state_json, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?").bind(current.revision).run();
-        if (!result.meta.changes) return json({ error: "اطلاعات هم‌زمان تغییر کرده؛ صفحه را تازه‌سازی کنید" }, 409);
-        return json({ ok: true });
+      if (!env.DB) return json({ error: "اتصال پایگاه داده DB در تنظیمات Worker تعریف نشده است" }, 503);
+      if (body.reset !== true && !validState(body)) return json({ error: "ساختار اطلاعات معتبر نیست" }, 400);
+
+      // Retry optimistic writes on revision conflicts. This prevents a second
+      // tab or another admin save from silently blocking a valid update.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const current = await readState(env);
+        if (!current) return json({ error: "پایگاه داده هنوز مقداردهی اولیه نشده است" }, 503);
+        const sql = body.reset === true
+          ? "UPDATE app_state SET state_json = initial_state_json, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?"
+          : "UPDATE app_state SET state_json = ?, initial_state_json = CASE WHEN revision = 1 THEN ? ELSE initial_state_json END, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?";
+        const stmt = body.reset === true
+          ? env.DB.prepare(sql).bind(current.revision)
+          : env.DB.prepare(sql).bind(JSON.stringify(body), JSON.stringify(body), current.revision);
+        const result = await stmt.run();
+        if (result.meta.changes) {
+          const saved = await readState(env);
+          return json({ ok: true, revision: saved?.revision ?? current.revision + 1 });
+        }
       }
-      if (!validState(body)) return json({ error: "ساختار اطلاعات معتبر نیست" }, 400);
-      const result = await env.DB.prepare("UPDATE app_state SET state_json = ?, initial_state_json = CASE WHEN revision = 1 THEN ? ELSE initial_state_json END, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?").bind(JSON.stringify(body), JSON.stringify(body), current.revision).run();
-      if (!result.meta.changes) return json({ error: "اطلاعات هم‌زمان تغییر کرده؛ صفحه را تازه‌سازی کنید" }, 409);
-      return json({ ok: true });
+      return json({ error: "ذخیره به دلیل تغییر هم‌زمان چندباره انجام نشد؛ صفحه را تازه‌سازی و دوباره تلاش کنید" }, 409);
     } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "ذخیره اطلاعات ناموفق بود" }, error.message === "payload_too_large" ? 413 : 500); }
   }
   return json({ error: "not_found" }, 404);
