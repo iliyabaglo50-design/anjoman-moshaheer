@@ -221,7 +221,8 @@ async function handleApi(request, env, path) {
         return current ? json(current.data, 200, { "x-state-revision": String(current.revision) }) : json({ error: "پایگاه داده هنوز مقداردهی اولیه نشده است" }, 503);
       } catch { return json({ error: "خواندن اطلاعات ناموفق بود" }, 500); }
     }
-    if (method !== "PUT") return json({ error: "method_not_allowed" }, 405);
+    // Accept POST as the primary browser save method; keep PUT for compatibility.
+    if (method !== "PUT" && method !== "POST") return json({ error: "method_not_allowed" }, 405);
     if (!adminOK) return json({ error: "برای تغییر اطلاعات باید وارد مدیریت شوید" }, 403);
     if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
     try {
