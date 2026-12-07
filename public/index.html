@@ -142,22 +142,29 @@ function resetSpeechTimer(){speechTimerRunning=false;clearInterval(speechTimerIn
 function getSpeechElapsed(){return speechTimerSeconds+(speechTimerRunning?Math.floor((Date.now()-speechTimerStartedAt)/1000):0)}
 let saveQueue=Promise.resolve();
 async function save(){
- if(!admin){toast("برای ذخیره تغییرات ابتدا وارد پنل مدیریت شوید");return false;}
+ if(!admin){toast("ذخیره انجام نشد: ابتدا وارد پنل مدیریت شوید");return false;}
  const task=saveQueue.then(async()=>{
   if(!Array.isArray(state.audit))state.audit=[];
   state.audit.unshift({id:"LOG-"+Date.now(),at:new Date().toISOString(),action:"به‌روزرسانی اطلاعات",detail:"ذخیره آنلاین تغییرات و محاسبه مجدد آمار",actor:"مدیریت انجمن"});
   state.audit=state.audit.slice(0,250);
   renderAll();
   const payload=JSON.stringify(state);
-  let r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:payload});
-  if(r.status===409){
-   await fetch('/api/state',{cache:'no-store'});
-   r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:payload});
-  }
-  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||("ذخیره ناموفق بود (کد "+r.status+")"));}
-  toast("تغییرات با موفقیت در پایگاه داده سرور ثبت شد");
+  const put=()=>fetch('/api/state',{method:'PUT',cache:'no-store',headers:{'Content-Type':'application/json'},body:payload});
+  let r=await put();
+  if(r.status===409)r=await put();
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||("خطای سرور "+r.status));}
+  const check=await fetch('/api/state',{method:'GET',cache:'no-store'});
+  if(!check.ok)throw new Error("ثبت انجام شد اما بازخوانی تأییدی ناموفق بود (کد "+check.status+")");
+  const saved=await check.json();
+  if(JSON.stringify(saved)!==payload)throw new Error("اطلاعات ارسالی با اطلاعات ثبت‌شده در پایگاه داده یکسان نیست");
+  toast("ذخیره و بررسی مجدد پایگاه داده با موفقیت انجام شد");
   return true;
- }).catch(e=>{toast("ذخیره نشد: "+(e.message||"خطای ارتباط با سرور"));return false;});
+ }).catch(async e=>{
+  try{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){state=await r.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}}
+  catch{}
+  toast("ذخیره تأیید نشد: "+(e.message||"خطای ارتباط با سرور"));
+  return false;
+ });
  saveQueue=task.then(()=>undefined);
  return task;
 }
