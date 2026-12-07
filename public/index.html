@@ -152,7 +152,7 @@ async function save(){
   const put=()=>fetch('/api/state',{method:'PUT',cache:'no-store',headers:{'Content-Type':'application/json'},body:payload});
   let r=await put();
   if(r.status===409)r=await put();
-  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||("خطای سرور "+r.status));}
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("خطای سرور "+r.status));}
   const check=await fetch('/api/state',{method:'GET',cache:'no-store'});
   if(!check.ok)throw new Error("ثبت انجام شد اما بازخوانی تأییدی ناموفق بود (کد "+check.status+")");
   const saved=await check.json();
