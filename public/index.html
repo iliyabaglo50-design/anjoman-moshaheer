@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101827"><meta name="description" content="سامانه مدیریت اعضا، سخنرانی‌ها، امتیازها و برنامه‌های انجمن">
 <title>سامانه جامع انجمن مشاهیر</title>
 <style>
@@ -42,6 +42,67 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
 @media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}.member-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.shell{display:block}.sidebar{height:auto;position:relative;padding:12px;border-left:0;border-bottom:1px solid var(--line)}.brand{padding:5px 8px 12px}.nav-list{display:flex;overflow:auto;gap:5px}.nav-label,.side-foot{display:none}.nav{white-space:nowrap;width:auto;padding:9px 11px}.nav .ico{width:auto}main{padding:18px 13px}.topbar{align-items:flex-start}.top-actions .pill{display:none}.two{grid-template-columns:1fr}.member-grid{grid-template-columns:1fr}.hero{padding:20px}.hero-mark{display:none}}
 @media(max-width:420px){.grid{grid-template-columns:1fr 1fr;gap:8px}.stat{padding:12px;min-height:100px}.stat strong{font-size:22px}.form-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:90px 1fr 30px}}
+
+/* Mobile companion layout: desktop styles remain unchanged above 760px. */
+.mobile-nav{display:none}
+@media(max-width:760px){
+ html,body{width:100%;overflow-x:hidden}
+ .shell{display:block;min-height:100vh}
+ .sidebar{height:auto;position:sticky;top:0;z-index:45;padding:8px 12px 9px;border:0;border-bottom:1px solid #2b3d56;background:rgba(8,16,30,.97);backdrop-filter:blur(16px)}
+ .brand{padding:3px 4px 2px;gap:9px}
+ .brand .logo{width:36px;height:36px;border-radius:12px;font-size:19px}
+ .brand b{font-size:13px}.brand small{font-size:9px}
+ .sidebar>.nav-label,.sidebar>.nav-list,.sidebar>button.nav,.sidebar>.side-foot{display:none!important}
+ .mobile-nav{position:fixed;display:flex;direction:rtl;align-items:stretch;gap:2px;right:0;left:0;bottom:0;z-index:60;padding:6px 6px calc(7px + env(safe-area-inset-bottom));background:rgba(7,15,28,.98);border-top:1px solid #31445f;box-shadow:0 -8px 24px #0005;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .mobile-nav::-webkit-scrollbar{display:none}
+ .mobile-nav .mobile-nav-item{flex:0 0 68px;min-width:68px;min-height:55px;margin:0;padding:5px 3px 4px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;border-radius:11px;color:#95a8c2;font-size:9px;white-space:nowrap;background:transparent}
+ .mobile-nav .mobile-nav-item .ico{width:auto;font-size:18px;line-height:1.2}
+ .mobile-nav .mobile-nav-item.active{color:#f5d58d;background:#1a2c44;box-shadow:inset 0 -2px #e8c271}
+ main{width:100%;max-width:100%;min-width:0;margin:0;padding:14px 11px calc(88px + env(safe-area-inset-bottom))}
+ .topbar{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-bottom:15px}
+ .topbar h1{font-size:20px;line-height:1.5}
+ .top-actions{display:flex;flex-wrap:wrap;gap:7px}
+ .top-actions .pill{display:inline-flex!important;font-size:10px;padding:6px 10px}
+ .top-actions .btn{flex:1;min-height:40px;padding:8px 10px}
+ .hero{padding:17px 15px;border-radius:16px;margin-bottom:13px}
+ .hero h2{font-size:19px;line-height:1.7}.hero p{font-size:11px;line-height:2}
+ .panel{padding:13px;border-radius:14px;margin-bottom:12px}
+ .panel-head{align-items:flex-start;flex-wrap:wrap;gap:7px}
+ .panel h3{font-size:13px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 14px}
+ .stat{min-width:0;padding:11px;min-height:94px;border-radius:13px}
+ .stat strong{font-size:21px;margin-top:8px}.stat-top{font-size:10px}
+ .two{grid-template-columns:minmax(0,1fr);gap:10px}
+ .member-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .form-grid label{min-width:0}
+ .form-grid label[style*="grid-column"]{grid-column:auto!important}
+ .form-grid input,.form-grid select,.form-grid textarea,.field{width:100%;max-width:100%;min-height:43px;font-size:16px}
+ .form-grid textarea{min-height:85px}
+ .form-actions{display:flex;flex-wrap:wrap;gap:8px}
+ .form-actions .btn{flex:1 1 130px;min-height:42px}
+ .searchbar{display:flex;flex-direction:column;gap:8px}
+ .searchbar .field{width:100%;min-width:0;min-height:43px}
+ .table-wrap{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ table{width:max-content;min-width:100%;max-width:none;white-space:nowrap;font-size:10px}
+ th,td{padding:10px 9px}
+ .table-wrap table{display:table}
+ .rank{white-space:nowrap}
+ .bar-row{grid-template-columns:minmax(82px,105px) minmax(50px,1fr) 34px;gap:7px;font-size:10px}
+ .notice{font-size:10px;padding:10px;line-height:1.9}
+ .login-box{width:calc(100% - 24px);max-width:430px;margin:6vh auto!important;padding:21px 17px;border-radius:17px}
+ .toast{left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));text-align:center;max-width:none;font-size:11px;padding:11px 13px}
+}
+@media(max-width:420px){
+ main{padding-right:9px;padding-left:9px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .stat{padding:9px;min-height:88px}.stat strong{font-size:19px}
+ .mobile-nav .mobile-nav-item{flex-basis:64px;min-width:64px}
+ .topbar h1{font-size:18px}
+ .hero h2{font-size:17px}
+ .panel{padding:11px}
+}
+@media(min-width:761px){.mobile-nav{display:none!important}}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -69,6 +130,17 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  <button class="nav" data-view="admin"><span class="ico">⚙</span>مدیریت سامانه</button>
  <div class="side-foot"><small>نسخه آنلاین انجمن<br>ذخیره‌سازی امن روی سرور</small></div>
 </aside>
+<nav class="mobile-nav" aria-label="منوی نسخه موبایل">
+ <button class="nav mobile-nav-item active" data-view="dashboard" aria-label="داشبورد"><span class="ico">⌂</span><span>خانه</span></button>
+ <button class="nav mobile-nav-item" data-view="members" aria-label="اعضای انجمن"><span class="ico">♙</span><span>اعضا</span></button>
+ <button class="nav mobile-nav-item" data-view="gradebook" aria-label="کارنامه اعضا"><span class="ico">▤</span><span>کارنامه</span></button>
+ <button class="nav mobile-nav-item" data-view="leaderboard" aria-label="لیگ برترین‌ها"><span class="ico">♛</span><span>لیگ</span></button>
+ <button class="nav mobile-nav-item" data-view="speeches" aria-label="دفتر سخنرانی"><span class="ico">▣</span><span>سخنرانی</span></button>
+ <button class="nav mobile-nav-item" data-view="discipline" aria-label="مرکز انضباط"><span class="ico">✧</span><span>انضباط</span></button>
+ <button class="nav mobile-nav-item" data-view="calendar" aria-label="تقویم برنامه‌ها"><span class="ico">▦</span><span>تقویم</span></button>
+ <button class="nav mobile-nav-item" data-view="topics" aria-label="بانک موضوعات"><span class="ico">◈</span><span>موضوعات</span></button>
+ <button class="nav mobile-nav-item" data-view="admin" aria-label="مدیریت سامانه"><span class="ico">⚙</span><span>مدیریت</span></button>
+</nav>
 <main>
  <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
  <section class="view active" id="dashboard">
