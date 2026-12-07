@@ -150,24 +150,28 @@ async function save(){
   renderAll();
   const payload=JSON.stringify(state);
   const options={cache:"no-store",credentials:"same-origin"};
-  const auth=await fetch("/api/admin-auth",options);
-  if(!auth.ok)throw new Error(auth.status===401?"نشست ورود منقضی شده؛ دوباره وارد مدیریت شوید":"بررسی دسترسی مدیریت ناموفق بود (کد "+auth.status+")");
-  const put=async()=>{
+  async function requestWithRetry(url,init,label){
    let lastError;
    for(let attempt=0;attempt<3;attempt++){
-    try{return await fetch("/api/state",{...options,method:"PUT",headers:{"Content-Type":"application/json"},body:payload});}
-    catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));}
+    try{return await fetch(url,{...options,...init});}
+    catch(e){
+     lastError=e;
+     if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+    }
    }
-   throw new Error("ارتباط با سرور پس از ۳ تلاش برقرار نشد: "+(lastError?.message||"خطای شبکه"));
-  };
+   throw new Error(label+"؛ ارتباط با سرور پس از ۳ تلاش برقرار نشد ("+(lastError?.message||"خطای شبکه")+")");
+  }
+  const auth=await requestWithRetry("/api/admin-auth",{},"بررسی نشست مدیریت ناموفق بود");
+  if(!auth.ok)throw new Error(auth.status===401?"نشست مدیریت معتبر نیست؛ دوباره وارد مدیریت شوید":"بررسی دسترسی مدیریت ناموفق بود (کد "+auth.status+")");
+  const put=async()=>requestWithRetry("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:payload},"ارسال اطلاعات برای ذخیره ناموفق بود");
   let r=await put();
   if(r.status===409)r=await put();
   if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("خطای سرور "+r.status));}
-  const check=await fetch("/api/state",options);
-  if(!check.ok)throw new Error("ثبت انجام شد اما بازخوانی تأییدی ناموفق بود (کد "+check.status+")");
+  const check=await requestWithRetry("/api/state",{},"خواندن تأییدی اطلاعات ناموفق بود");
+  if(!check.ok)throw new Error("ذخیره ارسال شد اما تأیید پایگاه داده ناموفق بود (کد "+check.status+")");
   const saved=await check.json();
-  if(JSON.stringify(saved)!==payload)throw new Error("اطلاعات ارسالی با اطلاعات ثبت‌شده در پایگاه داده یکسان نیست");
-  toast("ذخیره و بررسی مجدد پایگاه داده با موفقیت انجام شد");
+  if(JSON.stringify(saved)!==payload)throw new Error("سرور پاسخ موفق داد اما داده ثبت‌شده با اطلاعات ارسالی یکسان نیست");
+  toast("ذخیره و تأیید پایگاه داده با موفقیت انجام شد");
   return true;
  }).catch(async e=>{
   try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(r.ok){state=await r.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}}
