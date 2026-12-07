@@ -1,0 +1,162 @@
+const encoder = new TextEncoder();
+const REQUIRED_ARRAYS = ["members", "speeches", "extras", "calendar", "topics"];
+
+function json(data, status = 200, headers = {}) {
+  return new Response(JSON.stringify(data), { status, headers: {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    ...headers,
+  }});
+}
+function bytesToHex(bytes) { return [...new Uint8Array(bytes)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function safeEqual(a, b) {
+  const x = encoder.encode(String(a ?? ""));
+  const y = encoder.encode(String(b ?? ""));
+  let diff = x.length ^ y.length;
+  const n = Math.max(x.length, y.length);
+  for (let i = 0; i < n; i++) diff |= (x[i % (x.length || 1)] || 0) ^ (y[i % (y.length || 1)] || 0);
+  return diff === 0;
+}
+async function sha256(value) { return bytesToHex(await crypto.subtle.digest("SHA-256", encoder.encode(String(value ?? "")))); }
+function b64url(bytes) {
+  let binary = "";
+  for (const b of new Uint8Array(bytes)) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function fromB64url(value) {
+  const s = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(s + "=".repeat((4 - s.length % 4) % 4));
+  return Uint8Array.from(binary, c => c.charCodeAt(0));
+}
+function cookies(request) {
+  const out = {};
+  for (const part of (request.headers.get("cookie") || "").split(";")) {
+    const i = part.indexOf("=");
+    if (i > 0) out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim());
+  }
+  return out;
+}
+function cookie(name, value, maxAge = 43200) {
+  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+}
+async function sign(role, secret) {
+  const payload = b64url(encoder.encode(JSON.stringify({ role, exp: Date.now() + 12 * 60 * 60 * 1000 })));
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = b64url(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
+  return `${payload}.${sig}`;
+}
+async function validSession(request, name, role, secret) {
+  if (!secret) return false;
+  const token = cookies(request)[name];
+  if (!token) return false;
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature) return false;
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const expected = b64url(await crypto.subtle.sign("HMAC", key, encoder.encode(payload)));
+  if (!safeEqual(signature, expected)) return false;
+  try {
+    const p = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
+    return p.role === role && p.exp > Date.now();
+  } catch { return false; }
+}
+function originAllowed(request) {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try { return new URL(origin).origin === new URL(request.url).origin; }
+  catch { return false; }
+}
+async function readBody(request) {
+  const text = await request.text();
+  if (text.length > 2_000_000) throw new Error("payload_too_large");
+  return text ? JSON.parse(text) : {};
+}
+async function readState(env) {
+  const row = await env.DB.prepare("SELECT state_json, revision FROM app_state WHERE id = 1").first();
+  if (!row) return null;
+  return { data: JSON.parse(row.state_json), revision: Number(row.revision) };
+}
+function validState(data) {
+  return data && REQUIRED_ARRAYS.every(k => Array.isArray(data[k]));
+}
+async function handleApi(request, env, path) {
+  const method = request.method.toUpperCase();
+  const secret = env.SESSION_SECRET;
+  const memberOK = await validSession(request, "anjoman_session", "member", secret);
+  const adminOK = await validSession(request, "anjoman_admin", "admin", secret);
+
+  if (path === "/api/auth") {
+    if (method === "GET") return json({ authenticated: memberOK });
+    if (method === "DELETE") return json({ ok: true }, 200, { "set-cookie": cookie("anjoman_session", "", 0) });
+    if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      if (!env.SITE_PASSWORD_SHA256 || !safeEqual(await sha256(body.password), env.SITE_PASSWORD_SHA256.toLowerCase())) return json({ error: "رمز عبور نادرست است" }, 401);
+      return json({ authenticated: true }, 200, { "set-cookie": cookie("anjoman_session", await sign("member", secret)) });
+    } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "درخواست نامعتبر است" }, error.message === "payload_too_large" ? 413 : 400); }
+  }
+
+  if (path === "/api/admin-auth") {
+    if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
+    if (method === "GET") return json({ authenticated: adminOK });
+    if (method === "DELETE") return json({ ok: true }, 200, { "set-cookie": cookie("anjoman_admin", "", 0) });
+    if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      if (!env.ADMIN_PASSWORD_SHA256 || !safeEqual(await sha256(body.password), env.ADMIN_PASSWORD_SHA256.toLowerCase())) return json({ error: "رمز مدیریت نادرست است" }, 401);
+      return json({ authenticated: true }, 200, { "set-cookie": cookie("anjoman_admin", await sign("admin", secret)) });
+    } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "درخواست نامعتبر است" }, error.message === "payload_too_large" ? 413 : 400); }
+  }
+
+  if (path === "/api/state") {
+    if (!memberOK) return json({ error: "ورود لازم است" }, 401);
+    if (method === "GET") {
+      try {
+        const current = await readState(env);
+        return current ? json(current.data, 200, { "x-state-revision": String(current.revision) }) : json({ error: "پایگاه داده هنوز مقداردهی اولیه نشده است" }, 503);
+      } catch { return json({ error: "خواندن اطلاعات ناموفق بود" }, 500); }
+    }
+    if (method !== "PUT") return json({ error: "method_not_allowed" }, 405);
+    if (!adminOK) return json({ error: "برای تغییر اطلاعات باید وارد مدیریت شوید" }, 403);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      const current = await readState(env);
+      if (!current) return json({ error: "پایگاه داده هنوز مقداردهی اولیه نشده است" }, 503);
+      if (body.reset === true) {
+        const result = await env.DB.prepare("UPDATE app_state SET state_json = initial_state_json, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?").bind(current.revision).run();
+        if (!result.meta.changes) return json({ error: "اطلاعات هم‌زمان تغییر کرده؛ صفحه را تازه‌سازی کنید" }, 409);
+        return json({ ok: true });
+      }
+      if (!validState(body)) return json({ error: "ساختار اطلاعات معتبر نیست" }, 400);
+      const result = await env.DB.prepare("UPDATE app_state SET state_json = ?, initial_state_json = CASE WHEN revision = 1 THEN ? ELSE initial_state_json END, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?").bind(JSON.stringify(body), JSON.stringify(body), current.revision).run();
+      if (!result.meta.changes) return json({ error: "اطلاعات هم‌زمان تغییر کرده؛ صفحه را تازه‌سازی کنید" }, 409);
+      return json({ ok: true });
+    } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "ذخیره اطلاعات ناموفق بود" }, error.message === "payload_too_large" ? 413 : 500); }
+  }
+  return json({ error: "not_found" }, 404);
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/$/, "") || "/";
+    const headers = { "x-frame-options": "DENY", "referrer-policy": "strict-origin-when-cross-origin", "x-content-type-options": "nosniff" };
+    if (path.startsWith("/api/")) {
+      const response = await handleApi(request, env, path);
+      const merged = new Headers(response.headers);
+      for (const [k, v] of Object.entries(headers)) merged.set(k, v);
+      return new Response(response.body, { status: response.status, headers: merged });
+    }
+    if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method Not Allowed", { status: 405, headers });
+    const assetPath = path === "/" ? "/index.html" : path;
+    const assetRequest = new Request(new URL(assetPath, url.origin), request);
+    const response = await env.ASSETS.fetch(assetRequest);
+    const merged = new Headers(response.headers);
+    for (const [k, v] of Object.entries(headers)) merged.set(k, v);
+    merged.set("cache-control", "no-store");
+    return new Response(response.body, { status: response.status, headers: merged });
+  }
+};
