@@ -161,6 +161,58 @@ async function handleApi(request, env, path) {
     } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "درخواست نامعتبر است" }, error.message === "payload_too_large" ? 413 : 400); }
   }
 
+  // Focused score update: avoids sending the entire association state from the browser.
+  if (path === "/api/speech-score") {
+    if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (!memberOK) return json({ error: "ورود لازم است" }, 401);
+    if (!adminOK) return json({ error: "برای تغییر امتیاز باید وارد مدیریت شوید" }, 403);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      const speechId = String(body.id || "");
+      const newTotal = Number(body.total);
+      if (!speechId || !Number.isFinite(newTotal) || newTotal < 0 || newTotal > 100) {
+        return json({ error: "شناسه سخنرانی یا امتیاز معتبر نیست؛ امتیاز باید بین ۰ تا ۱۰۰ باشد" }, 400);
+      }
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const current = await readState(env);
+        if (!current) return json({ error: "اطلاعات سامانه در پایگاه داده پیدا نشد" }, 503);
+        if (!Array.isArray(current.data.speeches)) return json({ error: "ساختار دفتر سخنرانی معتبر نیست" }, 500);
+        const speech = current.data.speeches.find(item => String(item.id) === speechId);
+        if (!speech) return json({ error: "سخنرانی موردنظر پیدا نشد" }, 404);
+        speech.total = newTotal;
+        if (!Array.isArray(current.data.audit)) current.data.audit = [];
+        current.data.audit.unshift({
+          id: "LOG-" + Date.now(),
+          at: new Date().toISOString(),
+          action: "اصلاح امتیاز سخنرانی",
+          detail: speech.name + " — " + speech.topic + " — امتیاز جدید: " + newTotal,
+          actor: "مدیریت انجمن"
+        });
+        current.data.audit = current.data.audit.slice(0, 250);
+        const serialized = JSON.stringify(current.data);
+        const result = await env.DB.prepare(
+          "UPDATE app_state SET state_json = ?, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?"
+        ).bind(serialized, current.revision).run();
+        if (result.meta?.changes === 1) {
+          const saved = await readState(env);
+          const confirmed = saved?.data?.speeches?.find(item => String(item.id) === speechId);
+          if (!confirmed || Number(confirmed.total) !== newTotal) {
+            return json({ error: "ذخیره انجام شد اما تأیید امتیاز در پایگاه داده ناموفق بود" }, 500);
+          }
+          return json({ ok: true, revision: saved.revision, total: confirmed.total });
+        }
+      }
+      return json({ error: "اطلاعات هم‌زمان چند بار تغییر کرد؛ دوباره ذخیره کنید" }, 409);
+    } catch (error) {
+      console.error("SPEECH_SCORE_SAVE_ERROR", error?.stack || error);
+      return json({
+        error: "ثبت امتیاز سخنرانی در پایگاه داده ناموفق بود",
+        diagnostic: String(error?.message || error || "unknown").slice(0, 240)
+      }, 500);
+    }
+  }
+
   if (path === "/api/state") {
     if (!memberOK) return json({ error: "ورود لازم است" }, 401);
     if (method === "GET") {
