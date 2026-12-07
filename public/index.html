@@ -163,7 +163,7 @@ async function save(){
   }
   const auth=await requestWithRetry("/api/admin-auth",{},"بررسی نشست مدیریت ناموفق بود");
   if(!auth.ok)throw new Error(auth.status===401?"نشست مدیریت معتبر نیست؛ دوباره وارد مدیریت شوید":"بررسی دسترسی مدیریت ناموفق بود (کد "+auth.status+")");
-  const put=async()=>requestWithRetry("/api/state",{method:"PUT",headers:{"Content-Type":"application/json"},body:payload},"ارسال اطلاعات برای ذخیره ناموفق بود");
+  const put=async()=>requestWithRetry("/api/state",{method:"POST",headers:{"Content-Type":"application/json"},body:payload},"ارسال اطلاعات برای ذخیره ناموفق بود");
   let r=await put();
   if(r.status===409)r=await put();
   if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("خطای سرور "+r.status));}
