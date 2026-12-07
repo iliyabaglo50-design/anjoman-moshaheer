@@ -149,18 +149,28 @@ async function save(){
   state.audit=state.audit.slice(0,250);
   renderAll();
   const payload=JSON.stringify(state);
-  const put=()=>fetch('/api/state',{method:'PUT',cache:'no-store',headers:{'Content-Type':'application/json'},body:payload});
+  const options={cache:"no-store",credentials:"same-origin"};
+  const auth=await fetch("/api/admin-auth",options);
+  if(!auth.ok)throw new Error(auth.status===401?"نشست ورود منقضی شده؛ دوباره وارد مدیریت شوید":"بررسی دسترسی مدیریت ناموفق بود (کد "+auth.status+")");
+  const put=async()=>{
+   let lastError;
+   for(let attempt=0;attempt<3;attempt++){
+    try{return await fetch("/api/state",{...options,method:"PUT",headers:{"Content-Type":"application/json"},body:payload});}
+    catch(e){lastError=e;if(attempt<2)await new Promise(resolve=>setTimeout(resolve,500*(attempt+1)));}
+   }
+   throw new Error("ارتباط با سرور پس از ۳ تلاش برقرار نشد: "+(lastError?.message||"خطای شبکه"));
+  };
   let r=await put();
   if(r.status===409)r=await put();
   if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("خطای سرور "+r.status));}
-  const check=await fetch('/api/state',{method:'GET',cache:'no-store'});
+  const check=await fetch("/api/state",options);
   if(!check.ok)throw new Error("ثبت انجام شد اما بازخوانی تأییدی ناموفق بود (کد "+check.status+")");
   const saved=await check.json();
   if(JSON.stringify(saved)!==payload)throw new Error("اطلاعات ارسالی با اطلاعات ثبت‌شده در پایگاه داده یکسان نیست");
   toast("ذخیره و بررسی مجدد پایگاه داده با موفقیت انجام شد");
   return true;
  }).catch(async e=>{
-  try{const r=await fetch('/api/state',{cache:'no-store'});if(r.ok){state=await r.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}}
+  try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(r.ok){state=await r.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}}
   catch{}
   toast("ذخیره تأیید نشد: "+(e.message||"خطای ارتباط با سرور"));
   return false;
@@ -292,7 +302,7 @@ function renderAdmin(){if(!admin)return;renderAdminTopics();renderSpeechTopicOpt
 document.getElementById("adminSpeechTable").innerHTML=state.speeches.length?`<table><thead><tr><th>تاریخ</th><th>سخنران</th><th>موضوع</th><th>امتیاز فعلی</th><th>امتیاز جدید</th><th>عملیات</th></tr></thead><tbody>${state.speeches.map(x=>`<tr><td>${esc(x.date||"—")}</td><td>${esc(x.name)}</td><td>${esc(x.topic)}</td><td>${num(x.total)}</td><td><input class="field" id="score-${esc(x.id)}" type="number" min="0" max="100" value="${num(x.total)}" style="width:85px;padding:6px"></td><td><button class="btn secondary small" onclick="updateSpeechScore('${esc(x.id)}')">ذخیره</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز سخنرانی ثبت نشده است</div>'}
 function fillMemberEditor(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value)||state.members[0];if(m)document.getElementById("servicePoints").value=num(m.servicePoints)}
 document.getElementById("editMember").addEventListener("change",()=>{fillMemberEditor();renderSelectedMemberProfile()});
-function saveMemberPoints(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value);if(!m)return;m.servicePoints=num(document.getElementById("servicePoints").value);save();toast("امتیاز پایه خدماتی به‌روزرسانی شد")}
+function saveMemberPoints(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value);if(!m)return;m.servicePoints=num(document.getElementById("servicePoints").value);save()}
 function addExtra(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value),p=num(document.getElementById("extraPoints").value);if(!m||!p){toast("عضو و مقدار امتیاز را مشخص کنید");return}state.extras.push({id:"EX-"+Date.now(),name:m.name,points:p,type:document.getElementById("extraType").value||"امتیاز تکمیلی",date:new Date().toLocaleDateString("fa-IR"),note:document.getElementById("extraNote").value});document.getElementById("extraPoints").value=0;document.getElementById("extraNote").value="";save()}
 function updateSpeechScore(id){let x=state.speeches.find(v=>v.id===id);let el=document.getElementById("score-"+id);if(!x||!el)return;let value=Number(el.value);if(!Number.isFinite(value)||value<0||value>100){toast("امتیاز باید بین ۰ تا ۱۰۰ باشد");return}x.total=value;save()}
 function addSpeech(){let m=state.members.find(x=>x.id===document.getElementById("newSpeechMember").value);if(!m)return;let scores=[...document.querySelectorAll(".score-input")].map(x=>Math.max(0,num(x.value)));let total=scores.reduce((a,b)=>a+b,0);const durationSeconds=getSpeechElapsed();pauseSpeechTimer();const topicTitle=document.getElementById("newSpeechTopic").value.trim()||document.getElementById("speechTopicSelect").selectedOptions[0]?.textContent||"سخنرانی جدید";const targetMinutes=num(document.getElementById("speechTargetMinutes").value)||10;const selectedTopic=(state.topics||[]).find(t=>t.id===document.getElementById("speechTopicSelect").value);state.speeches.push({id:"SP-"+Date.now(),date:document.getElementById("newSpeechDate").value,name:m.name,topic:topicTitle,topicId:selectedTopic?.id||null,topicField:selectedTopic?.field||"",topicLevel:selectedTopic?.level||"",scores,total,durationSeconds,targetMinutes,overTimeSeconds:Math.max(0,durationSeconds-targetMinutes*60),startedAt:speechTimerFirstStartedAt?new Date(speechTimerFirstStartedAt).toISOString():null,finishedAt:new Date().toISOString(),evaluator:"مدیریت انجمن"});if(selectedTopic)selectedTopic.status="ارائه شده";save();resetSpeechTimer();document.getElementById("newSpeechTopic").value="";document.getElementById("speechTopicSelect").value="";speechTimerFirstStartedAt=0;document.querySelectorAll(".score-input").forEach(x=>x.value=0)}
