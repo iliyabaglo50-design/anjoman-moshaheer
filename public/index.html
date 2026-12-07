@@ -49,7 +49,7 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  html,body{width:100%;overflow-x:hidden}
  .shell{display:block;min-height:100vh}
  .sidebar{display:none!important}
- main{width:100%;max-width:100%;min-width:0;margin:0;padding:12px 12px 24px}
+ main{width:100%;max-width:100%;min-width:0;margin:0;padding:10px 8px 24px}
  .mobile-brandbar{
   display:flex;align-items:center;gap:10px;width:100%;
   min-height:58px;padding:8px 10px;margin-bottom:12px;
@@ -76,28 +76,34 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  .top-actions .pill{display:none!important}
  .top-actions .btn{min-height:34px;padding:7px 9px;font-size:10px;white-space:nowrap}
  .mobile-nav{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  direction:rtl;gap:8px;width:100%;margin:0 0 16px;padding:10px;
-  background:#111e31;border:1px solid #293d59;border-radius:15px;
-  box-shadow:0 5px 16px #0002;overflow:visible
- }
+   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+   direction:rtl;gap:8px;width:calc(100% + 8px);margin:0 -4px 16px;padding:11px 9px;
+   background:linear-gradient(145deg,#14243a,#0f1b2d);
+   border:1px solid #344a68;border-radius:16px;
+   box-shadow:0 8px 22px #0003,inset 0 1px 0 #ffffff0a;overflow:visible
+  }
  .mobile-nav .mobile-nav-item{
-  width:100%;height:78px;min-width:0;min-height:78px;margin:0;padding:7px 3px;
-  display:flex;flex-direction:column;justify-content:center;align-items:center;
-  gap:5px;border:1px solid #2c405b;border-radius:11px;
-  color:#c5d1e0;font-size:10px;font-weight:600;line-height:1.3;
-  white-space:normal;text-align:center;background:#192b43;
-  box-shadow:none
- }
+   width:100%;height:84px;min-width:0;min-height:84px;margin:0;padding:8px 5px;
+   display:flex;flex-direction:column;justify-content:center;align-items:center;
+   gap:6px;border:1px solid #354d6c;border-radius:13px;
+   color:#d5dfed;font-size:10.5px;font-weight:700;line-height:1.45;
+   white-space:normal;text-align:center;
+   background:linear-gradient(155deg,#203752,#17283f);
+   box-shadow:0 4px 10px #0002,inset 0 1px 0 #ffffff0c;
+   transition:transform .18s ease,border-color .18s ease,background .18s ease
+  }
  .mobile-nav .mobile-nav-item .ico{
-  width:31px;height:31px;display:grid;place-items:center;
-  border-radius:9px;background:#263e5c;color:#f2d18a;
-  font-size:17px;line-height:1
- }
- .mobile-nav .mobile-nav-item.active{
-  color:#ffe7b0;background:#243a55;border-color:#967849;
-  box-shadow:inset 0 0 0 1px #79623b
- }
+   width:33px;height:33px;display:grid;place-items:center;
+   border-radius:10px;background:linear-gradient(145deg,#304b6c,#253b58);
+   color:#f4d893;font-size:18px;line-height:1;
+   box-shadow:inset 0 1px 0 #ffffff12
+  }
+ .mobile-nav .mobile-nav-item:active{transform:translateY(1px)}
+  .mobile-nav .mobile-nav-item.active{
+   color:#ffe9b9;background:linear-gradient(145deg,#314a66,#243951);
+   border-color:#b08b50;
+   box-shadow:0 5px 13px #0003,inset 0 0 0 1px #8b7047,inset 0 1px 0 #ffffff12
+  }
  .mobile-nav .mobile-nav-item.active .ico{background:#40516b;color:#ffe1a0}
  .hero{padding:16px 14px;border-radius:14px;margin-bottom:12px}
  .hero h2{font-size:18px;line-height:1.7}.hero p{font-size:11px;line-height:2}
@@ -129,10 +135,10 @@ footer{text-align:center;color:#647793;font-size:10px;padding:25px}
  .toast{left:10px;right:10px;bottom:12px;text-align:center;max-width:none;font-size:11px;padding:11px 13px}
 }
 @media(max-width:360px){
- main{padding-right:9px;padding-left:9px}
- .mobile-nav{gap:6px;padding:8px}
- .mobile-nav .mobile-nav-item{height:73px;min-height:73px;font-size:9px}
- .mobile-nav .mobile-nav-item .ico{width:28px;height:28px}
+ main{padding-right:7px;padding-left:7px}
+  .mobile-nav{width:calc(100% + 4px);margin-right:-2px;margin-left:-2px;gap:6px;padding:8px}
+  .mobile-nav .mobile-nav-item{height:78px;min-height:78px;font-size:9.5px;padding:7px 3px}
+  .mobile-nav .mobile-nav-item .ico{width:30px;height:30px}
  .topbar h1{font-size:15px}
  .top-actions .btn{padding:6px 7px;font-size:9px}
  .hero h2{font-size:16px}
