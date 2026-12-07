@@ -141,7 +141,7 @@ async function handleApi(request, env, path) {
     if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
     try {
       const body = await readBody(request);
-      const sitePasswordOK = env.SITE_PASSWORD_SHA256 ? safeEqual(await sha256(body.password), env.SITE_PASSWORD_SHA256.toLowerCase()) : safeEqual(body.password, env.SITE_PASSWORD);
+      const sitePasswordOK = env.SITE_PASSWORD ? safeEqual(body.password, env.SITE_PASSWORD) : (env.SITE_PASSWORD_SHA256 ? safeEqual(await sha256(body.password), env.SITE_PASSWORD_SHA256.toLowerCase()) : false);
       if (!sitePasswordOK) return json({ error: "رمز عبور نادرست است" }, 401);
       return json({ authenticated: true }, 200, { "set-cookie": cookie("anjoman_session", await sign("member", secret)) });
     } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "درخواست نامعتبر است" }, error.message === "payload_too_large" ? 413 : 400); }
@@ -155,7 +155,7 @@ async function handleApi(request, env, path) {
     if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
     try {
       const body = await readBody(request);
-      const adminPasswordOK = env.ADMIN_PASSWORD_SHA256 ? safeEqual(await sha256(body.password), env.ADMIN_PASSWORD_SHA256.toLowerCase()) : safeEqual(body.password, env.ADMIN_PASSWORD);
+      const adminPasswordOK = env.ADMIN_PASSWORD ? safeEqual(body.password, env.ADMIN_PASSWORD) : (env.ADMIN_PASSWORD_SHA256 ? safeEqual(await sha256(body.password), env.ADMIN_PASSWORD_SHA256.toLowerCase()) : false);
       if (!adminPasswordOK) return json({ error: "رمز مدیریت نادرست است" }, 401);
       return json({ authenticated: true }, 200, { "set-cookie": cookie("anjoman_admin", await sign("admin", secret)) });
     } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "درخواست نامعتبر است" }, error.message === "payload_too_large" ? 413 : 400); }
