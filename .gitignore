@@ -1,0 +1,7 @@
+.dev.vars
+.env*
+.private/
+private-migration/
+node_modules/
+.wrangler/
+.DS_Store
