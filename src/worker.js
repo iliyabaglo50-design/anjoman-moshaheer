@@ -76,6 +76,26 @@ async function readState(env) {
   if (!row) return null;
   return { data: JSON.parse(row.state_json), revision: Number(row.revision) };
 }
+
+// Safe first-run initialization: create the schema and insert an empty state only
+// when the database has no state row. Existing data is never overwritten.
+async function ensureInitialized(env) {
+  await env.DB.prepare(`CREATE TABLE IF NOT EXISTS app_state (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    state_json TEXT NOT NULL,
+    initial_state_json TEXT NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 1,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`).run();
+  const emptyState = JSON.stringify({
+    members: [], speeches: [], extras: [], calendar: [], topics: [],
+    weekly: [], org: [], audit: []
+  });
+  await env.DB.prepare(
+    "INSERT OR IGNORE INTO app_state (id, state_json, initial_state_json, revision) VALUES (1, ?, ?, 1)"
+  ).bind(emptyState, emptyState).run();
+  return Boolean(await readState(env));
+}
 function validState(data) {
   return data && REQUIRED_ARRAYS.every(k => Array.isArray(data[k]));
 }
@@ -86,7 +106,7 @@ async function handleApi(request, env, path) {
   if (path === "/api/health" && method === "GET") {
     const configured = Boolean((env.SESSION_SECRET || env.BOOTSTRAP_TOKEN) && (env.SITE_PASSWORD_SHA256 || env.SITE_PASSWORD) && (env.ADMIN_PASSWORD_SHA256 || env.ADMIN_PASSWORD));
     let initialized = false;
-    try { initialized = Boolean(await readState(env)); } catch {}
+    try { initialized = await ensureInitialized(env); } catch {}
     return json({ ok: true, configured, initialized });
   }
 
