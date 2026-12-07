@@ -308,7 +308,48 @@ function fillMemberEditor(){let m=state.members.find(x=>x.id===document.getEleme
 document.getElementById("editMember").addEventListener("change",()=>{fillMemberEditor();renderSelectedMemberProfile()});
 function saveMemberPoints(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value);if(!m)return;m.servicePoints=num(document.getElementById("servicePoints").value);save()}
 function addExtra(){let m=state.members.find(x=>x.id===document.getElementById("editMember").value),p=num(document.getElementById("extraPoints").value);if(!m||!p){toast("عضو و مقدار امتیاز را مشخص کنید");return}state.extras.push({id:"EX-"+Date.now(),name:m.name,points:p,type:document.getElementById("extraType").value||"امتیاز تکمیلی",date:new Date().toLocaleDateString("fa-IR"),note:document.getElementById("extraNote").value});document.getElementById("extraPoints").value=0;document.getElementById("extraNote").value="";save()}
-function updateSpeechScore(id){let x=state.speeches.find(v=>v.id===id);let el=document.getElementById("score-"+id);if(!x||!el)return;let value=Number(el.value);if(!Number.isFinite(value)||value<0||value>100){toast("امتیاز باید بین ۰ تا ۱۰۰ باشد");return}x.total=value;save()}
+async function updateSpeechScore(id){
+ const x=state.speeches.find(v=>String(v.id)===String(id));
+ const el=document.getElementById("score-"+id);
+ if(!x||!el)return;
+ const value=Number(el.value);
+ if(!Number.isFinite(value)||value<0||value>100){toast("امتیاز باید بین ۰ تا ۱۰۰ باشد");return;}
+ if(!admin){toast("برای ویرایش امتیاز ابتدا وارد مدیریت شوید");return;}
+ const button=el.closest("tr")?.querySelector("button");
+ if(button){button.disabled=true;button.textContent="در حال ذخیره…";}
+ try{
+  let response,lastError;
+  for(let attempt=0;attempt<3;attempt++){
+   try{
+    response=await fetch("/api/speech-score",{
+     method:"POST",cache:"no-store",credentials:"same-origin",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({id:String(id),total:value})
+    });
+    break;
+   }catch(error){
+    lastError=error;
+    if(attempt<2)await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+   }
+  }
+  if(!response)throw new Error("ارتباط با سرور برقرار نشد: "+(lastError?.message||"خطای شبکه"));
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error([data.error,data.diagnostic].filter(Boolean).join(" — ")||("خطای سرور "+response.status));
+  x.total=Number(data.total);
+  renderAll();
+  toast("امتیاز جدید "+x.total+" با موفقیت در پایگاه داده ثبت و تأیید شد");
+ }catch(error){
+  try{
+   const latest=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});
+   if(latest.ok){state=await latest.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}
+  }catch{}
+  toast("ذخیره امتیاز ناموفق بود: "+(error.message||"خطای نامشخص"));
+ }finally{
+  const fresh=document.getElementById("score-"+id);
+  const freshButton=fresh?.closest("tr")?.querySelector("button");
+  if(freshButton){freshButton.disabled=false;freshButton.textContent="ذخیره";}
+ }
+}
 function addSpeech(){let m=state.members.find(x=>x.id===document.getElementById("newSpeechMember").value);if(!m)return;let scores=[...document.querySelectorAll(".score-input")].map(x=>Math.max(0,num(x.value)));let total=scores.reduce((a,b)=>a+b,0);const durationSeconds=getSpeechElapsed();pauseSpeechTimer();const topicTitle=document.getElementById("newSpeechTopic").value.trim()||document.getElementById("speechTopicSelect").selectedOptions[0]?.textContent||"سخنرانی جدید";const targetMinutes=num(document.getElementById("speechTargetMinutes").value)||10;const selectedTopic=(state.topics||[]).find(t=>t.id===document.getElementById("speechTopicSelect").value);state.speeches.push({id:"SP-"+Date.now(),date:document.getElementById("newSpeechDate").value,name:m.name,topic:topicTitle,topicId:selectedTopic?.id||null,topicField:selectedTopic?.field||"",topicLevel:selectedTopic?.level||"",scores,total,durationSeconds,targetMinutes,overTimeSeconds:Math.max(0,durationSeconds-targetMinutes*60),startedAt:speechTimerFirstStartedAt?new Date(speechTimerFirstStartedAt).toISOString():null,finishedAt:new Date().toISOString(),evaluator:"مدیریت انجمن"});if(selectedTopic)selectedTopic.status="ارائه شده";save();resetSpeechTimer();document.getElementById("newSpeechTopic").value="";document.getElementById("speechTopicSelect").value="";speechTimerFirstStartedAt=0;document.querySelectorAll(".score-input").forEach(x=>x.value=0)}
 function addMember(){let name=document.getElementById("newMemberName").value.trim();if(!name){toast("نام عضو الزامی است");return}if(state.members.some(m=>m.name===name)){toast("این عضو قبلاً ثبت شده است");return}state.members.push({id:"MEM-"+Date.now(),name,role:document.getElementById("newMemberRole").value||"عضو",day:document.getElementById("newMemberDay").value,status:document.getElementById("newMemberStatus").value,servicePoints:0});document.getElementById("newMemberName").value="";save()}
 function toggleStatus(id){let m=state.members.find(x=>x.id===id);if(m)m.status=m.status==="غیرفعال"?"فعال":"غیرفعال";save()}
