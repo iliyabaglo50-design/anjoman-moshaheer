@@ -140,12 +140,26 @@ function startSpeechTimer(){if(speechTimerRunning)return;if(!speechTimerFirstSta
 function pauseSpeechTimer(){if(!speechTimerRunning)return;speechTimerSeconds+=Math.floor((Date.now()-speechTimerStartedAt)/1000);speechTimerRunning=false;clearInterval(speechTimerInterval);document.getElementById("speechTimerStatus").textContent="متوقف شده";updateSpeechTimer()}
 function resetSpeechTimer(){speechTimerRunning=false;clearInterval(speechTimerInterval);speechTimerSeconds=0;speechTimerStartedAt=0;speechTimerFirstStartedAt=0;document.getElementById("speechTimerStatus").textContent="آماده شروع";updateSpeechTimer()}
 function getSpeechElapsed(){return speechTimerSeconds+(speechTimerRunning?Math.floor((Date.now()-speechTimerStartedAt)/1000):0)}
+let saveQueue=Promise.resolve();
 async function save(){
- if(!Array.isArray(state.audit)) state.audit=[];
- state.audit.unshift({id:"LOG-"+Date.now(),at:new Date().toISOString(),action:"به‌روزرسانی اطلاعات",detail:"ذخیره آنلاین تغییرات و محاسبه مجدد آمار",actor:"مدیریت انجمن"});
- state.audit=state.audit.slice(0,250);renderAll();
- try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||'ذخیره ناموفق بود')}toast("تغییرات با موفقیت روی سرور ذخیره شد")}
- catch(e){toast(e.message||"ارتباط با سرور برقرار نشد")}
+ if(!admin){toast("برای ذخیره تغییرات ابتدا وارد پنل مدیریت شوید");return false;}
+ const task=saveQueue.then(async()=>{
+  if(!Array.isArray(state.audit))state.audit=[];
+  state.audit.unshift({id:"LOG-"+Date.now(),at:new Date().toISOString(),action:"به‌روزرسانی اطلاعات",detail:"ذخیره آنلاین تغییرات و محاسبه مجدد آمار",actor:"مدیریت انجمن"});
+  state.audit=state.audit.slice(0,250);
+  renderAll();
+  const payload=JSON.stringify(state);
+  let r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:payload});
+  if(r.status===409){
+   await fetch('/api/state',{cache:'no-store'});
+   r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:payload});
+  }
+  if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||("ذخیره ناموفق بود (کد "+r.status+")"));}
+  toast("تغییرات با موفقیت در پایگاه داده سرور ثبت شد");
+  return true;
+ }).catch(e=>{toast("ذخیره نشد: "+(e.message||"خطای ارتباط با سرور"));return false;});
+ saveQueue=task.then(()=>undefined);
+ return task;
 }
 function toast(t){let el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
