@@ -81,6 +81,35 @@ function validState(data) {
 }
 async function handleApi(request, env, path) {
   const method = request.method.toUpperCase();
+
+  // Public health check: exposes configuration status only, never secrets or member data.
+  if (path === "/api/health" && method === "GET") {
+    const configured = Boolean(env.SESSION_SECRET && env.SITE_PASSWORD_SHA256 && env.ADMIN_PASSWORD_SHA256);
+    let initialized = false;
+    try { initialized = Boolean(await readState(env)); } catch {}
+    return json({ ok: true, configured, initialized });
+  }
+
+  // One-time bootstrap. Requires a separate secret and refuses to overwrite existing data.
+  if (path === "/api/setup" && method === "POST") {
+    if (!env.BOOTSTRAP_TOKEN) return json({ error: "راه‌اندازی اولیه در سرور فعال نشده است" }, 503);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      if (!safeEqual(body.token, env.BOOTSTRAP_TOKEN)) return json({ error: "توکن راه‌اندازی نامعتبر است" }, 403);
+      if (!validState(body.state)) return json({ error: "ساختار اطلاعات اولیه معتبر نیست" }, 400);
+      const existing = await readState(env);
+      if (existing) return json({ error: "سامانه قبلاً راه‌اندازی شده؛ اطلاعات موجود حفظ شد" }, 409);
+      const serialized = JSON.stringify(body.state);
+      await env.DB.prepare("INSERT OR IGNORE INTO app_state (id, state_json, initial_state_json, revision) VALUES (1, ?, ?, 1)").bind(serialized, serialized).run();
+      const created = await readState(env);
+      if (!created) return json({ error: "ثبت اطلاعات اولیه ناموفق بود" }, 500);
+      return json({ ok: true, initialized: true, revision: created.revision }, 201);
+    } catch (error) {
+      return json({ error: error.message === "payload_too_large" ? "اطلاعات اولیه بیش از حد بزرگ است" : "راه‌اندازی اولیه ناموفق بود" }, error.message === "payload_too_large" ? 413 : 400);
+    }
+  }
+
   const secret = env.SESSION_SECRET;
   const memberOK = await validSession(request, "anjoman_session", "member", secret);
   const adminOK = await validSession(request, "anjoman_admin", "admin", secret);
