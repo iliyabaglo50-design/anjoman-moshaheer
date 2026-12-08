@@ -227,6 +227,7 @@ async function handleApi(request, env, path) {
 
   // Community messages are stored separately from app_state so chat traffic
   // never overwrites the association's roster, scores, or schedules.
+  // Community data is stored separately so message traffic never overwrites app_state.
   if (path === "/api/community") {
     if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
     try {
@@ -240,11 +241,21 @@ async function handleApi(request, env, path) {
         body TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS community_answers (
+        id TEXT PRIMARY KEY,
+        question_id TEXT NOT NULL,
+        author_id TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        author_role TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
       if (method === "GET") {
-        const rows = await env.DB.prepare(
-          "SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages ORDER BY created_at DESC, id DESC LIMIT 300"
-        ).all();
-        return json(rows.results || []);
+        const [messages, answers] = await Promise.all([
+          env.DB.prepare("SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages ORDER BY created_at DESC, id DESC LIMIT 300").all(),
+          env.DB.prepare("SELECT id, question_id, author_id, author_name, author_role, body, created_at FROM community_answers ORDER BY created_at ASC, id ASC LIMIT 1000").all()
+        ]);
+        return json({ messages: messages.results || [], answers: answers.results || [] });
       }
       if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
       if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
@@ -253,21 +264,24 @@ async function handleApi(request, env, path) {
       const title = String(body.title || "").trim().slice(0, 120);
       const message = String(body.body || "").trim();
       const memberId = String(body.member_id || "");
-      if (!["announcement", "question", "chat"].includes(kind)) return json({ error: "نوع پیام معتبر نیست" }, 400);
+      if (!["announcement", "question", "chat", "answer"].includes(kind)) return json({ error: "نوع پیام معتبر نیست" }, 400);
       if (!message || message.length > 4000) return json({ error: "متن پیام باید بین ۱ تا ۴۰۰۰ نویسه باشد" }, 400);
       if (kind === "question" && !title) return json({ error: "عنوان پرسش را وارد کنید" }, 400);
       if (kind === "announcement" && !adminOK) return json({ error: "انتشار اطلاعیه فقط برای مدیر مجاز است" }, 403);
       const current = await readState(env);
       const author = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!author) return json({ error: "عضو انتخاب‌شده در فهرست اعضای فعال پیدا نشد؛ دوباره نام خود را انتخاب کنید" }, 400);
+      const authorFields = [String(author.id), String(author.name).slice(0, 120), String(author.role || "عضو انجمن").slice(0, 80)];
       const id = "MSG-" + crypto.randomUUID();
-      await env.DB.prepare(
-        "INSERT INTO community_messages (id, kind, author_id, author_name, author_role, title, body) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      ).bind(id, kind, String(author.id), String(author.name).slice(0, 120), String(author.role || "عضو انجمن").slice(0, 80), title, message).run();
-      const saved = await env.DB.prepare(
-        "SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages WHERE id = ?"
-      ).bind(id).first();
-      return json(saved, 201);
+      if (kind === "answer") {
+        const questionId = String(body.parent_id || "");
+        const question = await env.DB.prepare("SELECT id FROM community_messages WHERE id = ? AND kind = 'question'").bind(questionId).first();
+        if (!question) return json({ error: "پرسش موردنظر پیدا نشد" }, 404);
+        await env.DB.prepare("INSERT INTO community_answers (id, question_id, author_id, author_name, author_role, body) VALUES (?, ?, ?, ?, ?, ?)").bind(id, questionId, ...authorFields, message).run();
+      } else {
+        await env.DB.prepare("INSERT INTO community_messages (id, kind, author_id, author_name, author_role, title, body) VALUES (?, ?, ?, ?, ?, ?, ?)").bind(id, kind, ...authorFields, title, message).run();
+      }
+      return json({ ok: true, id }, 201);
     } catch (error) {
       console.error("COMMUNITY_API_ERROR", error?.stack || error);
       return json({ error: "ذخیره یا خواندن پیام‌ها ناموفق بود", diagnostic: String(error?.message || error).slice(0, 200) }, 500);
