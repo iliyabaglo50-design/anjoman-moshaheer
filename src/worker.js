@@ -352,19 +352,38 @@ async function handleApi(request, env, path) {
       const body = await readBody(request);
       const question = String(body.question || "").trim().slice(0, 1500);
       const memberId = String(body.member_id || "");
+      const topicTitle = String(body.topic_title || "").trim().slice(0, 180);
+      const mode = body.mode === "speech" ? "speech" : "chat";
       if (!question) return json({ error: "سؤال را بنویسید" }, 400);
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      // Qwen 3.8 27B: stronger multilingual model. Use the documented
-      // Workers AI binding shape and avoid an artificial 30-second timeout.
+      const normalize = value => String(value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("fa");
+      const memberName = normalize(member.name);
+      const calendarTopics = (current.data.calendar || []).filter(item =>
+        normalize(item.name) === memberName && item.topic &&
+        !["لغوشده", "لغو شده", "انجام‌شده", "انجام شده"].includes(normalize(item.status))
+      );
+      const bankTopics = (current.data.topics || []).filter(item =>
+        normalize(item.speaker) === memberName && item.status !== "ارائه شده"
+      );
+      const assignedTitles = [...calendarTopics.map(item => item.topic), ...bankTopics.map(item => item.title)].map(normalize);
+      if (mode === "speech" && !topicTitle) return json({ error: "موضوع سخنرانی انتخاب نشده است" }, 400);
+      if (topicTitle && !assignedTitles.includes(normalize(topicTitle))) return json({ error: "این موضوع در برنامه یا بانک موضوعات به نام شما ثبت نشده است" }, 403);
+      const history = Array.isArray(body.history) ? body.history.slice(-10).map(item => ({
+        role: item?.role === "assistant" ? "assistant" : "user",
+        content: String(item?.content || "").slice(0, 2000)
+      })).filter(item => item.content) : [];
+      const systemPrompt = mode === "speech"
+        ? "تو نویسنده و مربی حرفه‌ای سخنرانی فارسی انجمن مشاهیر هستی. برای موضوع تعیین‌شده یک متن سخنرانی کامل، منسجم، دقیق و شنیدنی به فارسی بنویس. متن را با عنوان جذاب، شروع گیرا، مقدمه، بخش‌های اصلی با مثال‌های ملموس، انتقال‌های روان، جمع‌بندی اثرگذار و جمله پایانی به‌یادماندنی تنظیم کن. متناسب با مخاطب عمومی و اجرای شفاهی بنویس؛ از کلی‌گویی و ادعاهای ساختگی پرهیز کن و اگر مدت‌زمان مشخص نشده، متن حدود ۷ تا ۱۰ دقیقه باشد. عنوان موضوع را عوض نکن. خروجی را خوانا و بخش‌بندی‌شده ارائه کن."
+        : "تو دستیار هوشمند فارسی‌زبان و شخصی انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه، روشن و کاربردی باشند. در موضوعات آموزشی، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کن. گفت‌وگو را با توجه به پیام‌های قبلی همین نشست ادامه بده. اگر اطلاعات کافی نداری صریح بگو و اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن. پاسخ نهایی را مستقیم و به زبان فارسی ارائه کن.";
+      const context = "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) +
+        (topicTitle ? "؛ موضوع اختصاصی ثبت‌شده برای این عضو: " + topicTitle : "");
+      const messages = [{ role: "system", content: systemPrompt + "\\n" + context }, ...history, { role: "user", content: question }];
       const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
-        messages: [
-          { role: "system", content: "تو دستیار هوشمند فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه، روشن و کاربردی باشند. در موضوعات آموزشی، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کن. اگر اطلاعات کافی نداری صریح بگو و اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن. پاسخ نهایی را مستقیم و به زبان فارسی ارائه کن." },
-          { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
-        ],
-        max_completion_tokens: 1400,
-        temperature: 0.45,
+        messages,
+        max_completion_tokens: mode === "speech" ? 2600 : 1400,
+        temperature: mode === "speech" ? 0.62 : 0.45,
         reasoning_effort: "low"
       });
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
@@ -386,7 +405,7 @@ async function handleApi(request, env, path) {
         console.error("ASSISTANT_EMPTY_RESPONSE", JSON.stringify({ keys: result && typeof result === "object" ? Object.keys(result) : [], choiceKeys: choice && typeof choice === "object" ? Object.keys(choice) : [] }).slice(0, 1000));
         return json({ error: "مدل پاسخ متنی برنگرداند؛ جزئیات فنی در پیام خطا آمده است." }, 502);
       }
-      return json({ answer: answer.slice(0, 7000) });
+      return json({ answer: answer.slice(0, 12000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
       return json({ error: "اجرای مدل هوش مصنوعی ناموفق بود", diagnostic: String(error?.message || error || "unknown").slice(0, 300) }, 502);
