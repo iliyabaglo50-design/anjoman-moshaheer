@@ -473,6 +473,54 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:760px){.ai-spotlight{min-height:0;padding:23px 20px}.ai-spotlight-visual{flex-basis:110px;height:125px}.ai-visual-ring{width:95px;height:95px}.ai-visual-ring.ring-b{width:112px;height:112px}.ai-visual-core{width:66px;height:66px;font-size:34px;border-radius:21px}.ai-page-hero{padding:22px 18px;gap:10px}.ai-page-orb-wrap{flex-basis:92px;height:92px}.ai-page-orb{width:62px;height:62px;font-size:32px}.ai-submit-row{align-items:flex-start;flex-direction:column}.ai-submit-btn{width:100%}}
 @media(max-width:480px){.ai-spotlight{gap:6px;padding:19px 15px}.ai-spotlight-visual{flex-basis:76px;height:95px}.ai-visual-ring{width:70px;height:70px}.ai-visual-ring.ring-b{width:86px;height:86px}.ai-visual-core{width:52px;height:52px;font-size:27px}.ai-spotlight-copy>strong{font-size:20px}.ai-spotlight-desc{font-size:10px}.ai-spotlight-cta{font-size:9px;padding:9px 11px}.ai-feature-pills{gap:4px}.ai-feature-pills i{font-size:8px;padding:4px 6px}.ai-page-hero{display:block}.ai-page-orb-wrap{display:none}.ai-workspace{padding:17px}.ai-workspace-head .ai-live{font-size:8px;padding:4px 6px}.ai-prompt-chips button{font-size:9px;padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){.ai-spotlight,.ai-spotlight *, .ai-page-hero *, .ai-workspace *, .view.active,.stat,.panel,.member-card,.btn,.nav{animation:none!important;transition:none!important}}
+
+/* CINEMATIC MOTION PASS — preserve the existing palette/layout; animate depth, light and focus */
+.ai-spotlight,.ai-page-hero,.ai-workspace{isolation:isolate;transform:translateZ(0)}
+.ai-spotlight:after,.ai-page-hero:after,.ai-workspace:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:radial-gradient(circle at 12% 22%,#d7c6ff55 0 1px,transparent 2px),radial-gradient(circle at 76% 74%,#79f3e755 0 1px,transparent 2px),radial-gradient(circle at 46% 52%,#fff5d855 0 1px,transparent 2px);background-size:137px 131px,181px 173px,223px 211px;animation:aiParticleDrift 22s linear infinite}
+.ai-spotlight:before,.ai-page-hero:before{content:"";position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1px;background:linear-gradient(115deg,#a78bfa00,#c7b5ffcc,#75eee0aa,#a78bfa00,#f6d58a88);background-size:300% 300%;animation:aiBorderFlow 9s ease infinite;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;pointer-events:none}
+.ai-spotlight{animation:aiSpotlightBreathe 8s ease-in-out infinite,aiSpotlightEntrance .85s cubic-bezier(.16,1,.3,1) both}
+.ai-spotlight-visual{animation:aiVisualHover 6s ease-in-out infinite}
+.ai-visual-core{animation:aiCoreFloat 3.2s ease-in-out infinite,aiCorePulse 4.5s ease-in-out infinite}
+.ai-visual-ring.ring-a{animation:aiOrbit 11s linear infinite,aiRingBreathe 5s ease-in-out infinite}
+.ai-visual-ring.ring-b{animation:aiOrbit 17s linear infinite reverse,aiRingBreathe 6s ease-in-out infinite reverse}
+.ai-page-hero{animation:aiHeroReveal .9s cubic-bezier(.16,1,.3,1) both,aiHeroGlow 12s ease-in-out infinite}
+.ai-page-orb-wrap{animation:aiOrbFloat 5s ease-in-out infinite}
+.ai-page-orb{animation:aiCoreFloat 3.3s ease-in-out infinite,aiCorePulse 5s ease-in-out infinite}
+.ai-page-orb-ring{animation:aiOrbit 10s linear infinite,aiRingBreathe 4s ease-in-out infinite}
+.ai-workspace{animation:aiWorkspaceReveal .8s .12s cubic-bezier(.16,1,.3,1) both}
+.ai-workspace:before{animation:aiShimmer 5.5s ease-in-out infinite}
+.ai-workspace-head .ai-assistant-orb{animation:aiCoreFloat 3s ease-in-out infinite,aiCorePulse 4s ease-in-out infinite}
+.ai-prompt-chips button{position:relative;overflow:hidden}
+.ai-prompt-chips button:after,.ai-submit-btn:after,.ai-spotlight-cta:after{content:"";position:absolute;top:-80%;bottom:-80%;left:-55%;width:30%;transform:rotate(22deg);background:linear-gradient(90deg,transparent,#ffffff66,transparent);transition:left .7s ease;pointer-events:none}
+.ai-prompt-chips button:hover:after,.ai-submit-btn:hover:after,.ai-spotlight:hover .ai-spotlight-cta:after{left:130%}
+.ai-workspace .field{transition:border-color .3s ease,box-shadow .3s ease,background .3s ease}
+.ai-workspace .field:focus{background:#0d1b32;box-shadow:0 0 0 1px #b6a0ff66,0 0 28px #9277ff33,0 0 65px #69e5d522}
+.ai-submit-btn{position:relative;overflow:hidden;animation:aiButtonAura 4s ease-in-out infinite}
+.ai-answer:not([hidden]){animation:aiAnswerCinematic .65s cubic-bezier(.16,1,.3,1) both}
+.ai-nav-item{animation:aiNavAura 5s ease-in-out infinite}
+.ai-status-pulse{animation:aiStatusPulse 1.6s infinite,aiStatusTwinkle 2.8s ease-in-out infinite}
+.stat,.panel,.member-card{will-change:transform}
+.stat:hover,.member-card:hover{transform:translateY(-7px) scale(1.012)}
+.panel:hover{box-shadow:0 18px 42px #0004,0 0 0 1px #9f8bff22}
+.btn:active,.ai-prompt-chips button:active,.ai-spotlight:active{transform:scale(.975)}
+.nav:focus-visible,.btn:focus-visible,.ai-spotlight:focus-visible,.ai-prompt-chips button:focus-visible{outline:2px solid #c5b2ff;outline-offset:4px}
+@keyframes aiParticleDrift{0%{background-position:0 0,0 0,0 0}50%{background-position:70px -55px,-55px 80px,45px 60px}100%{background-position:140px -110px,-110px 160px,90px 120px}}
+@keyframes aiBorderFlow{0%,100%{background-position:0% 50%;filter:hue-rotate(0)}50%{background-position:100% 50%;filter:hue-rotate(24deg)}}
+@keyframes aiSpotlightBreathe{0%,100%{box-shadow:0 24px 65px #17164b66,0 0 0 1px #ffffff08 inset}50%{box-shadow:0 28px 75px #40317b77,0 0 34px #9a75ff22,0 0 0 1px #ffffff18 inset}}
+@keyframes aiSpotlightEntrance{from{opacity:0;transform:translateY(25px) scale(.975);filter:blur(8px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes aiVisualHover{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes aiCorePulse{0%,100%{filter:saturate(1);box-shadow:0 0 0 9px #ffffff0b,0 0 45px #a78bfa88}50%{filter:saturate(1.35);box-shadow:0 0 0 13px #ffffff0c,0 0 68px #a78bfaee,0 0 95px #69e5d544}}
+@keyframes aiRingBreathe{0%,100%{opacity:.42}50%{opacity:1}}
+@keyframes aiHeroReveal{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes aiHeroGlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes aiOrbFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes aiWorkspaceReveal{from{opacity:0;transform:translateY(24px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes aiAnswerCinematic{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes aiButtonAura{0%,100%{box-shadow:0 10px 24px #9d83ff33}50%{box-shadow:0 12px 30px #9d83ff66,0 0 22px #8ce8de33}}
+@keyframes aiNavAura{0%,100%{box-shadow:0 0 18px #9270ff20}50%{box-shadow:0 0 25px #9270ff55,0 0 38px #70e7dc18}}
+@keyframes aiStatusTwinkle{0%,100%{opacity:1}50%{opacity:.55}}
+@media(max-width:760px){.ai-spotlight{animation:aiSpotlightEntrance .7s cubic-bezier(.16,1,.3,1) both}.ai-spotlight-visual{animation:aiVisualHover 7s ease-in-out infinite}.ai-workspace:before{animation-duration:8s}}
+@media(prefers-reduced-motion:reduce){.ai-spotlight,.ai-spotlight:before,.ai-spotlight:after,.ai-page-hero,.ai-page-hero:before,.ai-page-hero:after,.ai-workspace:after,.ai-spotlight-visual,.ai-visual-core,.ai-visual-ring,.ai-page-orb-wrap,.ai-page-orb,.ai-page-orb-ring,.ai-workspace,.ai-workspace:before,.ai-workspace-head .ai-assistant-orb,.ai-submit-btn,.ai-nav-item,.ai-status-pulse{animation:none!important}}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
