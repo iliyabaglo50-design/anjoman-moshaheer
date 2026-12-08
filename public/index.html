@@ -863,7 +863,7 @@ async function askInternalAI(){
  const q=document.getElementById("aiQuestion").value.trim(),out=document.getElementById("aiAnswer");
  if(!q){toast("سؤالت را بنویس");return}if(!currentMember){showMemberChooser();return}
  out.hidden=false;out.textContent="دستیار در حال آماده‌کردن پاسخ است…";
- try{const r=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,member_id:currentMember.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"دستیار فعلاً در دسترس نیست");out.textContent=d.answer||"پاسخی دریافت نشد."}catch(e){out.textContent=e.message||"خطا در ارتباط با دستیار"}
+ try{const r=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,member_id:currentMember.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("دستیار فعلاً در دسترس نیست ("+r.status+")"));out.textContent=d.answer||"پاسخی دریافت نشد."}catch(e){out.textContent=e.message||"خطا در ارتباط با دستیار"}
 }
 
 async function markAnnouncementRead(messageId){
