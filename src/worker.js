@@ -19,6 +19,17 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 async function sha256(value) { return bytesToHex(await crypto.subtle.digest("SHA-256", encoder.encode(String(value ?? "")))); }
+// Bind sessions to active credentials so changing either password invalidates old cookies.
+async function sessionSecret(env) {
+  const base = env.SESSION_SECRET || env.BOOTSTRAP_TOKEN || "";
+  const siteCredential = env.SITE_PASSWORD_SHA256
+    ? String(env.SITE_PASSWORD_SHA256).toLowerCase()
+    : await sha256(env.SITE_PASSWORD || "");
+  const adminCredential = env.ADMIN_PASSWORD_SHA256
+    ? String(env.ADMIN_PASSWORD_SHA256).toLowerCase()
+    : await sha256(env.ADMIN_PASSWORD || "");
+  return base + ":" + await sha256(siteCredential + ":" + adminCredential);
+}
 function b64url(bytes) {
   let binary = "";
   for (const b of new Uint8Array(bytes)) binary += String.fromCharCode(b);
@@ -130,7 +141,7 @@ async function handleApi(request, env, path) {
     }
   }
 
-  const secret = env.SESSION_SECRET || env.BOOTSTRAP_TOKEN;
+  const secret = await sessionSecret(env);
   const memberOK = await validSession(request, "anjoman_session", "member", secret);
   const adminOK = await validSession(request, "anjoman_admin", "admin", secret);
 
