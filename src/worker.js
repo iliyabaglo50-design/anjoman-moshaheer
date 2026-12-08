@@ -347,7 +347,7 @@ async function handleApi(request, env, path) {
   if (path === "/api/assistant" && method === "POST") {
     if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
     if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
-    if (!env.AI) return json({ error: "هوش مصنوعی هنوز برای این Worker فعال نشده؛ باید binding هوش مصنوعی در Cloudflare فعال شود" }, 503);
+    if (!env.GEMINI_API_KEY) return json({ error: "کلید رایگان Gemini هنوز در تنظیمات Worker ثبت نشده است" }, 503);
     try {
       const body = await readBody(request);
       const question = String(body.question || "").trim().slice(0, 1500);
@@ -356,20 +356,37 @@ async function handleApi(request, env, path) {
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
-        messages: [
-          { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش و سخنرانی کمک کنند. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
-          { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
-        ],
-        max_tokens: 700,
-        temperature: 0.55
+
+      const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش و سخنرانی کمک کنند. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." }]
+          },
+          contents: [{
+            role: "user",
+            parts: [{ text: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\\nدرخواست: " + question }]
+          }],
+          generationConfig: { maxOutputTokens: 700, temperature: 0.55 }
+        })
       });
-      const answer = result?.response || result?.result?.response || "";
-      if (!answer) return json({ error: "مدل هوش مصنوعی پاسخ قابل‌خواندن برنگرداند" }, 502);
-      return json({ answer: String(answer).slice(0, 7000) });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        console.error("GEMINI_API_ERROR", response.status, result?.error?.message || "unknown");
+        if (response.status === 429) return json({ error: "سهمیه رایگان Gemini فعلاً تمام شده؛ کمی بعد دوباره امتحان کنید" }, 429);
+        if (response.status === 400 || response.status === 403) return json({ error: "کلید Gemini معتبر نیست یا دسترسی رایگان این مدل فعال نیست؛ تنظیمات کلید را بررسی کنید" }, 502);
+        return json({ error: "سرویس Gemini موقتاً پاسخ‌گو نیست؛ بعداً دوباره امتحان کنید" }, 502);
+      }
+      const answer = (result?.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("").trim();
+      if (!answer) return json({ error: "Gemini پاسخ قابل‌خواندن برنگرداند" }, 502);
+      return json({ answer: answer.slice(0, 7000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
-      return json({ error: "ارتباط با هوش مصنوعی ناموفق بود؛ تنظیمات AI در Cloudflare را بررسی کنید" }, 502);
+      return json({ error: "ارتباط با سرویس رایگان Gemini ناموفق بود؛ اتصال Worker را بررسی کنید" }, 502);
     }
   }
 
