@@ -93,6 +93,40 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:760px){body::before{opacity:.25;filter:blur(22px)}.hero:hover,.panel:hover,.stat:hover,.member-card:hover{transform:none}.nav:hover{transform:none}}
 
+
+/* Interactive Grand Prix leaderboard */
+#topBars{display:grid;gap:14px}
+.race-row{--race-progress:50%;position:relative;padding:13px 13px 10px;border:1px solid #2d4562;border-radius:15px;background:linear-gradient(110deg,#101d30,#172a43 55%,#111d30);overflow:hidden;isolation:isolate;transition:transform .35s,border-color .35s,box-shadow .35s;outline:none}
+.race-row::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:linear-gradient(110deg,#53d9e522,#f4c76a22,#a78bfa22);background-size:220% 100%;transition:opacity .35s}
+.race-row:hover,.race-row:focus-visible{transform:translateY(-3px) scale(1.012);border-color:#6ed9df;box-shadow:0 12px 30px #02091688,0 0 22px #55d8e52a}
+.race-row:hover::before,.race-row:focus-visible::before{opacity:1;animation:race-neon-sweep 2s linear infinite}
+.race-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.race-name{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800}
+.race-rank{display:grid;place-items:center;width:25px;height:25px;border-radius:9px;background:linear-gradient(145deg,#f6d88e,#b9873c);color:#152239;font-size:11px;box-shadow:0 3px 12px #f4c76a44}
+.race-row:nth-child(2) .race-rank{background:linear-gradient(145deg,#dce8f4,#7d9bb8)}
+.race-row:nth-child(3) .race-rank{background:linear-gradient(145deg,#e9b38a,#9d6347)}
+.race-score{color:#f5d58c;font-size:15px;font-variant-numeric:tabular-nums}
+.race-score small{font-size:9px;color:#91a1ba;font-weight:500}
+.race-track{height:45px;position:relative;border-radius:10px;background:linear-gradient(180deg,#26394f,#18283c);border:1px solid #42536a;overflow:hidden}
+.race-track::before,.race-track::after{content:"";position:absolute;left:0;right:0;height:2px;background:repeating-linear-gradient(90deg,#d7e5f544 0 17px,transparent 17px 30px)}
+.race-track::before{top:5px}.race-track::after{bottom:5px}
+.race-start,.race-finish{position:absolute;top:14px;font-size:9px;opacity:.65;z-index:2}
+.race-start{right:7px;color:#7fe0b5}.race-finish{left:7px}
+.race-road{position:absolute;inset:0 48px 0 35px}
+.race-lane{position:absolute;top:50%;left:0;right:0;border-top:2px dashed #91a1ba55}
+.race-car{position:absolute;right:4px;top:2px;font-size:27px;line-height:38px;filter:drop-shadow(0 3px 5px #0009);transform:translateX(0) scaleX(-1);transform-origin:center;z-index:3}
+.race-speed{position:absolute;left:5px;top:13px;color:#8ce4bd;font-size:9px;font-weight:900;opacity:0;transition:opacity .2s}
+.race-hint{font-size:9px;color:#7187a4;margin-top:7px;transition:color .25s}
+.race-row:hover .race-hint,.race-row:focus-visible .race-hint{color:#9fe9ed}
+.race-row:hover .race-car,.race-row:focus-visible .race-car{animation:race-drive 1.65s cubic-bezier(.16,.78,.18,1) var(--race-delay) forwards,race-engine .16s linear infinite;filter:drop-shadow(0 0 7px #f4c76a) drop-shadow(0 3px 5px #0009)}
+.race-row:hover .race-speed,.race-row:focus-visible .race-speed{opacity:1}
+.race-row:hover .race-track,.race-row:focus-visible .race-track{box-shadow:inset 0 0 18px #65d8e522}
+@keyframes race-drive{0%{right:4px}12%{right:calc(var(--race-progress) * .12)}45%{right:calc(var(--race-progress) * .45)}78%{right:calc(var(--race-progress) * .78)}100%{right:var(--race-progress)}}
+@keyframes race-engine{0%,100%{margin-top:0}50%{margin-top:-2px}}
+@keyframes race-neon-sweep{from{background-position:100% 0}to{background-position:-120% 0}}
+@media(max-width:760px){.race-row:hover,.race-row:focus-visible{transform:none}.race-car{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.race-row:hover .race-car,.race-row:focus-visible .race-car{animation:none;right:var(--race-progress)}}
+
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -192,7 +226,7 @@ function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
-let max=Math.max(1,...leaders.map(avg));document.getElementById("topBars").innerHTML=leaders.slice(0,5).map((m,i)=>`<div class="bar-row"><span>${i+1}. ${esc(m.name)}</span><div class="bar"><i style="width:${avg(m)/max*100}%"></i></div><b>${avg(m).toFixed(1)}</b></div>`).join("");
+let max=Math.max(1,...leaders.map(avg));document.getElementById("topBars").innerHTML=leaders.slice(0,5).map((m,i)=>{let score=avg(m),ratio=Math.max(8,Math.min(100,score/max*100));let cars=["🏎️","🚗","🚙","🚕","🏁"];return `<div class="race-row" tabindex="0" style="--race-progress:${ratio}%;--race-delay:${i*90}ms" aria-label="${esc(m.name)}، میانگین امتیاز ${score.toFixed(1)}"><div class="race-meta"><span class="race-name"><b class="race-rank">${i+1}</b>${esc(m.name)}</span><strong class="race-score">${score.toFixed(1)} <small>امتیاز</small></strong></div><div class="race-track"><span class="race-start">START</span><span class="race-finish">🏁</span><div class="race-road"><span class="race-lane"></span><span class="race-car">${cars[i]||"🏎️"}</span><span class="race-speed">${Math.round(ratio)}%</span></div></div><div class="race-hint">برای شروع مسابقه، نشانگر را روی مسیر ببرید</div></div>`}).join("");
 document.getElementById("upcoming").innerHTML=state.calendar.slice(0,5).map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:12px">${esc(x.topic)}</b><div class="muted">${esc(x.name)} · ${esc(x.category)}</div></div><span class="tag">${esc(x.date)}</span></div>`).join("")||'<div class="empty">برنامه‌ای ثبت نشده است</div>'}
 function renderMembers(){let q=(document.getElementById("memberSearch")?.value||"").trim();let f=document.getElementById("memberFilter")?.value||"";let arr=state.members.filter(m=>(m.name+m.role).includes(q)&&(!f||m.status===f));document.getElementById("memberGrid").innerHTML=arr.map(m=>{let d=discipline(m);return `<div class="member-card"><div class="member-head"><div class="avatar">${esc(m.name.slice(0,1))}</div><div><b>${esc(m.name)}</b><small>${esc(m.role)} · ${esc(m.status)}</small></div></div><div class="member-numbers"><div><strong>${avg(m).toFixed(1)}</strong><small>میانگین سخنرانی</small></div><div><strong>${count(m)}</strong><small>تعداد اجرا</small></div><div><strong>${d.exact.toFixed(2)}</strong><small>نمره انضباط</small></div></div><div class="progress"><i style="width:${Math.min(100,d.remain/25*100)}%"></i></div><div class="muted" style="margin-top:8px">امتیاز انضباط: ${d.total} · ${d.full} نمره کامل و ${d.remain} امتیاز باقی‌مانده</div><div style="margin-top:12px"><button class="btn secondary small" onclick="openGradebook('${esc(m.id)}')">مشاهده کارنامه ←</button></div></div>`}).join("")||'<div class="empty">عضوی با این مشخصات پیدا نشد</div>'}
 
