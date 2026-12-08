@@ -521,6 +521,24 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @keyframes aiStatusTwinkle{0%,100%{opacity:1}50%{opacity:.55}}
 @media(max-width:760px){.ai-spotlight{animation:aiSpotlightEntrance .7s cubic-bezier(.16,1,.3,1) both}.ai-spotlight-visual{animation:aiVisualHover 7s ease-in-out infinite}.ai-workspace:before{animation-duration:8s}}
 @media(prefers-reduced-motion:reduce){.ai-spotlight,.ai-spotlight:before,.ai-spotlight:after,.ai-page-hero,.ai-page-hero:before,.ai-page-hero:after,.ai-workspace:after,.ai-spotlight-visual,.ai-visual-core,.ai-visual-ring,.ai-page-orb-wrap,.ai-page-orb,.ai-page-orb-ring,.ai-workspace,.ai-workspace:before,.ai-workspace-head .ai-assistant-orb,.ai-submit-btn,.ai-nav-item,.ai-status-pulse{animation:none!important}}
+
+/* FIX: keep the full desktop navigation visible and independently scrollable */
+@media(min-width:901px){
+ html,body{min-height:100%;height:auto}
+ #appShell,.shell{min-height:100vh;align-items:start}
+ #appShell>.sidebar,.shell>.sidebar{
+  position:sticky!important;top:0!important;align-self:start!important;
+  height:100vh!important;height:100dvh!important;
+  min-height:100vh!important;min-height:100dvh!important;
+  max-height:100vh!important;max-height:100dvh!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+ }
+ #appShell>.sidebar .nav-list,.shell>.sidebar .nav-list{min-height:0}
+ #appShell>.sidebar .side-foot,.shell>.sidebar .side-foot{margin-top:24px}
+ #appShell>.sidebar::-webkit-scrollbar,.shell>.sidebar::-webkit-scrollbar{width:6px}
+ #appShell>.sidebar::-webkit-scrollbar-thumb,.shell>.sidebar::-webkit-scrollbar-thumb{background:#8294b655;border-radius:20px}
+}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
