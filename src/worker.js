@@ -356,17 +356,17 @@ async function handleApi(request, env, path) {
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", {
+      // Qwen 3.8 27B: stronger multilingual model. Use the documented
+      // Workers AI binding shape and avoid an artificial 30-second timeout.
+      const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
         messages: [
-          { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کنند. پاسخ را به زبان فارسی و با ساختار روشن بده. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن. پاسخ نهایی را مستقیم و بدون نمایش فرایند استدلال ارائه کن." },
+          { role: "system", content: "تو دستیار هوشمند فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه، روشن و کاربردی باشند. در موضوعات آموزشی، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کن. اگر اطلاعات کافی نداری صریح بگو و اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن. پاسخ نهایی را مستقیم و به زبان فارسی ارائه کن." },
           { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
         ],
-        max_completion_tokens: 1200,
+        max_completion_tokens: 1400,
         temperature: 0.45,
-        chat_template_kwargs: { enable_thinking: false }
-      }, { rejectIfBusy: true });
-      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("AI_TIMEOUT: سرویس هوش مصنوعی بیش از ۳۰ ثانیه پاسخ نداد؛ احتمالاً ظرفیت مدل موقتاً پر است. کمی بعد دوباره تلاش کنید.")), 30000));
-      const result = await Promise.race([inference, timeout]);
+        reasoning_effort: "low"
+      });
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
       const rawAnswer = result?.response
         ?? result?.result?.response
@@ -384,7 +384,7 @@ async function handleApi(request, env, path) {
         : typeof rawAnswer === "string" ? rawAnswer.trim() : "";
       if (!answer) {
         console.error("ASSISTANT_EMPTY_RESPONSE", JSON.stringify({ keys: result && typeof result === "object" ? Object.keys(result) : [], choiceKeys: choice && typeof choice === "object" ? Object.keys(choice) : [] }).slice(0, 1000));
-        return json({ error: "مدل پاسخ متنی برنگرداند؛ لطفاً دوباره تلاش کنید. اگر تکرار شد، از بخش گزارش خطا در Cloudflare بررسی می‌کنیم." }, 502);
+        return json({ error: "مدل پاسخ متنی برنگرداند؛ جزئیات فنی در پیام خطا آمده است." }, 502);
       }
       return json({ answer: answer.slice(0, 7000) });
     } catch (error) {
