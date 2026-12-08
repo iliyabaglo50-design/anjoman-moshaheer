@@ -120,6 +120,8 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .race-row.is-finished .race-hint{color:#f4d58c}
 .race-row.is-finished .race-speed{opacity:1;color:#f4d58c}
 .race-row.is-finished .race-track{box-shadow:inset 0 0 22px #f4c76a22}
+.race-row.is-finished:hover .race-car,.race-row.is-finished:focus-visible .race-car{animation:race-finish-victory .72s ease-in-out infinite alternate}
+@keyframes race-finish-victory{from{transform:scaleX(1) translateY(0) scale(1)}to{transform:scaleX(1) translateY(-3px) scale(1.13)}}
 .race-speed{position:absolute;left:5px;top:13px;color:#8ce4bd;font-size:9px;font-weight:900;opacity:0;transition:opacity .2s}
 .race-hint{font-size:9px;color:#7187a4;margin-top:7px;transition:color .25s}
 .race-row:hover .race-hint,.race-row:focus-visible .race-hint{color:#9fe9ed}
@@ -164,7 +166,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
  <section class="view active" id="dashboard">
   <div class="hero"><div class="hero-row"><div><div class="eyebrow">خوش آمدید به مرکز فرماندهی انجمن</div><h2>هر سخن، یک اثر؛ هر تلاش، یک امتیاز.</h2><p>سامانه یکپارچه پایش عملکرد، مدیریت اعضا، ارزیابی سخنرانی‌ها و برنامه‌ریزی فعالیت‌های انجمن. داده‌های پایه از فایل اکسل شما وارد شده‌اند.</p></div><div class="hero-mark">✦</div></div></div>
   <div class="grid" id="stats"></div>
-  <div class="two"><div class="panel"><div class="panel-head"><h3>🏆 پیشتازان انجمن</h3><span class="muted">بر اساس میانگین سخنرانی</span></div><div id="topBars"></div></div>
+  <div class="two"><div class="panel"><div class="panel-head"><h3>🏆 پیشتازان انجمن</h3><span class="muted">مسابقه امتیاز کل · خط پایان: ۱۰۰</span></div><div id="topBars"></div></div>
   <div class="panel"><div class="panel-head"><h3>⚡ دسترسی سریع</h3></div><div style="display:grid;gap:9px"><button class="btn secondary" onclick="showView('members')">مشاهده پرونده اعضا ←</button><button class="btn secondary" onclick="showView('leaderboard')">مشاهده جدول رتبه‌بندی ←</button><button class="btn secondary" onclick="showView('calendar')">برنامه سخنرانی‌های آینده ←</button><button class="btn secondary" onclick="showView('admin')">ورود به مدیریت ←</button></div><p class="muted" style="line-height:2;margin-top:15px">نمره انضباط بر اساس مجموع امتیاز سخنرانی و امتیازهای تکمیلی محاسبه می‌شود: هر ۲۵ امتیاز = ۱ نمره.</p></div></div>
   <div class="panel"><div class="panel-head"><h3>📌 برنامه‌های نزدیک</h3><button class="btn secondary small" onclick="showView('calendar')">همه برنامه‌ها</button></div><div id="upcoming"></div></div>
  </section>
