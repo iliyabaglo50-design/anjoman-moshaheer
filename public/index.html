@@ -350,7 +350,7 @@ tbody tr:hover{background:#f7faff}
 
 /* Premium announcement center */
 .nav-badge{margin-right:auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#e11d48;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 0 3px #ffe4e9,0 4px 12px #e11d4844;animation:announcePulse 1.8s infinite}
-.nav-badge[hidden]{display:none}
+.nav-badge[hidden]{display:none}.mobile-nav-item[data-view="announcements"]{position:relative}.mobile-nav-item .nav-badge{position:absolute;top:5px;left:calc(50% + 12px);margin:0;min-width:19px;height:19px;font-size:9px}
 @keyframes announcePulse{0%,100%{box-shadow:0 0 0 3px #ffe4e9,0 4px 12px #e11d4844}50%{box-shadow:0 0 0 6px #ffe4e988,0 4px 16px #e11d4866}}
 .announcement-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:220px;padding:30px 34px;margin-bottom:20px;border-radius:26px;color:#fff;background:radial-gradient(circle at 12% 20%,#447fdc77,transparent 35%),linear-gradient(115deg,#101f3c 0%,#183967 55%,#2459a0 100%);box-shadow:0 22px 55px #18396733}
 .announcement-hero-glow{position:absolute;width:320px;height:320px;border-radius:50%;border:1px solid #ffffff15;left:15%;top:-180px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
@@ -797,7 +797,7 @@ async function loginAdmin(){
  try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();toast("ورود به پنل مدیریت موفق بود");}
  catch(e){error.textContent=e.message;input.value=""}
 }
-function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";toast("از پنل مدیریت خارج شدید") }
+function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
 function renderAdmin(){if(!admin)return;renderAdminTopics();renderSpeechTopicOptions();renderAdminCalendar();
  let auditEl=document.getElementById("auditTable");
  if(auditEl){let logs=state.audit||[];auditEl.innerHTML=logs.length?`<table><thead><tr><th>زمان</th><th>رویداد</th><th>جزئیات</th><th>ثبت‌کننده</th></tr></thead><tbody>${logs.slice(0,50).map(x=>`<tr><td>${esc(new Date(x.at).toLocaleString("fa-IR"))}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td><td>${esc(x.actor)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز رویدادی ثبت نشده است</div>'}
