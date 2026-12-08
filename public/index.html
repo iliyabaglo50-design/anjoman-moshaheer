@@ -553,12 +553,12 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(prefers-reduced-motion:reduce){.race-track:before,.race-track:after{animation:none}.race-row:hover .race-car,.race-row:focus-visible .race-car{animation:none;right:var(--race-progress)}}
 
 /* Fixed 100-point race: right-to-left toward the finish */
-.race-car{right:4px;transform:scaleX(-1);transition:right .35s ease,transform .25s ease}
+.race-car{right:4px;transform:scaleX(1);transition:right .35s ease,transform .25s ease}
 .race-row:hover .race-car,.race-row:focus-visible .race-car,.race-row:active .race-car{animation:race-drive-to-finish 1.35s cubic-bezier(.16,.78,.18,1) var(--race-delay) forwards,race-engine .13s linear infinite}
-@keyframes race-drive-to-finish{from{right:4px;transform:scaleX(-1)}to{right:calc(var(--race-progress)*.82);transform:scaleX(-1)}}
-.race-row.is-finished .race-car{right:82%;transform:scaleX(1)}
+@keyframes race-drive-to-finish{from{right:4px;transform:scaleX(1)}to{right:calc(var(--race-progress)*.82);transform:scaleX(1)}}
+.race-row.is-finished .race-car{right:82%;transform:scaleX(-1)}
 .race-row.is-finished:hover .race-car,.race-row.is-finished:focus-visible .race-car{animation:race-finish-turn .45s ease-out forwards,race-engine .13s linear infinite}
-@keyframes race-finish-turn{from{right:82%;transform:scaleX(-1)}to{right:82%;transform:scaleX(1)}}
+@keyframes race-finish-turn{from{right:82%;transform:scaleX(1)}to{right:82%;transform:scaleX(-1)}}
 .race-row.is-finished{border-color:#d6ad55}
 .race-row.is-finished .race-finish{opacity:1;color:#ffe09a;text-shadow:0 0 9px #f4c76a}
 </style></head>
