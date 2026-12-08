@@ -176,14 +176,188 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
  #appShell>main>.mobile-nav .mobile-nav-item{height:76px;padding:6px 2px;font-size:9.5px}
 }
 @media(min-width:761px){.mobile-brandbar,.mobile-nav{display:none!important}}
+
+/* Modern visual refresh — CSS-only layer; existing markup, data flow and interactions remain unchanged. */
+:root{
+ --bg:#f3f6fb;--panel:#ffffff;--panel2:#f8faff;--line:#e4eaf3;
+ --muted:#718096;--txt:#17243a;--gold:#2563eb;--cyan:#0891b2;
+ --green:#15966a;--red:#dc5263;--purple:#7656d6;
+ --shadow:0 12px 34px rgba(28,48,82,.075);
+}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 92% -12%,rgba(37,99,235,.10),transparent 34%),
+ radial-gradient(ellipse at 4% 34%,rgba(8,145,178,.055),transparent 28%),var(--bg);
+ color:var(--txt);
+}
+#appShell{grid-template-columns:272px minmax(0,1fr)}
+.sidebar{
+ background:linear-gradient(180deg,#14233b 0%,#101d32 100%);
+ border-left:1px solid rgba(255,255,255,.07);
+ box-shadow:8px 0 30px rgba(20,35,59,.08);
+ padding:25px 17px;
+}
+.brand{padding:5px 10px 28px}
+.logo{
+ background:linear-gradient(145deg,#60a5fa,#2563eb 72%);
+ color:#fff;border-radius:15px;box-shadow:0 9px 24px rgba(37,99,235,.25);
+}
+.brand b{color:#f7faff;font-size:15px;letter-spacing:-.2px}
+.brand small{color:#9aabc4}
+.nav-label{color:#8294af;font-size:10px;letter-spacing:.7px}
+.nav{
+ color:#c0ccdc;border-radius:12px;padding:11px 12px;margin:2px 0;
+ transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav:hover{background:rgba(255,255,255,.075);color:#fff;transform:translateX(-2px)}
+.nav.active{
+ color:#fff;background:linear-gradient(100deg,rgba(59,130,246,.28),rgba(59,130,246,.12));
+ box-shadow:inset -3px 0 #60a5fa;
+}
+.nav .ico{filter:saturate(.85)}
+.side-foot{color:#93a5bf}
+main{padding:28px clamp(18px,3vw,42px)}
+.topbar{margin-bottom:24px;gap:16px}
+.topbar h1{color:#17243a;font-size:clamp(20px,2vw,27px);letter-spacing:-.65px}
+.eyebrow{color:#64748b;font-weight:700;letter-spacing:.15px}
+.top-actions{gap:9px}
+.pill{
+ background:#eaf1ff;color:#315b9d;border:1px solid #dce7fb;
+ border-radius:999px;padding:7px 12px;font-weight:700;
+}
+.btn{
+ border-radius:11px;padding:10px 15px;font-weight:700;
+ box-shadow:0 3px 9px rgba(23,36,58,.07);
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(23,36,58,.12)}
+.btn:not(.secondary):not(.danger){
+ background:linear-gradient(135deg,#3679ed,#245bd0);color:#fff;
+}
+.btn.secondary{background:#edf2f8;color:#34445c;border:1px solid #e0e7f0;box-shadow:none}
+.btn.danger{background:#fff0f1;color:#c43d50;border:1px solid #f7d9de;box-shadow:none}
+.hero{
+ background:linear-gradient(112deg,#172b49 0%,#203f69 58%,#245c83 100%);
+ border:1px solid rgba(255,255,255,.08);border-radius:20px;
+ box-shadow:0 16px 36px rgba(26,54,91,.15);
+ padding:25px 27px;overflow:hidden;
+}
+.hero:after{opacity:.42}
+.hero h2{color:#fff;font-size:clamp(19px,2vw,25px);letter-spacing:-.45px}
+.hero p{color:#d2deed;line-height:2}
+.hero-mark{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.13);border-radius:17px}
+.grid{gap:15px}
+.stat,.panel{
+ background:rgba(255,255,255,.96);border:1px solid var(--line);
+ border-radius:17px;box-shadow:var(--shadow);
+}
+.stat{padding:18px 19px;transition:transform .18s ease,box-shadow .18s ease}
+.stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,48,82,.11)}
+.stat-top{color:#718096}
+.stat-icon{border-radius:13px;background:#edf3ff;color:#3269c8}
+.stat strong{color:#17243a;font-size:clamp(22px,2.4vw,29px);letter-spacing:-.5px}
+.stat small,.muted{color:#718096}
+.panel{padding:20px;margin-bottom:16px}
+.panel-head{margin-bottom:16px}
+.panel h3{color:#1d2b42;font-size:15px;font-weight:800}
+.two{gap:16px}
+.bar{background:#edf1f7;border-radius:999px;overflow:hidden}
+.bar i{border-radius:999px}
+.table-wrap{
+ border:1px solid #e6ebf3;border-radius:13px;background:#fff;
+}
+table{border-collapse:separate;border-spacing:0}
+th{
+ background:#f3f6fb;color:#52637c;font-weight:800;
+ border-bottom:1px solid #e5eaf2;
+}
+th:first-child{border-top-right-radius:10px}
+th:last-child{border-top-left-radius:10px}
+td{color:#34445b;border-bottom:1px solid #edf1f6}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f7faff}
+.tag{border-radius:999px;padding:4px 9px;font-weight:700}
+.tag.gold{background:#eaf1ff;color:#315fba}
+.tag.green{background:#e7f7f0;color:#16835f}
+.field,.form-grid input,.form-grid select,.form-grid textarea{
+ background:#fff;color:#1d2b42;border:1px solid #dce4ef;border-radius:11px;
+ transition:border-color .15s ease,box-shadow .15s ease;
+}
+.field:focus,.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{
+ border-color:#6b9cf0;box-shadow:0 0 0 3px rgba(59,130,246,.12);outline:none;
+}
+.form-grid label{color:#52637c;font-weight:700}
+.member-card{
+ background:#fff;border:1px solid #e4eaf3;border-radius:15px;
+ box-shadow:0 7px 20px rgba(28,48,82,.045);
+}
+.avatar{background:linear-gradient(145deg,#dceaff,#edf5ff);color:#2c62b8}
+.member-numbers strong{color:#1d2b42}
+.notice{border-radius:13px}
+.login-box{
+ background:#fff;border:1px solid #e4eaf3;box-shadow:0 24px 70px rgba(23,42,71,.16);
+}
+.login-box h2{color:#17243a}
+.login-box p{color:#718096}
+.login-box input{background:#f9fbfe;color:#17243a;border:1px solid #dce4ef;border-radius:11px}
+.toast{border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.18)}
+.mobile-brandbar{
+ background:#fff;border:1px solid #e5ebf4;border-radius:15px;
+ box-shadow:0 5px 18px rgba(28,48,82,.055);
+}
+.mobile-brand-copy b{color:#1b2a42}
+.mobile-brand-copy small{color:#718096}
+.mobile-nav{
+ background:#fff;border:1px solid #e5ebf4;border-radius:17px;
+ box-shadow:0 8px 22px rgba(28,48,82,.055);
+}
+.mobile-nav .mobile-nav-item{border-radius:12px;color:#52637c;transition:background .15s ease,color .15s ease}
+.mobile-nav .mobile-nav-item.active{background:#edf4ff;color:#245fc5}
+.mobile-nav .mobile-nav-item.active .ico{background:#dceaff;color:#245fc5}
+@media(max-width:760px){
+ main{padding:10px 0 24px}
+ .topbar h1{color:#17243a}
+ .hero{border-radius:16px;padding:19px}
+ .panel{border-radius:14px;padding:15px}
+ .stat{padding:14px}
+ .mobile-nav{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+
+/* Community hub */
+.identity-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#eaf2ff;color:#183d70;font-size:12px;font-weight:800}
+.identity-chip small{color:#527097;font-weight:600}
+.community-list{display:grid;gap:12px}
+.community-item{padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.community-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#59708e;font-size:11px}
+.community-author{font-size:13px;font-weight:800;color:#172b48}
+.community-role{padding:3px 8px;border-radius:999px;background:#eaf2ff;color:#24538c;font-size:10px;font-weight:700}
+.community-body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;color:#26364d;font-size:13px}
+.community-form{display:grid;gap:10px;margin-bottom:16px}
+.community-form textarea{min-height:100px;resize:vertical}
+.community-empty{padding:24px;text-align:center;color:#718096;border:1px dashed #cbd5e1;border-radius:14px}
+.community-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.member-chooser{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(9,20,36,.72);backdrop-filter:blur(8px)}
+.member-chooser-card{width:min(520px,100%);max-height:85vh;overflow:auto;background:#fff;border-radius:22px;padding:24px;box-shadow:0 24px 80px #06132655}
+.member-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}
+.member-choice{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px;border:1px solid #dbe5f1;border-radius:13px;background:#f8fbff;color:#172b48;text-align:right}
+.member-choice b{font-size:12px}.member-choice small{font-size:10px;color:#657b98}
+@media(max-width:520px){.member-choice-grid{grid-template-columns:1fr}.identity-chip{font-size:10px;padding:6px 9px}}
+
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
  <div class="logo">✦</div><div class="eyebrow">ورود اعضای انجمن</div><h2>سامانه جامع انجمن مشاهیر</h2>
- <p>برای مشاهده اطلاعات و کارنامه اعضا، رمز مشترک انجمن را وارد کنید.</p>
+ <p>ابتدا رمز ورود سامانه را وارد کنید؛ سپس نام خود را از فهرست اعضای انجمن انتخاب کنید.</p>
  <input class="field" id="sitePassword" type="password" placeholder="رمز ورود سامانه" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterSite()">
  <button class="btn" style="width:100%" onclick="enterSite()">ورود به سامانه</button>
  <p id="siteLoginError" style="color:#ff8792;min-height:20px"></p>
+</div>
+<div class="member-chooser" id="memberChooser" role="dialog" aria-modal="true" aria-labelledby="memberChooserTitle">
+ <div class="member-chooser-card"><div class="eyebrow">IDENTIFY YOURSELF</div><h2 id="memberChooserTitle">نام خودت را انتخاب کن</h2><p class="muted" style="line-height:2">برای نمایش نام و سمتت کنار پیام‌ها، از فهرست اعضای انجمن خودت را انتخاب کن.</p><div class="member-choice-grid" id="memberChoiceGrid"></div><p class="muted" style="font-size:10px;line-height:1.9;margin-top:14px">توجه: چون ورود جداگانه با رمز نداریم، انتخاب نام به‌تنهایی هویت واقعی فرد را تأیید نمی‌کند.</p></div>
 </div>
 <div class="shell" id="appShell" style="display:none">
 <aside class="sidebar">
@@ -198,6 +372,9 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
  <button class="nav" data-view="discipline"><span class="ico">✧</span>مرکز انضباط</button>
  <button class="nav" data-view="calendar"><span class="ico">▦</span>تقویم برنامه‌ها</button>
  <button class="nav" data-view="topics"><span class="ico">◈</span>بانک موضوعات</button>
+ <button class="nav" data-view="announcements"><span class="ico">▣</span>اطلاع‌رسانی</button>
+ <button class="nav" data-view="questions"><span class="ico">؟</span>پرسش و پاسخ</button>
+ <button class="nav" data-view="chat"><span class="ico">☏</span>گفت‌وگوی اعضا</button>
  </div>
  <div class="nav-label">دسترسی ویژه</div>
  <button class="nav" data-view="admin"><span class="ico">⚙</span>مدیریت سامانه</button>
@@ -208,7 +385,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
   <div class="mobile-brand-mark">✦</div>
   <div class="mobile-brand-copy"><b>انجمن مشاهیر</b><small>سامانه مدیریت و ارزیابی</small></div>
  </div>
- <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
+ <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><span class="identity-chip" id="identityPill">کاربری: انتخاب نشده</span><button class="btn secondary small" onclick="showMemberChooser()">تغییر کاربر</button><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
  <nav class="mobile-nav" aria-label="بخش‌های سامانه">
   <button class="nav mobile-nav-item active" data-view="dashboard" aria-label="داشبورد"><span class="ico">⌂</span><span>خانه</span></button>
   <button class="nav mobile-nav-item" data-view="members" aria-label="اعضای انجمن"><span class="ico">♙</span><span>اعضا</span></button>
@@ -218,6 +395,9 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
   <button class="nav mobile-nav-item" data-view="discipline" aria-label="مرکز انضباط"><span class="ico">✧</span><span>انضباط</span></button>
   <button class="nav mobile-nav-item" data-view="calendar" aria-label="تقویم برنامه‌ها"><span class="ico">▦</span><span>تقویم</span></button>
   <button class="nav mobile-nav-item" data-view="topics" aria-label="بانک موضوعات"><span class="ico">◈</span><span>موضوعات</span></button>
+  <button class="nav mobile-nav-item" data-view="announcements" aria-label="اطلاع‌رسانی"><span class="ico">▣</span><span>اطلاعیه</span></button>
+  <button class="nav mobile-nav-item" data-view="questions" aria-label="پرسش و پاسخ"><span class="ico">؟</span><span>پرسش‌وپاسخ</span></button>
+  <button class="nav mobile-nav-item" data-view="chat" aria-label="گفت‌وگوی اعضا"><span class="ico">☏</span><span>چت</span></button>
   <button class="nav mobile-nav-item" data-view="admin" aria-label="مدیریت سامانه"><span class="ico">⚙</span><span>مدیریت</span></button>
  </nav>
  <section class="view active" id="dashboard">
@@ -237,6 +417,24 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
  <section class="view" id="discipline"><div class="hero"><h2>مرکز هوشمند انضباط</h2><p>محاسبه شفاف نمره از مجموع امتیازهای سخنرانی و امتیازهای تکمیلی. هر ۲۵ امتیاز، یک نمره انضباط کامل است.</p></div><div class="notice">فرمول سامانه: نمره دقیق = مجموع امتیازهای مشمول ÷ ۲۵. نمره کامل، بخش صحیح این مقدار است و باقیمانده امتیاز نیز جداگانه نمایش داده می‌شود.</div><div class="panel"><div class="table-wrap" id="disciplineTable"></div></div></section>
  <section class="view" id="calendar"><div class="panel"><div class="panel-head"><h3>تقویم و برنامه‌ریزی سخنرانی‌ها</h3><span class="muted">برنامه‌های ثبت‌شده در فایل اکسل</span></div><div class="table-wrap" id="calendarTable"></div></div><div class="panel"><div class="panel-head"><h3>برنامه هفتگی</h3></div><div class="table-wrap" id="weeklyTable"></div></div></section>
  <section class="view" id="topics"><div class="panel"><div class="panel-head"><h3>بانک موضوعات سخنرانی</h3><span class="muted" id="topicCount"></span></div><div class="searchbar"><input class="field" id="topicSearch" placeholder="جست‌وجوی موضوع، حوزه یا سخنران..." oninput="renderTopics()"></div><div class="table-wrap" id="topicTable"></div></div></section>
+ <section class="view" id="announcements">
+  <div class="panel"><div class="panel-head"><h3>📢 اطلاع‌رسانی انجمن</h3><span class="muted">اطلاعیه‌ها و خبرهای رسمی</span></div>
+   <div id="announcementAdminForm" class="community-form" style="display:none"><input class="field" id="announcementTitle" placeholder="عنوان اطلاعیه"><textarea class="field" id="announcementBody" placeholder="متن اطلاعیه"></textarea><button class="btn" onclick="postCommunity('announcement')">انتشار اطلاعیه</button></div>
+   <div class="community-toolbar"><span class="muted" id="announcementCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی</button></div><div class="community-list" id="announcementList"></div>
+  </div>
+ </section>
+ <section class="view" id="questions">
+  <div class="panel"><div class="panel-head"><h3>❔ پرسش و پاسخ</h3><span class="muted">سؤال بپرس و پاسخ اعضا را ببین</span></div>
+   <div class="community-form"><input class="field" id="questionTitle" placeholder="موضوع یا عنوان سؤال"><textarea class="field" id="questionBody" placeholder="سؤال خود را بنویس..."></textarea><button class="btn" onclick="postCommunity('question')">ثبت پرسش</button></div>
+   <div class="community-toolbar"><span class="muted" id="questionCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی</button></div><div class="community-list" id="questionList"></div>
+  </div>
+ </section>
+ <section class="view" id="chat">
+  <div class="panel"><div class="panel-head"><h3>💬 گفت‌وگوی اعضا</h3><span class="muted">گفت‌وگوی عمومی انجمن</span></div>
+   <div class="community-form"><textarea class="field" id="chatBody" placeholder="پیام خود را بنویس..." style="min-height:75px"></textarea><button class="btn" onclick="postCommunity('chat')">ارسال پیام</button></div>
+   <div class="community-toolbar"><span class="muted" id="chatCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی پیام‌ها</button></div><div class="community-list" id="chatList"></div>
+  </div>
+ </section>
  <section class="view" id="admin">
   <div id="adminLogin" class="login-box">
    <div class="logo">⚿</div><div class="eyebrow">دسترسی محدود</div><h2>ورود به مدیریت</h2>
@@ -283,6 +481,7 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
 </main></div><div class="toast" id="toast"></div>
 <script>
 let state=null,admin=false;
+let currentMember=null,communityItems=[];
 let speechTimerSeconds=0,speechTimerStartedAt=0,speechTimerInterval=null,speechTimerRunning=false,speechTimerFirstStartedAt=0;
 function updateSpeechTimer(){const elapsed=speechTimerSeconds+(speechTimerRunning?Math.floor((Date.now()-speechTimerStartedAt)/1000):0);const d=document.getElementById("speechTimerDisplay");if(d){d.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");d.style.color=elapsed>Math.max(1,num(document.getElementById("speechTargetMinutes")?.value))*60?"#ff7d8b":"#f4c76a"}}
 function startSpeechTimer(){if(speechTimerRunning)return;if(!speechTimerFirstStartedAt)speechTimerFirstStartedAt=Date.now();speechTimerStartedAt=Date.now();speechTimerRunning=true;document.getElementById("speechTimerStatus").textContent="زمان‌سنج در حال اجراست · با عبور از زمان هدف هشدار قرمز می‌شود";speechTimerInterval=setInterval(updateSpeechTimer,250);updateSpeechTimer()}
@@ -331,6 +530,61 @@ async function save(){
  saveQueue=task.then(()=>undefined);
  return task;
 }
+
+function renderMemberChooser(){
+ const grid=document.getElementById("memberChoiceGrid");if(!grid||!state)return;
+ const members=(state.members||[]).filter(m=>m.status!=="غیرفعال").slice().sort((a,b)=>a.name.localeCompare(b.name,"fa"));
+ grid.innerHTML=members.map(m=>'<button class="member-choice" onclick="chooseCurrentMember(\''+esc(m.id)+'\')"><b>'+esc(m.name)+'</b><small>'+esc(m.role||"عضو انجمن")+'</small></button>').join("")||'<div class="community-empty">عضوی برای انتخاب وجود ندارد.</div>';
+}
+function chooseCurrentMember(id){
+ const m=(state?.members||[]).find(x=>String(x.id)===String(id));if(!m)return;
+ currentMember={id:m.id,name:m.name,role:m.role||"عضو انجمن"};sessionStorage.setItem("anjoman_member_id",String(m.id));
+ document.getElementById("memberChooser").style.display="none";
+ const pill=document.getElementById("identityPill");if(pill)pill.innerHTML='کاربری: '+esc(m.name)+' <small>· '+esc(m.role||"عضو")+'</small>';
+ loadCommunity();toast("خوش آمدی "+m.name);
+}
+function showMemberChooser(){renderMemberChooser();document.getElementById("memberChooser").style.display="flex"}
+function communityCard(item){
+ const d=new Date(item.created_at);const date=isNaN(d.getTime())?"":d.toLocaleString("fa-IR");
+ return '<article class="community-item"><div class="community-meta"><span class="community-author">'+esc(item.author_name)+'</span><span class="community-role">'+esc(item.author_role)+'</span><span>· '+esc(date)+'</span></div>'+(item.title?'<h4 style="margin:0 0 8px;color:#1b3558">'+esc(item.title)+'</h4>':'')+'<div class="community-body">'+esc(item.body)+'</div></article>';
+}
+function questionCard(item,answers){
+ const d=new Date(item.created_at),date=isNaN(d.getTime())?"":d.toLocaleString("fa-IR");
+ const replies=answers.filter(a=>String(a.question_id)===String(item.id));
+ return '<article class="community-item"><div class="community-meta"><span class="community-author">'+esc(item.author_name)+'</span><span class="community-role">'+esc(item.author_role)+'</span><span>· '+esc(date)+'</span></div><h4 style="margin:0 0 8px;color:#1b3558">'+esc(item.title)+'</h4><div class="community-body">'+esc(item.body)+'</div><div style="display:grid;gap:8px;margin:12px 0 0 18px;padding-right:12px;border-right:2px solid #dce8f8">'+(replies.length?replies.map(a=>{const ad=new Date(a.created_at);return '<div><div class="community-meta"><b class="community-author">'+esc(a.author_name)+'</b><span class="community-role">'+esc(a.author_role)+'</span><span>· '+esc(isNaN(ad.getTime())?"":ad.toLocaleString("fa-IR"))+'</span></div><div class="community-body">'+esc(a.body)+'</div></div>'}).join(""):'<small class="muted">هنوز پاسخی ثبت نشده است.</small>')+'</div><div class="community-form" style="margin:12px 0 0"><textarea class="field" id="answerBody_'+esc(item.id)+'" placeholder="پاسخ خود را بنویس..." style="min-height:60px"></textarea><button class="btn secondary small" onclick="postCommunity(\'answer\',\''+esc(item.id)+'\')">ثبت پاسخ</button></div></article>';
+}
+async function loadCommunity(){
+ if(!currentMember)return;
+ try{
+  const r=await fetch("/api/community",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw new Error("خواندن پیام‌ها ناموفق بود");
+  const data=await r.json();communityItems=Array.isArray(data.messages)?data.messages:[];
+  const answers=Array.isArray(data.answers)?data.answers:[];
+  const groups={announcement:[],question:[],chat:[]};communityItems.forEach(x=>{if(groups[x.kind])groups[x.kind].push(x)});
+  document.getElementById("announcementList").innerHTML=groups.announcement.length?groups.announcement.map(communityCard).join(""):'<div class="community-empty">هنوز اطلاعیه‌ای ثبت نشده است.</div>';
+  document.getElementById("questionList").innerHTML=groups.question.length?groups.question.map(q=>questionCard(q,answers)).join(""):'<div class="community-empty">هنوز پرسشی ثبت نشده است.</div>';
+  document.getElementById("chatList").innerHTML=groups.chat.length?groups.chat.map(communityCard).join(""):'<div class="community-empty">هنوز پیامی ثبت نشده است.</div>';
+  document.getElementById("announcementCount").textContent=groups.announcement.length+" اطلاعیه";
+  document.getElementById("questionCount").textContent=groups.question.length+" پرسش";
+  document.getElementById("chatCount").textContent=groups.chat.length+" پیام";
+  const form=document.getElementById("announcementAdminForm");if(form)form.style.display=admin?"grid":"none";
+ }catch(e){toast(e.message||"ارتباط با بخش گفتگو برقرار نشد")}
+}
+async function postCommunity(kind,parentId){
+ if(!currentMember){showMemberChooser();return}
+ const title=kind==="announcement"?document.getElementById("announcementTitle").value.trim():kind==="question"?document.getElementById("questionTitle").value.trim():"";
+ const fieldId=kind==="answer"?"answerBody_"+parentId:kind==="announcement"?"announcementBody":kind==="question"?"questionBody":"chatBody";
+ const body=document.getElementById(fieldId)?.value.trim()||"";
+ if(!body){toast("متن پیام را بنویس");return}
+ try{
+  const r=await fetch("/api/community",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,title,body,member_id:currentMember.id,parent_id:parentId||null})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"ارسال پیام ناموفق بود");
+  document.getElementById(fieldId).value="";
+  if(kind==="announcement")document.getElementById("announcementTitle").value="";
+  if(kind==="question")document.getElementById("questionTitle").value="";
+  await loadCommunity();toast(kind==="answer"?"پاسخ ثبت شد":"پیام با موفقیت ثبت شد");
+ }catch(e){toast(e.message||"ارسال پیام ناموفق بود")}
+}
+
 function toast(t){let el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function num(v){return Number(v)||0}
@@ -340,7 +594,7 @@ function discipline(m){let total=speechTotal(m)+extrasTotal(m)+num(m.servicePoin
 function avg(m){let a=state.speeches.filter(x=>x.name===m.name);return a.length?a.reduce((s,x)=>s+num(x.total),0)/a.length:0}
 function count(m){return state.speeches.filter(x=>x.name===m.name).length}
 function ranking(){return [...state.members].sort((a,b)=>avg(b)-avg(a))}
-function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));let titles={dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
+function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
@@ -514,7 +768,10 @@ async function unlockSite(){
  state=await r.json();if(!Array.isArray(state.audit))state.audit=[];
  document.getElementById('siteGate').style.display='none';document.getElementById('appShell').style.display='grid';
  const a=await fetch('/api/admin-auth',{cache:'no-store',credentials:'include'});admin=!!(a.ok&&(await a.json()).authenticated);
- renderAll();showView('dashboard');return true;
+ renderAll();showView('dashboard');
+ const selected=sessionStorage.getItem("anjoman_member_id"),m=(state.members||[]).find(x=>String(x.id)===String(selected)&&x.status!=="غیرفعال");
+ if(m)chooseCurrentMember(m.id);else showMemberChooser();
+ return true;
 }
 async function enterSite(){
  const input=document.getElementById('sitePassword'),error=document.getElementById('siteLoginError'),button=document.querySelector('#siteGate button');
@@ -528,6 +785,6 @@ async function enterSite(){
  }catch(e){error.textContent=e.message||'ارتباط با سرور برقرار نشد؛ اینترنت را بررسی و دوباره تلاش کنید';input.value='';}
  finally{if(button){button.disabled=false;button.textContent='ورود به سامانه'}}
 }
-async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
+async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;currentMember=null;sessionStorage.removeItem("anjoman_member_id");document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
 (async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
 </script></body></html>
