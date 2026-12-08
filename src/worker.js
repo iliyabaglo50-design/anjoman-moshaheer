@@ -358,7 +358,7 @@ async function handleApi(request, env, path) {
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      const normalize = value => String(value || "").trim().replace(/\\s+/g, " ").toLocaleLowerCase("fa");
+      const normalize = value => String(value || "").trim().replace(/\s+/g, " ").toLocaleLowerCase("fa");
       const memberName = normalize(member.name);
       const calendarTopics = (current.data.calendar || []).filter(item =>
         normalize(item.name) === memberName && item.topic &&
