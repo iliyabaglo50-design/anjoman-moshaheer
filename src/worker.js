@@ -254,6 +254,11 @@ async function handleApi(request, env, path) {
         read_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
         PRIMARY KEY (member_id, message_id)
       )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS community_bans (
+        member_id TEXT PRIMARY KEY,
+        reason TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
 
       if (method === "GET") {
         const memberId = String(new URL(request.url).searchParams.get("member_id") || "");
@@ -261,12 +266,13 @@ async function handleApi(request, env, path) {
         const current = await readState(env);
         const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
         if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-        const [messages, answers, reads] = await Promise.all([
+        const [messages, answers, reads, bans] = await Promise.all([
           env.DB.prepare("SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages ORDER BY created_at DESC, id DESC LIMIT 300").all(),
           env.DB.prepare("SELECT id, question_id, author_id, author_name, author_role, body, created_at FROM community_answers ORDER BY created_at ASC, id ASC LIMIT 1000").all(),
-          env.DB.prepare("SELECT message_id FROM community_reads WHERE member_id = ?").bind(memberId).all()
+          env.DB.prepare("SELECT message_id FROM community_reads WHERE member_id = ?").bind(memberId).all(),
+          adminOK ? env.DB.prepare("SELECT member_id, reason, created_at FROM community_bans ORDER BY created_at DESC").all() : Promise.resolve({results:[]})
         ]);
-        return json({ messages: messages.results || [], answers: answers.results || [], readIds: (reads.results || []).map(x => x.message_id) });
+        return json({ messages: messages.results || [], answers: answers.results || [], readIds: (reads.results || []).map(x => x.message_id), bans: bans.results || [] });
       }
       if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
       if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
@@ -275,6 +281,27 @@ async function handleApi(request, env, path) {
       const title = String(body.title || "").trim().slice(0, 120);
       const message = String(body.body || "").trim();
       const memberId = String(body.member_id || "");
+      if (kind === "moderation") {
+        if (!adminOK) return json({ error: "این عملیات فقط برای مدیر مجاز است" }, 403);
+        const action = String(body.action || ""), targetId = String(body.target_id || "");
+        if (!targetId) return json({ error: "شناسه هدف مشخص نیست" }, 400);
+        if (action === "ban") {
+          const member = (await readState(env))?.data?.members?.find(m => String(m.id) === targetId);
+          if (!member) return json({ error: "عضو پیدا نشد" }, 404);
+          await env.DB.prepare("INSERT INTO community_bans (member_id, reason) VALUES (?, ?) ON CONFLICT(member_id) DO UPDATE SET reason = excluded.reason, created_at = CURRENT_TIMESTAMP").bind(targetId, String(body.reason || "").slice(0, 300)).run();
+          return json({ ok: true, banned: true });
+        }
+        if (action === "unban") {
+          await env.DB.prepare("DELETE FROM community_bans WHERE member_id = ?").bind(targetId).run();
+          return json({ ok: true, banned: false });
+        }
+        if (action === "delete_message") {
+          const result = await env.DB.prepare("DELETE FROM community_messages WHERE id = ? AND kind = ?").bind(targetId, "chat").run();
+          if (!result.meta?.changes) return json({ error: "پیام پیدا نشد" }, 404);
+          return json({ ok: true, deleted: true });
+        }
+        return json({ error: "عملیات مدیریت ناشناخته است" }, 400);
+      }
       if (kind === "mark_read") {
         if (!memberId || !body.message_id) return json({ error: "اطلاعات ثبت مطالعه کامل نیست" }, 400);
         const current = await readState(env);
@@ -292,6 +319,10 @@ async function handleApi(request, env, path) {
       if (kind === "announcement" && !adminOK) return json({ error: "انتشار اطلاعیه فقط از پنل مدیریت مجاز است" }, 403);
 
       const current = await readState(env);
+      if (kind === "chat") {
+        const ban = await env.DB.prepare("SELECT member_id FROM community_bans WHERE member_id = ?").bind(memberId).first();
+        if (ban) return json({ error: "امکان ارسال پیام در چت برای این حساب توسط مدیریت مسدود شده است" }, 403);
+      }
       const author = kind === "announcement" ? null : current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (kind !== "announcement" && !author) return json({ error: "عضو انتخاب‌شده در فهرست اعضای فعال پیدا نشد؛ دوباره نام خود را انتخاب کنید" }, 400);
       const authorFields = kind === "announcement"
@@ -310,6 +341,35 @@ async function handleApi(request, env, path) {
     } catch (error) {
       console.error("COMMUNITY_API_ERROR", error?.stack || error);
       return json({ error: "ذخیره یا خواندن پیام‌ها ناموفق بود", diagnostic: String(error?.message || error).slice(0, 200) }, 500);
+    }
+  }
+
+  if (path === "/api/assistant" && method === "POST") {
+    if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    if (!env.AI) return json({ error: "هوش مصنوعی هنوز برای این Worker فعال نشده؛ باید binding هوش مصنوعی در Cloudflare فعال شود" }, 503);
+    try {
+      const body = await readBody(request);
+      const question = String(body.question || "").trim().slice(0, 1500);
+      const memberId = String(body.member_id || "");
+      if (!question) return json({ error: "سؤال را بنویسید" }, 400);
+      const current = await readState(env);
+      const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
+      if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
+      const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+        messages: [
+          { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش و سخنرانی کمک کنند. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
+          { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
+        ],
+        max_tokens: 700,
+        temperature: 0.55
+      });
+      const answer = result?.response || result?.result?.response || "";
+      if (!answer) return json({ error: "مدل هوش مصنوعی پاسخ قابل‌خواندن برنگرداند" }, 502);
+      return json({ answer: String(answer).slice(0, 7000) });
+    } catch (error) {
+      console.error("ASSISTANT_API_ERROR", error?.stack || error);
+      return json({ error: "ارتباط با هوش مصنوعی ناموفق بود؛ تنظیمات AI در Cloudflare را بررسی کنید" }, 502);
     }
   }
 
