@@ -225,9 +225,7 @@ async function handleApi(request, env, path) {
   }
 
 
-  // Community messages are stored separately from app_state so chat traffic
-  // never overwrites the association's roster, scores, or schedules.
-  // Community data is stored separately so message traffic never overwrites app_state.
+  // Community data is isolated from app_state; announcements have per-member read receipts.
   if (path === "/api/community") {
     if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
     try {
@@ -250,12 +248,25 @@ async function handleApi(request, env, path) {
         body TEXT NOT NULL,
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS community_reads (
+        member_id TEXT NOT NULL,
+        message_id TEXT NOT NULL,
+        read_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (member_id, message_id)
+      )`).run();
+
       if (method === "GET") {
-        const [messages, answers] = await Promise.all([
+        const memberId = String(new URL(request.url).searchParams.get("member_id") || "");
+        if (!memberId) return json({ error: "ابتدا نام خود را انتخاب کنید" }, 400);
+        const current = await readState(env);
+        const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
+        if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
+        const [messages, answers, reads] = await Promise.all([
           env.DB.prepare("SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages ORDER BY created_at DESC, id DESC LIMIT 300").all(),
-          env.DB.prepare("SELECT id, question_id, author_id, author_name, author_role, body, created_at FROM community_answers ORDER BY created_at ASC, id ASC LIMIT 1000").all()
+          env.DB.prepare("SELECT id, question_id, author_id, author_name, author_role, body, created_at FROM community_answers ORDER BY created_at ASC, id ASC LIMIT 1000").all(),
+          env.DB.prepare("SELECT message_id FROM community_reads WHERE member_id = ?").bind(memberId).all()
         ]);
-        return json({ messages: messages.results || [], answers: answers.results || [] });
+        return json({ messages: messages.results || [], answers: answers.results || [], readIds: (reads.results || []).map(x => x.message_id) });
       }
       if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
       if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
@@ -264,14 +275,28 @@ async function handleApi(request, env, path) {
       const title = String(body.title || "").trim().slice(0, 120);
       const message = String(body.body || "").trim();
       const memberId = String(body.member_id || "");
+      if (kind === "mark_read") {
+        if (!memberId || !body.message_id) return json({ error: "اطلاعات ثبت مطالعه کامل نیست" }, 400);
+        const current = await readState(env);
+        const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
+        if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
+        const target = await env.DB.prepare("SELECT id FROM community_messages WHERE id = ? AND kind = 'announcement'").bind(String(body.message_id)).first();
+        if (!target) return json({ error: "اطلاعیه موردنظر پیدا نشد" }, 404);
+        await env.DB.prepare("INSERT INTO community_reads (member_id, message_id) VALUES (?, ?) ON CONFLICT(member_id, message_id) DO NOTHING").bind(memberId, String(body.message_id)).run();
+        return json({ ok: true, read: true });
+      }
       if (!["announcement", "question", "chat", "answer"].includes(kind)) return json({ error: "نوع پیام معتبر نیست" }, 400);
       if (!message || message.length > 4000) return json({ error: "متن پیام باید بین ۱ تا ۴۰۰۰ نویسه باشد" }, 400);
       if (kind === "question" && !title) return json({ error: "عنوان پرسش را وارد کنید" }, 400);
-      if (kind === "announcement" && !adminOK) return json({ error: "انتشار اطلاعیه فقط برای مدیر مجاز است" }, 403);
+      if (kind === "announcement" && !title) return json({ error: "عنوان اطلاعیه را وارد کنید" }, 400);
+      if (kind === "announcement" && !adminOK) return json({ error: "انتشار اطلاعیه فقط از پنل مدیریت مجاز است" }, 403);
+
       const current = await readState(env);
-      const author = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
-      if (!author) return json({ error: "عضو انتخاب‌شده در فهرست اعضای فعال پیدا نشد؛ دوباره نام خود را انتخاب کنید" }, 400);
-      const authorFields = [String(author.id), String(author.name).slice(0, 120), String(author.role || "عضو انجمن").slice(0, 80)];
+      const author = kind === "announcement" ? null : current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
+      if (kind !== "announcement" && !author) return json({ error: "عضو انتخاب‌شده در فهرست اعضای فعال پیدا نشد؛ دوباره نام خود را انتخاب کنید" }, 400);
+      const authorFields = kind === "announcement"
+        ? ["ADMIN", "مدیریت انجمن", "مدیریت"]
+        : [String(author.id), String(author.name).slice(0, 120), String(author.role || "عضو انجمن").slice(0, 80)];
       const id = "MSG-" + crypto.randomUUID();
       if (kind === "answer") {
         const questionId = String(body.parent_id || "");
