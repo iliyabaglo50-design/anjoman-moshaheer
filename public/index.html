@@ -347,6 +347,57 @@ tbody tr:hover{background:#f7faff}
 .member-choice b{font-size:12px}.member-choice small{font-size:10px;color:#657b98}
 @media(max-width:520px){.member-choice-grid{grid-template-columns:1fr}.identity-chip{font-size:10px;padding:6px 9px}}
 
+
+/* Premium announcement center */
+.nav-badge{margin-right:auto;min-width:21px;height:21px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#e11d48;color:#fff;font-size:10px;font-weight:900;box-shadow:0 0 0 3px #ffe4e9,0 4px 12px #e11d4844;animation:announcePulse 1.8s infinite}
+.nav-badge[hidden]{display:none}
+@keyframes announcePulse{0%,100%{box-shadow:0 0 0 3px #ffe4e9,0 4px 12px #e11d4844}50%{box-shadow:0 0 0 6px #ffe4e988,0 4px 16px #e11d4866}}
+.announcement-hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:220px;padding:30px 34px;margin-bottom:20px;border-radius:26px;color:#fff;background:radial-gradient(circle at 12% 20%,#447fdc77,transparent 35%),linear-gradient(115deg,#101f3c 0%,#183967 55%,#2459a0 100%);box-shadow:0 22px 55px #18396733}
+.announcement-hero-glow{position:absolute;width:320px;height:320px;border-radius:50%;border:1px solid #ffffff15;left:15%;top:-180px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05}
+.announcement-hero-copy{position:relative;z-index:1}.announcement-kicker{display:block;color:#a9c9ff;font-size:9px;font-weight:900;letter-spacing:2px}
+.announcement-hero h2{font-size:clamp(23px,3vw,34px);margin:10px 0 7px;color:#fff}.announcement-hero p{margin:0;color:#d0def3;font-size:12px;line-height:2}
+.announcement-hero-stats{display:flex;align-items:center;gap:24px;margin-top:24px}.announcement-hero-stats span{display:grid;gap:2px}.announcement-hero-stats b{font-size:22px;color:#fff}.announcement-hero-stats small{font-size:10px;color:#b8cce8}.announcement-hero-stats i{height:30px;width:1px;background:#ffffff35}
+.announcement-hero-symbol{position:relative;z-index:1;width:116px;height:116px;flex:0 0 116px;border:1px solid #ffffff35;border-radius:32px;display:grid;place-items:center;align-content:center;gap:4px;background:linear-gradient(145deg,#ffffff22,#ffffff08);box-shadow:inset 0 1px #ffffff44,0 20px 45px #06152b44;transform:rotate(-7deg)}
+.announcement-hero-symbol span{font-size:48px;color:#f8d78d;line-height:1}.announcement-hero-symbol small{font-size:8px;letter-spacing:3px;color:#dce9fb;font-weight:900}
+.announcement-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:start}
+.announcement-feed-panel,.announcement-side-panel{background:#fff;border:1px solid #e4eaf3;border-radius:21px;box-shadow:0 12px 32px #1c30500d}
+.announcement-feed-panel{padding:22px;min-width:0}.announcement-feed-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid #edf1f7}
+.announcement-feed-head h3{margin:4px 0 0;color:#182b49;font-size:17px}.announcement-feed-head .announcement-kicker{color:#7a96bf}
+.announcement-list{display:grid;gap:14px}
+.announcement-card{position:relative;overflow:hidden;padding:18px 19px 15px;border:1px solid #e7edf5;border-radius:18px;background:linear-gradient(145deg,#fff,#fbfdff);transition:transform .2s,box-shadow .2s,border-color .2s}
+.announcement-card:hover{transform:translateY(-2px);box-shadow:0 14px 28px #1b355814}
+.announcement-card.is-unread{border-color:#f5a1b3;background:linear-gradient(115deg,#fff8fa,#fff 60%);box-shadow:0 8px 24px #e11d480c}
+.announcement-card-accent{position:absolute;right:0;top:0;bottom:0;width:4px;background:#dce5f2}
+.announcement-card.is-unread .announcement-card-accent{background:linear-gradient(#fb7185,#e11d48)}
+.announcement-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.announcement-state{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border-radius:999px;font-size:10px;font-weight:900}.announcement-state i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.state-unread{color:#be123c;background:#ffe4eb}.state-read{color:#16815e;background:#e7f8f0}.announcement-date{color:#8b9bb1;font-size:10px}
+.announcement-card-title-row{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+.announcement-card-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;border-radius:12px;background:#edf4ff;color:#3169bc;font-size:18px}
+.announcement-card.is-unread .announcement-card-icon{background:#ffe7ed;color:#d21f4c}
+.announcement-card h4{margin:0;color:#1b2f4d;font-size:15px;font-weight:900}
+.announcement-card-body{white-space:pre-wrap;overflow-wrap:anywhere;color:#53657e;font-size:12px;line-height:2.1;padding-right:47px}
+.announcement-card-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding-top:13px;border-top:1px solid #edf1f6}
+.announcement-author{display:flex;align-items:center;gap:8px}.announcement-author-avatar{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#eaf1fc;color:#315d9f;font-size:12px;font-weight:900}
+.announcement-author b,.announcement-author small{display:block}.announcement-author b{font-size:10px;color:#243a5a}.announcement-author small{font-size:9px;color:#8493a8;margin-top:2px}
+.announcement-read-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:0;border-radius:10px;background:linear-gradient(120deg,#e11d48,#be123c);color:#fff;font-size:10px;font-weight:900;box-shadow:0 6px 15px #e11d4833}
+.announcement-read-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.announcement-read-confirm{font-size:10px;font-weight:800;color:#159267}
+.announcement-side-panel{position:sticky;top:18px;padding:21px}.announcement-side-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:#edf4ff;color:#3169bc;font-size:23px}
+.announcement-side-panel h3{margin:14px 0 7px;color:#1b2f4d;font-size:15px}.announcement-side-panel>p{margin:0;color:#718198;font-size:10px;line-height:2.1}
+.announcement-side-status{display:flex;align-items:center;gap:8px;margin-top:16px;padding:11px;border-radius:12px;background:#f4f8fd;color:#526984;font-size:10px;font-weight:800}
+.announcement-status-dot{width:8px;height:8px;border-radius:50%;background:#20b981;box-shadow:0 0 0 4px #d9f7e9}
+.announcement-admin-composer{display:grid;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid #eaf0f6}
+.announcement-admin-label{display:flex;align-items:center;gap:9px;margin-bottom:3px}.announcement-admin-label>span{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:#fff0d6;color:#9a6513}
+.announcement-admin-label b,.announcement-admin-label small{display:block}.announcement-admin-label b{font-size:11px;color:#203653}.announcement-admin-label small{font-size:9px;color:#8494a9;margin-top:2px}
+.announcement-admin-composer .field{width:100%;background:#f8fafd;color:#203653;border-color:#dfe7f1;font-size:11px}.announcement-admin-composer textarea{min-height:120px;resize:vertical;line-height:2}
+.announcement-publish-btn{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(120deg,#1d4ed8,#2563eb);color:#fff;box-shadow:0 8px 18px #2563eb30}
+.announcement-member-hint{margin-top:17px;padding:11px;border-radius:11px;background:#f7f9fc;color:#8795a8;font-size:9px;line-height:2}
+.announcement-empty{display:grid;justify-items:center;gap:8px;padding:48px 18px;border:1px dashed #d8e2ef;border-radius:18px;background:linear-gradient(145deg,#fbfdff,#f7faff);text-align:center}
+.announcement-empty>span{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#edf4ff;color:#4276c2;font-size:24px}
+.announcement-empty b{font-size:13px;color:#304763}.announcement-empty small{font-size:10px;color:#8a9ab0}
+@media(max-width:900px){.announcement-layout{grid-template-columns:1fr}.announcement-side-panel{position:static;display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.announcement-side-icon{grid-row:span 2}.announcement-side-panel h3{margin:0}.announcement-side-panel>p{grid-column:2}.announcement-side-status,.announcement-admin-composer,.announcement-member-hint{grid-column:1/-1}}
+@media(max-width:560px){.announcement-hero{min-height:190px;padding:22px 19px;border-radius:19px}.announcement-hero-symbol{width:70px;height:70px;flex-basis:70px;border-radius:22px}.announcement-hero-symbol span{font-size:31px}.announcement-hero-symbol small{font-size:6px}.announcement-hero-stats{gap:15px;margin-top:18px}.announcement-hero-stats b{font-size:18px}.announcement-feed-panel{padding:13px;border-radius:16px}.announcement-card{padding:14px 13px 12px}.announcement-card-body{padding-right:0}.announcement-card h4{font-size:13px}.announcement-card-footer{align-items:flex-end}.announcement-read-btn{padding:8px 10px}.announcement-side-panel{padding:15px}}
+
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -372,7 +423,7 @@ tbody tr:hover{background:#f7faff}
  <button class="nav" data-view="discipline"><span class="ico">✧</span>مرکز انضباط</button>
  <button class="nav" data-view="calendar"><span class="ico">▦</span>تقویم برنامه‌ها</button>
  <button class="nav" data-view="topics"><span class="ico">◈</span>بانک موضوعات</button>
- <button class="nav" data-view="announcements"><span class="ico">▣</span>اطلاع‌رسانی</button>
+ <button class="nav" data-view="announcements"><span class="ico">▣</span>اطلاع‌رسانی<span class="nav-badge" id="unreadAnnouncementBadge" hidden>0</span></button>
  <button class="nav" data-view="questions"><span class="ico">؟</span>پرسش و پاسخ</button>
  <button class="nav" data-view="chat"><span class="ico">☏</span>گفت‌وگوی اعضا</button>
  </div>
@@ -395,7 +446,7 @@ tbody tr:hover{background:#f7faff}
   <button class="nav mobile-nav-item" data-view="discipline" aria-label="مرکز انضباط"><span class="ico">✧</span><span>انضباط</span></button>
   <button class="nav mobile-nav-item" data-view="calendar" aria-label="تقویم برنامه‌ها"><span class="ico">▦</span><span>تقویم</span></button>
   <button class="nav mobile-nav-item" data-view="topics" aria-label="بانک موضوعات"><span class="ico">◈</span><span>موضوعات</span></button>
-  <button class="nav mobile-nav-item" data-view="announcements" aria-label="اطلاع‌رسانی"><span class="ico">▣</span><span>اطلاعیه</span></button>
+  <button class="nav mobile-nav-item" data-view="announcements" aria-label="اطلاع‌رسانی"><span class="ico">▣</span><span>اطلاعیه</span><span class="nav-badge" id="mobileUnreadAnnouncementBadge" hidden>0</span></button>
   <button class="nav mobile-nav-item" data-view="questions" aria-label="پرسش و پاسخ"><span class="ico">؟</span><span>پرسش‌وپاسخ</span></button>
   <button class="nav mobile-nav-item" data-view="chat" aria-label="گفت‌وگوی اعضا"><span class="ico">☏</span><span>چت</span></button>
   <button class="nav mobile-nav-item" data-view="admin" aria-label="مدیریت سامانه"><span class="ico">⚙</span><span>مدیریت</span></button>
@@ -418,11 +469,30 @@ tbody tr:hover{background:#f7faff}
  <section class="view" id="calendar"><div class="panel"><div class="panel-head"><h3>تقویم و برنامه‌ریزی سخنرانی‌ها</h3><span class="muted">برنامه‌های ثبت‌شده در فایل اکسل</span></div><div class="table-wrap" id="calendarTable"></div></div><div class="panel"><div class="panel-head"><h3>برنامه هفتگی</h3></div><div class="table-wrap" id="weeklyTable"></div></div></section>
  <section class="view" id="topics"><div class="panel"><div class="panel-head"><h3>بانک موضوعات سخنرانی</h3><span class="muted" id="topicCount"></span></div><div class="searchbar"><input class="field" id="topicSearch" placeholder="جست‌وجوی موضوع، حوزه یا سخنران..." oninput="renderTopics()"></div><div class="table-wrap" id="topicTable"></div></div></section>
  <section class="view" id="announcements">
-  <div class="panel"><div class="panel-head"><h3>📢 اطلاع‌رسانی انجمن</h3><span class="muted">اطلاعیه‌ها و خبرهای رسمی</span></div>
-   <div id="announcementAdminForm" class="community-form" style="display:none"><input class="field" id="announcementTitle" placeholder="عنوان اطلاعیه"><textarea class="field" id="announcementBody" placeholder="متن اطلاعیه"></textarea><button class="btn" onclick="postCommunity('announcement')">انتشار اطلاعیه</button></div>
-   <div class="community-toolbar"><span class="muted" id="announcementCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی</button></div><div class="community-list" id="announcementList"></div>
-  </div>
- </section>
+   <div class="announcement-hero">
+    <div class="announcement-hero-glow"></div>
+    <div class="announcement-hero-copy"><span class="announcement-kicker">MOSHAHEER · OFFICIAL BULLETIN</span><h2>مرکز اطلاع‌رسانی انجمن</h2><p>خبرهای رسمی، برنامه‌های مهم و پیام‌های مدیریت را اینجا دنبال کنید.</p>
+     <div class="announcement-hero-stats"><span><b id="announcementCount">۰</b><small>اطلاعیه منتشرشده</small></span><i></i><span><b id="announcementUnreadCount">۰</b><small>خوانده‌نشده برای شما</small></span></div>
+    </div><div class="announcement-hero-symbol"><span>✦</span><small>OFFICIAL</small></div>
+   </div>
+   <div class="announcement-layout">
+    <div class="announcement-feed-panel">
+     <div class="announcement-feed-head"><div><span class="announcement-kicker">LATEST UPDATES</span><h3>آخرین اطلاعیه‌ها</h3></div><button class="btn secondary small" onclick="loadCommunity()">↻ تازه‌سازی</button></div>
+     <div class="announcement-list" id="announcementList"><div class="community-empty">برای دریافت اطلاعیه‌ها، نام خود را انتخاب کنید.</div></div>
+    </div>
+    <aside class="announcement-side-panel">
+     <div class="announcement-side-icon">◉</div><h3>وضعیت اعلان‌ها</h3><p>اطلاعیه‌های جدید با نشان قرمز مشخص می‌شوند. پس از مطالعه، دکمه «خواندم» را بزنید تا وضعیت فقط برای حساب انتخابی شما ثبت شود.</p>
+     <div class="announcement-side-status"><span class="announcement-status-dot"></span><span>وضعیت مطالعه شخصی</span></div>
+     <div id="announcementAdminForm" class="announcement-admin-composer" style="display:none">
+      <div class="announcement-admin-label"><span>✦</span><div><b>ابزار مدیریت</b><small>انتشار اطلاعیه رسمی</small></div></div>
+      <input class="field" id="announcementTitle" maxlength="120" placeholder="عنوان اطلاعیه">
+      <textarea class="field" id="announcementBody" maxlength="4000" placeholder="متن اطلاعیه را بنویسید..."></textarea>
+      <button class="btn announcement-publish-btn" onclick="postCommunity('announcement')">انتشار اطلاعیه <span>↗</span></button>
+     </div>
+     <div id="announcementMemberHint" class="announcement-member-hint">انتشار اطلاعیه فقط از طریق ورود به پنل مدیریت امکان‌پذیر است.</div>
+    </aside>
+   </div>
+  </section>
  <section class="view" id="questions">
   <div class="panel"><div class="panel-head"><h3>❔ پرسش و پاسخ</h3><span class="muted">سؤال بپرس و پاسخ اعضا را ببین</span></div>
    <div class="community-form"><input class="field" id="questionTitle" placeholder="موضوع یا عنوان سؤال"><textarea class="field" id="questionBody" placeholder="سؤال خود را بنویس..."></textarea><button class="btn" onclick="postCommunity('question')">ثبت پرسش</button></div>
@@ -481,7 +551,7 @@ tbody tr:hover{background:#f7faff}
 </main></div><div class="toast" id="toast"></div>
 <script>
 let state=null,admin=false;
-let currentMember=null,communityItems=[];
+let currentMember=null,communityItems=[],communityReadIds=new Set();
 let speechTimerSeconds=0,speechTimerStartedAt=0,speechTimerInterval=null,speechTimerRunning=false,speechTimerFirstStartedAt=0;
 function updateSpeechTimer(){const elapsed=speechTimerSeconds+(speechTimerRunning?Math.floor((Date.now()-speechTimerStartedAt)/1000):0);const d=document.getElementById("speechTimerDisplay");if(d){d.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");d.style.color=elapsed>Math.max(1,num(document.getElementById("speechTargetMinutes")?.value))*60?"#ff7d8b":"#f4c76a"}}
 function startSpeechTimer(){if(speechTimerRunning)return;if(!speechTimerFirstStartedAt)speechTimerFirstStartedAt=Date.now();speechTimerStartedAt=Date.now();speechTimerRunning=true;document.getElementById("speechTimerStatus").textContent="زمان‌سنج در حال اجراست · با عبور از زمان هدف هشدار قرمز می‌شود";speechTimerInterval=setInterval(updateSpeechTimer,250);updateSpeechTimer()}
@@ -544,6 +614,18 @@ function chooseCurrentMember(id){
  loadCommunity();toast("خوش آمدی "+m.name);
 }
 function showMemberChooser(){renderMemberChooser();document.getElementById("memberChooser").style.display="flex"}
+function updateAnnouncementBadges(count){
+ const n=Math.max(0,Number(count)||0);
+ ["unreadAnnouncementBadge","mobileUnreadAnnouncementBadge"].forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;el.textContent=n>99?"99+":String(n);el.hidden=n===0;
+ });
+ const total=document.getElementById("announcementUnreadCount");if(total)total.textContent=n.toLocaleString("fa-IR");
+}
+function announcementCard(item){
+ const d=new Date(item.created_at),date=isNaN(d.getTime())?"":d.toLocaleString("fa-IR");
+ const unread=!communityReadIds.has(String(item.id));
+ return '<article class="announcement-card '+(unread?'is-unread':'is-read')+'"><div class="announcement-card-accent"></div><div class="announcement-card-top"><span class="announcement-state '+(unread?'state-unread':'state-read')+'"><i></i>'+(unread?'خوانده‌نشده':'خوانده‌شده')+'</span><span class="announcement-date">'+esc(date)+'</span></div><div class="announcement-card-title-row"><div class="announcement-card-icon">✦</div><h4>'+esc(item.title||"اطلاعیه انجمن")+'</h4></div><div class="announcement-card-body">'+esc(item.body)+'</div><div class="announcement-card-footer"><div class="announcement-author"><span class="announcement-author-avatar">م</span><span><b>'+esc(item.author_name||"مدیریت انجمن")+'</b><small>'+esc(item.author_role||"مدیریت")+'</small></span></div>'+(unread?'<button class="announcement-read-btn" onclick="markAnnouncementRead(\''+esc(item.id)+'\')">خواندم <span>✓</span></button>':'<span class="announcement-read-confirm">✓ ثبت شد</span>')+'</div></article>';
+}
 function communityCard(item){
  const d=new Date(item.created_at);const date=isNaN(d.getTime())?"":d.toLocaleString("fa-IR");
  return '<article class="community-item"><div class="community-meta"><span class="community-author">'+esc(item.author_name)+'</span><span class="community-role">'+esc(item.author_role)+'</span><span>· '+esc(date)+'</span></div>'+(item.title?'<h4 style="margin:0 0 8px;color:#1b3558">'+esc(item.title)+'</h4>':'')+'<div class="community-body">'+esc(item.body)+'</div></article>';
@@ -556,32 +638,46 @@ function questionCard(item,answers){
 async function loadCommunity(){
  if(!currentMember)return;
  try{
-  const r=await fetch("/api/community",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw new Error("خواندن پیام‌ها ناموفق بود");
+  const r=await fetch("/api/community?member_id="+encodeURIComponent(currentMember.id),{cache:"no-store",credentials:"same-origin"});
+  if(!r.ok)throw new Error("خواندن پیام‌ها ناموفق بود");
   const data=await r.json();communityItems=Array.isArray(data.messages)?data.messages:[];
+  communityReadIds=new Set((data.readIds||[]).map(String));
   const answers=Array.isArray(data.answers)?data.answers:[];
   const groups={announcement:[],question:[],chat:[]};communityItems.forEach(x=>{if(groups[x.kind])groups[x.kind].push(x)});
-  document.getElementById("announcementList").innerHTML=groups.announcement.length?groups.announcement.map(communityCard).join(""):'<div class="community-empty">هنوز اطلاعیه‌ای ثبت نشده است.</div>';
+  const unread=groups.announcement.filter(x=>!communityReadIds.has(String(x.id))).length;
+  document.getElementById("announcementList").innerHTML=groups.announcement.length?groups.announcement.map(announcementCard).join(""):'<div class="announcement-empty"><span>✦</span><b>فعلاً اطلاعیه‌ای منتشر نشده</b><small>به‌محض انتشار خبر جدید، همین‌جا با اعلان قرمز مشخص می‌شود.</small></div>';
   document.getElementById("questionList").innerHTML=groups.question.length?groups.question.map(q=>questionCard(q,answers)).join(""):'<div class="community-empty">هنوز پرسشی ثبت نشده است.</div>';
   document.getElementById("chatList").innerHTML=groups.chat.length?groups.chat.map(communityCard).join(""):'<div class="community-empty">هنوز پیامی ثبت نشده است.</div>';
-  document.getElementById("announcementCount").textContent=groups.announcement.length+" اطلاعیه";
+  document.getElementById("announcementCount").textContent=groups.announcement.length.toLocaleString("fa-IR");
   document.getElementById("questionCount").textContent=groups.question.length+" پرسش";
   document.getElementById("chatCount").textContent=groups.chat.length+" پیام";
-  const form=document.getElementById("announcementAdminForm");if(form)form.style.display=admin?"grid":"none";
+  updateAnnouncementBadges(unread);
+  const form=document.getElementById("announcementAdminForm"),hint=document.getElementById("announcementMemberHint");
+  if(form)form.style.display=admin?"grid":"none";if(hint)hint.style.display=admin?"none":"block";
  }catch(e){toast(e.message||"ارتباط با بخش گفتگو برقرار نشد")}
 }
+async function markAnnouncementRead(messageId){
+ if(!currentMember)return;
+ try{
+  const r=await fetch("/api/community",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"mark_read",message_id:messageId,member_id:currentMember.id})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"ثبت وضعیت مطالعه ناموفق بود");
+  communityReadIds.add(String(messageId));await loadCommunity();toast("این اطلاعیه برای شما خوانده‌شده ثبت شد");
+ }catch(e){toast(e.message||"ثبت مطالعه ناموفق بود")}
+}
 async function postCommunity(kind,parentId){
- if(!currentMember){showMemberChooser();return}
+ if(!currentMember&&kind!=="announcement"){showMemberChooser();return}
+ if(kind==="announcement"&&!admin){toast("برای انتشار اطلاعیه ابتدا وارد پنل مدیریت شوید");return}
  const title=kind==="announcement"?document.getElementById("announcementTitle").value.trim():kind==="question"?document.getElementById("questionTitle").value.trim():"";
  const fieldId=kind==="answer"?"answerBody_"+parentId:kind==="announcement"?"announcementBody":kind==="question"?"questionBody":"chatBody";
  const body=document.getElementById(fieldId)?.value.trim()||"";
  if(!body){toast("متن پیام را بنویس");return}
  try{
-  const r=await fetch("/api/community",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,title,body,member_id:currentMember.id,parent_id:parentId||null})});
+  const r=await fetch("/api/community",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,title,body,member_id:currentMember?.id||null,parent_id:parentId||null})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"ارسال پیام ناموفق بود");
   document.getElementById(fieldId).value="";
   if(kind==="announcement")document.getElementById("announcementTitle").value="";
   if(kind==="question")document.getElementById("questionTitle").value="";
-  await loadCommunity();toast(kind==="answer"?"پاسخ ثبت شد":"پیام با موفقیت ثبت شد");
+  await loadCommunity();toast(kind==="announcement"?"اطلاعیه با موفقیت منتشر شد":kind==="answer"?"پاسخ ثبت شد":"پیام با موفقیت ثبت شد");
  }catch(e){toast(e.message||"ارسال پیام ناموفق بود")}
 }
 
@@ -594,7 +690,7 @@ function discipline(m){let total=speechTotal(m)+extrasTotal(m)+num(m.servicePoin
 function avg(m){let a=state.speeches.filter(x=>x.name===m.name);return a.length?a.reduce((s,x)=>s+num(x.total),0)/a.length:0}
 function count(m){return state.speeches.filter(x=>x.name===m.name).length}
 function ranking(){return [...state.members].sort((a,b)=>avg(b)-avg(a))}
-function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
+function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="announcements")loadCommunity();let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
