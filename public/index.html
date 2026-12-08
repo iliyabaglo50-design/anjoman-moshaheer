@@ -176,6 +176,156 @@ html,body{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
  #appShell>main>.mobile-nav .mobile-nav-item{height:76px;padding:6px 2px;font-size:9.5px}
 }
 @media(min-width:761px){.mobile-brandbar,.mobile-nav{display:none!important}}
+
+/* Modern visual refresh — CSS-only layer; existing markup, data flow and interactions remain unchanged. */
+:root{
+ --bg:#f3f6fb;--panel:#ffffff;--panel2:#f8faff;--line:#e4eaf3;
+ --muted:#718096;--txt:#17243a;--gold:#2563eb;--cyan:#0891b2;
+ --green:#15966a;--red:#dc5263;--purple:#7656d6;
+ --shadow:0 12px 34px rgba(28,48,82,.075);
+}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 92% -12%,rgba(37,99,235,.10),transparent 34%),
+ radial-gradient(ellipse at 4% 34%,rgba(8,145,178,.055),transparent 28%),var(--bg);
+ color:var(--txt);
+}
+#appShell{grid-template-columns:272px minmax(0,1fr)}
+.sidebar{
+ background:linear-gradient(180deg,#14233b 0%,#101d32 100%);
+ border-left:1px solid rgba(255,255,255,.07);
+ box-shadow:8px 0 30px rgba(20,35,59,.08);
+ padding:25px 17px;
+}
+.brand{padding:5px 10px 28px}
+.logo{
+ background:linear-gradient(145deg,#60a5fa,#2563eb 72%);
+ color:#fff;border-radius:15px;box-shadow:0 9px 24px rgba(37,99,235,.25);
+}
+.brand b{color:#f7faff;font-size:15px;letter-spacing:-.2px}
+.brand small{color:#9aabc4}
+.nav-label{color:#8294af;font-size:10px;letter-spacing:.7px}
+.nav{
+ color:#c0ccdc;border-radius:12px;padding:11px 12px;margin:2px 0;
+ transition:background .18s ease,color .18s ease,transform .18s ease;
+}
+.nav:hover{background:rgba(255,255,255,.075);color:#fff;transform:translateX(-2px)}
+.nav.active{
+ color:#fff;background:linear-gradient(100deg,rgba(59,130,246,.28),rgba(59,130,246,.12));
+ box-shadow:inset -3px 0 #60a5fa;
+}
+.nav .ico{filter:saturate(.85)}
+.side-foot{color:#93a5bf}
+main{padding:28px clamp(18px,3vw,42px)}
+.topbar{margin-bottom:24px;gap:16px}
+.topbar h1{color:#17243a;font-size:clamp(20px,2vw,27px);letter-spacing:-.65px}
+.eyebrow{color:#64748b;font-weight:700;letter-spacing:.15px}
+.top-actions{gap:9px}
+.pill{
+ background:#eaf1ff;color:#315b9d;border:1px solid #dce7fb;
+ border-radius:999px;padding:7px 12px;font-weight:700;
+}
+.btn{
+ border-radius:11px;padding:10px 15px;font-weight:700;
+ box-shadow:0 3px 9px rgba(23,36,58,.07);
+ transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(23,36,58,.12)}
+.btn:not(.secondary):not(.danger){
+ background:linear-gradient(135deg,#3679ed,#245bd0);color:#fff;
+}
+.btn.secondary{background:#edf2f8;color:#34445c;border:1px solid #e0e7f0;box-shadow:none}
+.btn.danger{background:#fff0f1;color:#c43d50;border:1px solid #f7d9de;box-shadow:none}
+.hero{
+ background:linear-gradient(112deg,#172b49 0%,#203f69 58%,#245c83 100%);
+ border:1px solid rgba(255,255,255,.08);border-radius:20px;
+ box-shadow:0 16px 36px rgba(26,54,91,.15);
+ padding:25px 27px;overflow:hidden;
+}
+.hero:after{opacity:.42}
+.hero h2{color:#fff;font-size:clamp(19px,2vw,25px);letter-spacing:-.45px}
+.hero p{color:#d2deed;line-height:2}
+.hero-mark{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.13);border-radius:17px}
+.grid{gap:15px}
+.stat,.panel{
+ background:rgba(255,255,255,.96);border:1px solid var(--line);
+ border-radius:17px;box-shadow:var(--shadow);
+}
+.stat{padding:18px 19px;transition:transform .18s ease,box-shadow .18s ease}
+.stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(28,48,82,.11)}
+.stat-top{color:#718096}
+.stat-icon{border-radius:13px;background:#edf3ff;color:#3269c8}
+.stat strong{color:#17243a;font-size:clamp(22px,2.4vw,29px);letter-spacing:-.5px}
+.stat small,.muted{color:#718096}
+.panel{padding:20px;margin-bottom:16px}
+.panel-head{margin-bottom:16px}
+.panel h3{color:#1d2b42;font-size:15px;font-weight:800}
+.two{gap:16px}
+.bar{background:#edf1f7;border-radius:999px;overflow:hidden}
+.bar i{border-radius:999px}
+.table-wrap{
+ border:1px solid #e6ebf3;border-radius:13px;background:#fff;
+}
+table{border-collapse:separate;border-spacing:0}
+th{
+ background:#f3f6fb;color:#52637c;font-weight:800;
+ border-bottom:1px solid #e5eaf2;
+}
+th:first-child{border-top-right-radius:10px}
+th:last-child{border-top-left-radius:10px}
+td{color:#34445b;border-bottom:1px solid #edf1f6}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f7faff}
+.tag{border-radius:999px;padding:4px 9px;font-weight:700}
+.tag.gold{background:#eaf1ff;color:#315fba}
+.tag.green{background:#e7f7f0;color:#16835f}
+.field,.form-grid input,.form-grid select,.form-grid textarea{
+ background:#fff;color:#1d2b42;border:1px solid #dce4ef;border-radius:11px;
+ transition:border-color .15s ease,box-shadow .15s ease;
+}
+.field:focus,.form-grid input:focus,.form-grid select:focus,.form-grid textarea:focus{
+ border-color:#6b9cf0;box-shadow:0 0 0 3px rgba(59,130,246,.12);outline:none;
+}
+.form-grid label{color:#52637c;font-weight:700}
+.member-card{
+ background:#fff;border:1px solid #e4eaf3;border-radius:15px;
+ box-shadow:0 7px 20px rgba(28,48,82,.045);
+}
+.avatar{background:linear-gradient(145deg,#dceaff,#edf5ff);color:#2c62b8}
+.member-numbers strong{color:#1d2b42}
+.notice{border-radius:13px}
+.login-box{
+ background:#fff;border:1px solid #e4eaf3;box-shadow:0 24px 70px rgba(23,42,71,.16);
+}
+.login-box h2{color:#17243a}
+.login-box p{color:#718096}
+.login-box input{background:#f9fbfe;color:#17243a;border:1px solid #dce4ef;border-radius:11px}
+.toast{border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.18)}
+.mobile-brandbar{
+ background:#fff;border:1px solid #e5ebf4;border-radius:15px;
+ box-shadow:0 5px 18px rgba(28,48,82,.055);
+}
+.mobile-brand-copy b{color:#1b2a42}
+.mobile-brand-copy small{color:#718096}
+.mobile-nav{
+ background:#fff;border:1px solid #e5ebf4;border-radius:17px;
+ box-shadow:0 8px 22px rgba(28,48,82,.055);
+}
+.mobile-nav .mobile-nav-item{border-radius:12px;color:#52637c;transition:background .15s ease,color .15s ease}
+.mobile-nav .mobile-nav-item.active{background:#edf4ff;color:#245fc5}
+.mobile-nav .mobile-nav-item.active .ico{background:#dceaff;color:#245fc5}
+@media(max-width:760px){
+ main{padding:10px 0 24px}
+ .topbar h1{color:#17243a}
+ .hero{border-radius:16px;padding:19px}
+ .panel{border-radius:14px;padding:15px}
+ .stat{padding:14px}
+ .mobile-nav{margin-bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
