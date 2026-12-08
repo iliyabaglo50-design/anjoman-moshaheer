@@ -520,6 +520,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
   <div class="panel"><div class="panel-head"><h3>💬 گفت‌وگوی اعضا</h3><span class="muted">گفت‌وگوی عمومی انجمن</span></div>
    <div class="community-form"><textarea class="field" id="chatBody" placeholder="پیام خود را بنویس..." style="min-height:75px"></textarea><button class="btn" onclick="postCommunity('chat')">ارسال پیام</button></div>
    <div class="community-toolbar"><span class="muted" id="chatCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی پیام‌ها</button></div><div class="community-list" id="chatList"></div>
+   <div class="ai-assistant-card"><div class="ai-assistant-top"><div class="ai-assistant-orb">✧</div><div><b>دستیار هوشمند مشاهیر</b><small>پاسخ‌گویی، ایده‌پردازی و کمک به آماده‌سازی سخنرانی</small></div><span class="ai-live">AI</span></div><textarea class="field" id="aiQuestion" maxlength="1500" placeholder="از دستیار انجمن چیزی بپرس؛ مثلاً برای سخنرانی ۵ دقیقه‌ای درباره فناوری ایده بده..." style="min-height:85px"></textarea><div class="form-actions"><button class="btn" onclick="askInternalAI()">پرسیدن از هوش مصنوعی ✦</button></div><div id="aiAnswer" class="ai-answer" hidden></div></div>
   </div>
  </section>
  <section class="view" id="admin">
@@ -534,6 +535,19 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
    <div class="hero"><div class="hero-row"><div><div class="eyebrow">CONTROL CENTER / ADMIN</div><h2>پنل مدیریت سامانه</h2><p>ویرایش امتیازها، ثبت فعالیت جدید، مدیریت اعضا و تهیه نسخه پشتیبان.</p></div><button class="btn danger" onclick="logoutAdmin()">خروج از مدیریت</button></div></div>
    <div class="notice">اطلاعات در فضای خصوصی سرور ذخیره می‌شود و بین دستگاه‌های واردشده همگام است. ویرایش و ثبت تغییرات فقط پس از احراز هویت مدیریت انجام می‌شود.</div>
    <div class="grid" id="adminStats"></div>
+
+   <div class="panel admin-announcement-console">
+    <div class="panel-head"><h3>📣 مرکز انتشار اطلاعیه‌ها</h3><span class="tag">ویژه مدیریت</span></div>
+    <p class="muted">پیام‌های رسمی را از همین پنل منتشر کن؛ وضعیت خوانده‌شدن هر اطلاعیه برای اعضا جداگانه ذخیره می‌شود.</p>
+    <div class="form-grid"><label>عنوان اطلاعیه<input class="field" id="adminAnnouncementTitle" maxlength="120" placeholder="عنوان مهم اطلاعیه"></label><label style="grid-column:1/-1">متن پیام<textarea class="field" id="adminAnnouncementBody" maxlength="4000" placeholder="متن اطلاعیه را بنویس..." style="min-height:110px"></textarea></label></div>
+    <div class="form-actions"><button class="btn" onclick="publishAdminAnnouncement()">انتشار اطلاعیه رسمی ↗</button><button class="btn secondary" onclick="showView('announcements')">مشاهده صفحه اطلاعیه‌ها</button></div>
+    <div id="adminAnnouncementHistory" class="community-list" style="margin-top:16px"></div>
+   </div>
+   <div class="panel admin-community-console">
+    <div class="panel-head"><h3>🛡 مدیریت گفت‌وگو و مسدودسازی</h3><span class="tag">کنترل مدیر</span></div>
+    <p class="muted">مدیر می‌تواند دسترسی ارسال پیام در چت را برای هر عضو مسدود یا آزاد کند و پیام نامناسب را حذف کند.</p>
+    <div id="adminCommunityModeration"><div class="community-empty">در حال دریافت اطلاعات گفتگو…</div></div>
+   </div>
    <div class="panel"><div class="panel-head"><h3>✎ مدیریت امتیاز اعضا</h3><span class="muted">ویرایش امتیاز پایه خدماتی یا ثبت امتیاز تکمیلی</span></div>
     <div class="form-grid"><label>انتخاب عضو<select class="field" id="editMember"></select></label><label>امتیاز خدماتی پایه<input class="field" id="servicePoints" type="number"></label><label>عنوان امتیاز تکمیلی<input class="field" id="extraType" placeholder="مثلاً امتیاز تشویقی"></label><label>مقدار امتیاز تکمیلی<input class="field" id="extraPoints" type="number" value="0"></label><label style="grid-column:1/-1">علت / توضیحات<textarea class="field" id="extraNote" placeholder="علت ثبت یا اصلاح امتیاز..."></textarea></label></div>
     <div class="form-actions"><button class="btn" onclick="saveMemberPoints()">ذخیره امتیاز پایه</button><button class="btn secondary" onclick="addExtra()">ثبت امتیاز مثبت</button><button class="btn danger" onclick="deductPoints()">کسر امتیاز</button></div><div id="selectedMemberProfile" style="margin-top:16px"></div>
@@ -568,7 +582,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 </main></div><div class="toast" id="toast"></div>
 <script>
 let state=null,admin=false;
-let currentMember=null,communityItems=[],communityReadIds=new Set();
+let currentMember=null,communityItems=[],communityReadIds=new Set(),communityBans=[];
 let speechTimerSeconds=0,speechTimerStartedAt=0,speechTimerInterval=null,speechTimerRunning=false,speechTimerFirstStartedAt=0;
 function updateSpeechTimer(){const elapsed=speechTimerSeconds+(speechTimerRunning?Math.floor((Date.now()-speechTimerStartedAt)/1000):0);const d=document.getElementById("speechTimerDisplay");if(d){d.textContent=String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");d.style.color=elapsed>Math.max(1,num(document.getElementById("speechTargetMinutes")?.value))*60?"#ff7d8b":"#f4c76a"}}
 function startSpeechTimer(){if(speechTimerRunning)return;if(!speechTimerFirstStartedAt)speechTimerFirstStartedAt=Date.now();speechTimerStartedAt=Date.now();speechTimerRunning=true;document.getElementById("speechTimerStatus").textContent="زمان‌سنج در حال اجراست · با عبور از زمان هدف هشدار قرمز می‌شود";speechTimerInterval=setInterval(updateSpeechTimer,250);updateSpeechTimer()}
@@ -659,7 +673,7 @@ async function loadCommunity(){
   if(!r.ok)throw new Error("خواندن پیام‌ها ناموفق بود");
   const data=await r.json();communityItems=Array.isArray(data.messages)?data.messages:[];
   communityReadIds=new Set((data.readIds||[]).map(String));
-  const answers=Array.isArray(data.answers)?data.answers:[];
+  const answers=Array.isArray(data.answers)?data.answers:[];communityBans=Array.isArray(data.bans)?data.bans:[];
   const groups={announcement:[],question:[],chat:[]};communityItems.forEach(x=>{if(groups[x.kind])groups[x.kind].push(x)});
   const unread=groups.announcement.filter(x=>!communityReadIds.has(String(x.id))).length;
   document.getElementById("announcementList").innerHTML=groups.announcement.length?groups.announcement.map(announcementCard).join(""):'<div class="announcement-empty"><span>✦</span><b>فعلاً اطلاعیه‌ای منتشر نشده</b><small>به‌محض انتشار خبر جدید، همین‌جا با اعلان قرمز مشخص می‌شود.</small></div>';
@@ -670,9 +684,41 @@ async function loadCommunity(){
   document.getElementById("chatCount").textContent=groups.chat.length+" پیام";
   updateAnnouncementBadges(unread);
   const form=document.getElementById("announcementAdminForm"),hint=document.getElementById("announcementMemberHint");
-  if(form)form.style.display=admin?"grid":"none";if(hint)hint.style.display=admin?"none":"block";
+  if(form)form.style.display="none";if(hint)hint.style.display="block";if(admin){renderAdminCommunityTools();renderAdminAnnouncementHistory(groups.announcement)}
  }catch(e){toast(e.message||"ارتباط با بخش گفتگو برقرار نشد")}
 }
+
+async function publishAdminAnnouncement(){
+ if(!admin){toast("ابتدا وارد مدیریت شوید");return}
+ const title=document.getElementById("adminAnnouncementTitle").value.trim(),body=document.getElementById("adminAnnouncementBody").value.trim();
+ if(!title||!body){toast("عنوان و متن اطلاعیه را کامل کن");return}
+ try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"announcement",title,body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"انتشار ناموفق بود");document.getElementById("adminAnnouncementTitle").value="";document.getElementById("adminAnnouncementBody").value="";await loadCommunity();toast("اطلاعیه از پنل مدیریت منتشر شد")}catch(e){toast(e.message||"خطا در انتشار")}
+}
+function renderAdminAnnouncementHistory(items){
+ const el=document.getElementById("adminAnnouncementHistory");if(!el)return;
+ el.innerHTML=items.length?items.slice(0,5).map(x=>'<div class="community-item"><div class="community-meta"><b class="community-author">'+esc(x.title||"اطلاعیه")+'</b><span>'+new Date(x.created_at).toLocaleString("fa-IR")+'</span></div><div class="community-body">'+esc(x.body)+'</div></div>').join(""):'<div class="community-empty">هنوز اطلاعیه‌ای منتشر نشده است.</div>';
+}
+function renderAdminCommunityTools(){
+ const el=document.getElementById("adminCommunityModeration");if(!el)return;
+ const active=(state?.members||[]).filter(m=>m.status!=="غیرفعال"),chats=communityItems.filter(x=>x.kind==="chat");
+ el.innerHTML='<div class="moderation-grid"><section><h4>دسترسی چت اعضا</h4><div class="moderation-list">'+active.map(m=>{
+  const ban=communityBans.find(x=>String(x.member_id)===String(m.id));
+  return '<div class="moderation-row"><div><b>'+esc(m.name)+'</b><small>'+esc(m.role||"عضو")+'</small></div><span class="moderation-state '+(ban?"blocked":"allowed")+'">'+(ban?"مسدود":"مجاز")+'</span><button class="btn '+(ban?"secondary":"danger")+' small" onclick="moderateCommunity(\''+(ban?"unban":"ban")+'\',\''+esc(m.id)+'\')">'+(ban?"رفع مسدودی":"مسدودسازی چت")+'</button></div>';
+ }).join("")+'</div></section><section><h4>مدیریت پیام‌های چت ('+chats.length+')</h4><div class="moderation-list">'+(chats.length?chats.slice(0,30).map(x=>'<div class="moderation-row"><div><b>'+esc(x.author_name)+'</b><small>'+esc(x.body.slice(0,100))+'</small></div><button class="btn danger small" onclick="moderateCommunity(\'delete_message\',\''+esc(x.id)+'\')">حذف پیام</button></div>').join(""):'<div class="community-empty">پیامی برای مدیریت وجود ندارد.</div>')+'</div></section></div>';
+}
+async function moderateCommunity(action,id){
+ if(!admin)return;
+ const reason=action==="ban"?(prompt("علت مسدودسازی چت (اختیاری):")||""):"";
+ if(action==="delete_message"&&!confirm("این پیام از گفت‌وگو حذف شود؟"))return;
+ try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action,target_id:id,reason})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"عملیات انجام نشد");await loadCommunity();toast(action==="ban"?"ارسال پیام این عضو مسدود شد":action==="unban"?"مسدودی چت برداشته شد":"پیام حذف شد")}catch(e){toast(e.message||"خطا در مدیریت چت")}
+}
+async function askInternalAI(){
+ const q=document.getElementById("aiQuestion").value.trim(),out=document.getElementById("aiAnswer");
+ if(!q){toast("سؤالت را بنویس");return}if(!currentMember){showMemberChooser();return}
+ out.hidden=false;out.textContent="دستیار در حال آماده‌کردن پاسخ است…";
+ try{const r=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,member_id:currentMember.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"دستیار فعلاً در دسترس نیست");out.textContent=d.answer||"پاسخی دریافت نشد."}catch(e){out.textContent=e.message||"خطا در ارتباط با دستیار"}
+}
+
 async function markAnnouncementRead(messageId){
  if(!currentMember)return;
  try{
