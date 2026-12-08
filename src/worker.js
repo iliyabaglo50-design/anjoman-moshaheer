@@ -344,6 +344,35 @@ async function handleApi(request, env, path) {
     }
   }
 
+  if (path === "/api/assistant" && method === "POST") {
+    if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    if (!env.AI) return json({ error: "هوش مصنوعی هنوز برای این Worker فعال نشده؛ باید binding هوش مصنوعی در Cloudflare فعال شود" }, 503);
+    try {
+      const body = await readBody(request);
+      const question = String(body.question || "").trim().slice(0, 1500);
+      const memberId = String(body.member_id || "");
+      if (!question) return json({ error: "سؤال را بنویسید" }, 400);
+      const current = await readState(env);
+      const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
+      if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
+      const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+        messages: [
+          { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش و سخنرانی کمک کنند. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
+          { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
+        ],
+        max_tokens: 700,
+        temperature: 0.55
+      });
+      const answer = result?.response || result?.result?.response || "";
+      if (!answer) return json({ error: "مدل هوش مصنوعی پاسخ قابل‌خواندن برنگرداند" }, 502);
+      return json({ answer: String(answer).slice(0, 7000) });
+    } catch (error) {
+      console.error("ASSISTANT_API_ERROR", error?.stack || error);
+      return json({ error: "ارتباط با هوش مصنوعی ناموفق بود؛ تنظیمات AI در Cloudflare را بررسی کنید" }, 502);
+    }
+  }
+
   if (path === "/api/state") {
     if (!memberOK) return json({ error: "ورود لازم است" }, 401);
     if (method === "GET") {
