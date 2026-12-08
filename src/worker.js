@@ -358,23 +358,35 @@ async function handleApi(request, env, path) {
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
       const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [
-          { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کنند. پاسخ را به زبان فارسی و با ساختار روشن بده. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
+          { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کنند. پاسخ را به زبان فارسی و با ساختار روشن بده. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن. پاسخ نهایی را مستقیم و بدون نمایش فرایند استدلال ارائه کن." },
           { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
         ],
-        max_tokens: 900,
-        temperature: 0.45
+        max_completion_tokens: 1200,
+        temperature: 0.45,
+        chat_template_kwargs: { enable_thinking: false }
       }, { rejectIfBusy: true });
       const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("AI_TIMEOUT: سرویس هوش مصنوعی بیش از ۳۰ ثانیه پاسخ نداد؛ احتمالاً ظرفیت مدل موقتاً پر است. کمی بعد دوباره تلاش کنید.")), 30000));
       const result = await Promise.race([inference, timeout]);
-      const answer = result?.response
-        || result?.result?.response
-        || result?.choices?.[0]?.message?.content
-        || result?.result?.choices?.[0]?.message?.content
-        || result?.output_text
-        || result?.result?.output_text
-        || (typeof result === "string" ? result : "");
-      if (!answer) return json({ error: "مدل هوش مصنوعی پاسخ قابل‌خواندن برنگرداند" }, 502);
-      return json({ answer: String(answer).slice(0, 7000) });
+      const choice = result?.choices?.[0] || result?.result?.choices?.[0];
+      const rawAnswer = result?.response
+        ?? result?.result?.response
+        ?? choice?.message?.content
+        ?? choice?.text
+        ?? result?.output_text
+        ?? result?.result?.output_text
+        ?? result?.text
+        ?? result?.content
+        ?? result?.output?.[0]?.content?.[0]?.text
+        ?? result?.result?.output?.[0]?.content?.[0]?.text
+        ?? (typeof result === "string" ? result : "");
+      const answer = Array.isArray(rawAnswer)
+        ? rawAnswer.map(part => typeof part === "string" ? part : part?.text || "").join("\\n").trim()
+        : typeof rawAnswer === "string" ? rawAnswer.trim() : "";
+      if (!answer) {
+        console.error("ASSISTANT_EMPTY_RESPONSE", JSON.stringify({ keys: result && typeof result === "object" ? Object.keys(result) : [], choiceKeys: choice && typeof choice === "object" ? Object.keys(choice) : [] }).slice(0, 1000));
+        return json({ error: "مدل پاسخ متنی برنگرداند؛ لطفاً دوباره تلاش کنید. اگر تکرار شد، از بخش گزارش خطا در Cloudflare بررسی می‌کنیم." }, 502);
+      }
+      return json({ answer: answer.slice(0, 7000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
       return json({ error: "اجرای مدل هوش مصنوعی ناموفق بود", diagnostic: String(error?.message || error || "unknown").slice(0, 300) }, 502);
