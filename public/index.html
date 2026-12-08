@@ -414,7 +414,65 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{display:none!important}main{padding:18px 14px 28px}.mobile-brandbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}.mobile-brand-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#fff1bf,#e7ad45);color:#24304d}.mobile-brand-copy b,.mobile-brand-copy small{display:block}.mobile-brand-copy small{color:#8491a8;font-size:10px}.mobile-nav{background:#fff;border:1px solid #e7ebf3;border-radius:18px;box-shadow:0 8px 28px #1c31500d;padding:8px;gap:5px}.mobile-nav .mobile-nav-item{background:#f6f8fc;border-radius:12px;color:#63708b}.mobile-nav .mobile-nav-item.active{background:linear-gradient(130deg,#344d9c,#7761c6);color:#fff}.topbar{margin-bottom:16px}.top-actions{gap:6px;flex-wrap:wrap}.top-actions .btn{font-size:10px;padding:8px}}
 @media(max-width:760px){.moderation-grid{grid-template-columns:1fr}.moderation-row{flex-wrap:wrap}.moderation-row>div{min-width:100%}}
 @media(max-width:560px){.panel{padding:15px;border-radius:17px}.hero{padding:22px 18px;border-radius:20px}.hero-mark{display:none}.topbar{display:block}.topbar h1{font-size:22px}.top-actions{margin-top:12px}.announcement-layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* AI CENTER: vivid dashboard spotlight, dedicated workspace and lightweight motion system */
+.ai-nav-item{position:relative!important;color:#e5d7ff!important;background:linear-gradient(100deg,#382c67,#1d3152)!important;border:1px solid #8068c755!important;box-shadow:0 0 18px #9270ff20}
+.ai-nav-item .ico{color:#d7c3ff}.ai-nav-dot{margin-right:auto;font-size:8px;font-weight:900;letter-spacing:1px;color:#c9b4ff;border:1px solid #a68aff66;border-radius:20px;padding:3px 6px}
+.ai-spotlight{isolation:isolate;position:relative;display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-height:235px;margin:0 0 22px;padding:30px 34px;overflow:hidden;text-align:right;color:#fff;border:1px solid #a68aff55;border-radius:26px;background:radial-gradient(ellipse at 82% 18%,#9d75ff55,transparent 35%),radial-gradient(ellipse at 10% 110%,#13c9d055,transparent 45%),linear-gradient(118deg,#111d3a 0%,#24275a 48%,#174b68 100%);box-shadow:0 24px 65px #17164b66,0 0 0 1px #ffffff08 inset;cursor:pointer;transition:transform .35s ease,box-shadow .35s ease}
+.ai-spotlight:hover{transform:translateY(-5px);box-shadow:0 30px 80px #33256d88,0 0 34px #9a75ff44}
+.ai-spotlight-glow{position:absolute;z-index:-1;width:380px;height:380px;right:35%;top:-250px;border-radius:50%;background:#a78bfa33;filter:blur(20px);animation:aiGlowDrift 7s ease-in-out infinite alternate}
+.ai-spotlight-orbit{position:absolute;z-index:-1;border:1px solid #b9a3ff22;border-radius:50%;pointer-events:none}
+.ai-orbit-one{width:360px;height:360px;left:-100px;bottom:-260px;animation:aiOrbit 24s linear infinite}
+.ai-orbit-two{width:470px;height:470px;left:-150px;bottom:-310px;border-style:dashed;animation:aiOrbit 36s linear infinite reverse}
+.ai-spotlight-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;max-width:680px}
+.ai-spotlight-kicker{display:flex;align-items:center;gap:9px;color:#c6b5ff;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.ai-status-pulse{width:8px;height:8px;border-radius:50%;background:#6cf0c0;box-shadow:0 0 0 0 #6cf0c066;animation:aiStatusPulse 1.8s infinite}
+.ai-spotlight-copy>strong{font-size:clamp(23px,3vw,34px);line-height:1.5;margin:10px 0 4px;color:#fff}
+.ai-spotlight-desc{font-size:12px;line-height:2;color:#d0d8f2;max-width:560px}
+.ai-spotlight-cta{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:11px 17px;border-radius:12px;color:#211b45;background:linear-gradient(110deg,#e7d6ff,#a9f3eb);font-size:11px;font-weight:900;box-shadow:0 8px 26px #8f7cf044;transition:transform .25s ease,box-shadow .25s ease}
+.ai-spotlight:hover .ai-spotlight-cta{transform:translateX(-5px);box-shadow:0 12px 30px #a9f3eb55}
+.ai-feature-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.ai-feature-pills i{font-style:normal;padding:5px 9px;border:1px solid #ffffff25;border-radius:30px;color:#d7def6;background:#ffffff0b;font-size:9px}
+.ai-spotlight-visual{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 190px;height:180px}
+.ai-visual-ring{position:absolute;width:145px;height:145px;border:1px solid #c8b7ff55;border-radius:38%;box-shadow:0 0 25px #9b83ff18;animation:aiOrbit 12s linear infinite}
+.ai-visual-ring.ring-b{width:170px;height:170px;border-color:#72e8dc44;border-style:dashed;animation-duration:18s;animation-direction:reverse}
+.ai-visual-core{position:relative;display:grid;place-items:center;width:92px;height:92px;border-radius:28px;color:#32235d;font-size:46px;background:linear-gradient(145deg,#fff1c8,#c5a5ff 55%,#7ce7dc);box-shadow:0 0 0 9px #ffffff0b,0 0 45px #a78bfa99;animation:aiCoreFloat 4s ease-in-out infinite}
+.ai-visual-core small{position:absolute;bottom:8px;font-size:8px;font-weight:900;letter-spacing:2px}
+.ai-spark{position:absolute;color:#f8e6a8;text-shadow:0 0 14px #f8e6a8;animation:aiSpark 2.4s ease-in-out infinite}.spark-a{top:12px;right:25px;font-size:23px}.spark-b{bottom:15px;left:25px;font-size:17px;animation-delay:.8s}
+.ai-page-hero{position:relative;display:flex;align-items:center;gap:28px;min-height:210px;padding:28px 34px;margin-bottom:18px;overflow:hidden;border:1px solid #7967bd66;border-radius:25px;color:#fff;background:radial-gradient(circle at 85% 20%,#b48cff44,transparent 30%),linear-gradient(120deg,#121d3c,#34306b 55%,#176174);box-shadow:0 22px 55px #1c245a44}
+.ai-page-copy{position:relative;z-index:1}.ai-page-copy h2{margin:9px 0 5px;font-size:clamp(22px,3vw,30px)}.ai-page-copy p{margin:0;color:#d1d9f1;font-size:12px;line-height:2;max-width:650px}
+.ai-page-tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}.ai-page-tags span{font-size:9px;color:#e6e2ff;border:1px solid #ffffff2b;background:#ffffff0b;padding:6px 10px;border-radius:30px}
+.ai-page-orb-wrap{position:relative;display:grid;place-items:center;flex:0 0 135px;height:135px}.ai-page-orb{z-index:1;width:82px;height:82px;display:grid;place-items:center;border-radius:26px;background:linear-gradient(145deg,#fff0c1,#c4a4ff 55%,#6fe2d7);color:#32245f;font-size:42px;box-shadow:0 0 45px #b18bff77;animation:aiCoreFloat 4s ease-in-out infinite}.ai-page-orb-ring{position:absolute;inset:0;border:1px solid #d6c6ff66;border-radius:40%;animation:aiOrbit 13s linear infinite}
+.ai-workspace{padding:24px;border:1px solid #8a75ce66;border-radius:22px;background:radial-gradient(circle at 100% 0%,#6953a522,transparent 38%),linear-gradient(145deg,#17223d,#101b30);box-shadow:0 20px 55px #080f2088;position:relative;overflow:hidden}
+.ai-workspace:before{content:"";position:absolute;inset:0 auto 0 -45%;width:35%;background:linear-gradient(90deg,transparent,#ffffff08,transparent);transform:skewX(-20deg);animation:aiShimmer 8s ease-in-out infinite;pointer-events:none}
+.ai-workspace-head{position:relative;display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #ffffff18}.ai-workspace-head b,.ai-workspace-head small{display:block}.ai-workspace-head b{font-size:14px}.ai-workspace-head small{font-size:10px;color:#9eafca;margin-top:3px}.ai-workspace-head .ai-live{white-space:nowrap}
+.ai-prompt-label,.ai-input-label{display:block;margin:18px 0 9px;color:#c8d3e8;font-size:11px;font-weight:800}
+.ai-prompt-chips{display:flex;flex-wrap:wrap;gap:8px}.ai-prompt-chips button{padding:8px 12px;border:1px solid #6378a955;border-radius:30px;color:#dce7ff;background:#26375a;font-size:10px;transition:all .25s ease}.ai-prompt-chips button:hover{transform:translateY(-3px);border-color:#b4a0ff;background:#3a3b70;box-shadow:0 8px 20px #9c83ff22}
+.ai-workspace .field{background:#0b1528;border-color:#3c4c6c;color:#f4f6ff}.ai-workspace .field:focus{border-color:#b5a0ff;box-shadow:0 0 0 3px #b5a0ff22}.ai-submit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}.ai-submit-row>span{font-size:9px;color:#8f9fbd}.ai-submit-btn{background:linear-gradient(110deg,#d9c4ff,#8ce8de);color:#211d43;box-shadow:0 10px 24px #9d83ff33}
+.ai-workspace .ai-answer{background:#ffffff0a;border-color:#ffffff20;min-height:50px;animation:aiAnswerIn .45s ease both}
+.ai-tip-panel{display:flex;align-items:flex-start;gap:12px;margin-top:16px;padding:16px 18px;border:1px solid #314967;border-radius:16px;background:#14243a}.ai-tip-panel>span{font-size:23px;color:#d6c1ff}.ai-tip-panel b{font-size:11px}.ai-tip-panel p{margin:4px 0 0;color:#aab9d1;font-size:10px;line-height:2}
+.view.active{animation:sectionEnter .42s cubic-bezier(.2,.8,.2,1) both}
+.stat,.panel,.member-card{transition:transform .28s ease,border-color .28s ease,box-shadow .28s ease}
+.stat:hover,.member-card:hover{transform:translateY(-5px);border-color:#627da2;box-shadow:0 20px 42px #0005}
+.stat:nth-child(1){animation:cardRise .5s .04s both}.stat:nth-child(2){animation:cardRise .5s .10s both}.stat:nth-child(3){animation:cardRise .5s .16s both}.stat:nth-child(4){animation:cardRise .5s .22s both}
+.panel{animation:cardRise .48s ease both}
+.btn{transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}.btn:hover{transform:translateY(-2px);filter:brightness(1.08);box-shadow:0 12px 24px #0003}
+.nav{transition:background .28s ease,color .28s ease,transform .28s ease}.nav:hover{transform:translateX(-3px)}
+.hero{animation:heroArrive .7s ease both;background-size:160% 160%;animation-name:heroArrive,heroGradient;animation-duration:.7s,16s;animation-timing-function:ease-out,ease-in-out;animation-iteration-count:1,infinite}
+.bar i{transform-origin:right center;animation:barGrow 1s .25s ease both}
+@keyframes aiGlowDrift{from{transform:translate3d(-15px,0,0) scale(.9);opacity:.5}to{transform:translate3d(35px,25px,0) scale(1.15);opacity:1}}
+@keyframes aiOrbit{to{transform:rotate(360deg)}}
+@keyframes aiStatusPulse{0%{box-shadow:0 0 0 0 #6cf0c077}70%{box-shadow:0 0 0 9px #6cf0c000}100%{box-shadow:0 0 0 0 #6cf0c000}}
+@keyframes aiCoreFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+@keyframes aiSpark{0%,100%{transform:scale(.75) rotate(0);opacity:.55}50%{transform:scale(1.2) rotate(35deg);opacity:1}}
+@keyframes aiShimmer{0%,65%,100%{left:-45%}35%{left:110%}}
+@keyframes aiAnswerIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes sectionEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes cardRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes heroArrive{from{opacity:.5;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes heroGradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes barGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:760px){.ai-spotlight{min-height:0;padding:23px 20px}.ai-spotlight-visual{flex-basis:110px;height:125px}.ai-visual-ring{width:95px;height:95px}.ai-visual-ring.ring-b{width:112px;height:112px}.ai-visual-core{width:66px;height:66px;font-size:34px;border-radius:21px}.ai-page-hero{padding:22px 18px;gap:10px}.ai-page-orb-wrap{flex-basis:92px;height:92px}.ai-page-orb{width:62px;height:62px;font-size:32px}.ai-submit-row{align-items:flex-start;flex-direction:column}.ai-submit-btn{width:100%}}
+@media(max-width:480px){.ai-spotlight{gap:6px;padding:19px 15px}.ai-spotlight-visual{flex-basis:76px;height:95px}.ai-visual-ring{width:70px;height:70px}.ai-visual-ring.ring-b{width:86px;height:86px}.ai-visual-core{width:52px;height:52px;font-size:27px}.ai-spotlight-copy>strong{font-size:20px}.ai-spotlight-desc{font-size:10px}.ai-spotlight-cta{font-size:9px;padding:9px 11px}.ai-feature-pills{gap:4px}.ai-feature-pills i{font-size:8px;padding:4px 6px}.ai-page-hero{display:block}.ai-page-orb-wrap{display:none}.ai-workspace{padding:17px}.ai-workspace-head .ai-live{font-size:8px;padding:4px 6px}.ai-prompt-chips button{font-size:9px;padding:7px 9px}}
+@media(prefers-reduced-motion:reduce){.ai-spotlight,.ai-spotlight *, .ai-page-hero *, .ai-workspace *, .view.active,.stat,.panel,.member-card,.btn,.nav{animation:none!important;transition:none!important}}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -442,6 +500,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
  <button class="nav" data-view="topics"><span class="ico">◈</span>بانک موضوعات</button>
  <button class="nav" data-view="announcements"><span class="ico">▣</span>اطلاع‌رسانی<span class="nav-badge" id="unreadAnnouncementBadge" hidden>0</span></button>
  <button class="nav" data-view="questions"><span class="ico">؟</span>پرسش و پاسخ</button>
+ <button class="nav ai-nav-item" data-view="ai"><span class="ico">✧</span>مرکز هوش مصنوعی<span class="ai-nav-dot">AI</span></button>
  <button class="nav" data-view="chat"><span class="ico">☏</span>گفت‌وگوی اعضا</button>
  </div>
  <div class="nav-label">دسترسی ویژه</div>
@@ -465,11 +524,17 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
   <button class="nav mobile-nav-item" data-view="topics" aria-label="بانک موضوعات"><span class="ico">◈</span><span>موضوعات</span></button>
   <button class="nav mobile-nav-item" data-view="announcements" aria-label="اطلاع‌رسانی"><span class="ico">▣</span><span>اطلاعیه</span><span class="nav-badge" id="mobileUnreadAnnouncementBadge" hidden>0</span></button>
   <button class="nav mobile-nav-item" data-view="questions" aria-label="پرسش و پاسخ"><span class="ico">؟</span><span>پرسش‌وپاسخ</span></button>
+  <button class="nav mobile-nav-item ai-nav-item" data-view="ai" aria-label="مرکز هوش مصنوعی"><span class="ico">✧</span><span>هوش مصنوعی</span></button>
   <button class="nav mobile-nav-item" data-view="chat" aria-label="گفت‌وگوی اعضا"><span class="ico">☏</span><span>چت</span></button>
   <button class="nav mobile-nav-item" data-view="admin" aria-label="مدیریت سامانه"><span class="ico">⚙</span><span>مدیریت</span></button>
  </nav>
  <section class="view active" id="dashboard">
   <div class="hero"><div class="hero-row"><div><div class="eyebrow">خوش آمدید به مرکز فرماندهی انجمن</div><h2>هر سخن، یک اثر؛ هر تلاش، یک امتیاز.</h2><p>سامانه یکپارچه پایش عملکرد، مدیریت اعضا، ارزیابی سخنرانی‌ها و برنامه‌ریزی فعالیت‌های انجمن. داده‌های پایه از فایل اکسل شما وارد شده‌اند.</p></div><div class="hero-mark">✦</div></div></div>
+  <button class="ai-spotlight" type="button" onclick="showView('ai')" aria-label="ورود به مرکز هوش مصنوعی">
+   <span class="ai-spotlight-glow"></span><span class="ai-spotlight-orbit ai-orbit-one"></span><span class="ai-spotlight-orbit ai-orbit-two"></span>
+   <span class="ai-spotlight-copy"><span class="ai-spotlight-kicker"><span class="ai-status-pulse"></span> MOSHAHEER AI CENTER · ONLINE</span><strong>مرکز هوش مصنوعی انجمن</strong><span class="ai-spotlight-desc">یک همراه هوشمند برای ایده‌پردازی، نوشتن سخنرانی، یادگیری و پاسخ به پرسش‌ها</span><span class="ai-spotlight-cta">شروع گفت‌وگو با هوش مصنوعی <b>←</b></span><span class="ai-feature-pills"><i>پاسخ‌گویی فارسی</i><i>ایده‌پردازی</i><i>کمک به سخنرانی</i></span></span>
+   <span class="ai-spotlight-visual"><span class="ai-visual-ring ring-a"></span><span class="ai-visual-ring ring-b"></span><span class="ai-visual-core">✧<small>AI</small></span><span class="ai-spark spark-a">✦</span><span class="ai-spark spark-b">✧</span></span>
+  </button>
   <div class="grid" id="stats"></div>
   <div class="two"><div class="panel"><div class="panel-head"><h3>🏆 پیشتازان انجمن</h3><span class="muted">بر اساس میانگین سخنرانی</span></div><div id="topBars"></div></div>
   <div class="panel"><div class="panel-head"><h3>⚡ دسترسی سریع</h3></div><div style="display:grid;gap:9px"><button class="btn secondary" onclick="showView('members')">مشاهده پرونده اعضا ←</button><button class="btn secondary" onclick="showView('leaderboard')">مشاهده جدول رتبه‌بندی ←</button><button class="btn secondary" onclick="showView('calendar')">برنامه سخنرانی‌های آینده ←</button><button class="btn secondary" onclick="showView('admin')">ورود به مدیریت ←</button></div><p class="muted" style="line-height:2;margin-top:15px">نمره انضباط بر اساس مجموع امتیاز سخنرانی و امتیازهای تکمیلی محاسبه می‌شود: هر ۲۵ امتیاز = ۱ نمره.</p></div></div>
@@ -520,8 +585,23 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
   <div class="panel"><div class="panel-head"><h3>💬 گفت‌وگوی اعضا</h3><span class="muted">گفت‌وگوی عمومی انجمن</span></div>
    <div class="community-form"><textarea class="field" id="chatBody" placeholder="پیام خود را بنویس..." style="min-height:75px"></textarea><button class="btn" onclick="postCommunity('chat')">ارسال پیام</button></div>
    <div class="community-toolbar"><span class="muted" id="chatCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی پیام‌ها</button></div><div class="community-list" id="chatList"></div>
-   <div class="ai-assistant-card"><div class="ai-assistant-top"><div class="ai-assistant-orb">✧</div><div><b>دستیار هوشمند مشاهیر</b><small>پاسخ‌گویی، ایده‌پردازی و کمک به آماده‌سازی سخنرانی</small></div><span class="ai-live">AI</span></div><textarea class="field" id="aiQuestion" maxlength="1500" placeholder="از دستیار انجمن چیزی بپرس؛ مثلاً برای سخنرانی ۵ دقیقه‌ای درباره فناوری ایده بده..." style="min-height:85px"></textarea><div class="form-actions"><button class="btn" onclick="askInternalAI()">پرسیدن از هوش مصنوعی ✦</button></div><div id="aiAnswer" class="ai-answer" hidden></div></div>
   </div>
+ </section>
+ <section class="view" id="ai">
+  <div class="ai-page-hero">
+   <div class="ai-page-orb-wrap"><span class="ai-page-orb-ring"></span><span class="ai-page-orb">✧</span></div>
+   <div class="ai-page-copy"><div class="ai-spotlight-kicker"><span class="ai-status-pulse"></span> YOUR INTELLIGENT COMPANION</div><h2>مرکز هوش مصنوعی مشاهیر</h2><p>برای ایده‌پردازی، آماده‌سازی سخنرانی، نوشتن متن، یادگیری و حل مسئله از دستیار انجمن کمک بگیر.</p><div class="ai-page-tags"><span>پاسخ‌گوی فارسی</span><span>همراه سخنرانی</span><span>ایده‌پرداز خلاق</span></div></div>
+  </div>
+  <div class="ai-workspace">
+   <div class="ai-workspace-head"><div class="ai-assistant-orb">✧</div><div><b>گفت‌وگو با دستیار هوشمند</b><small>سؤالت را واضح بنویس تا پاسخ دقیق‌تری بگیری.</small></div><span class="ai-live">● آماده پاسخ‌گویی</span></div>
+   <div class="ai-prompt-label">برای شروع یکی از پیشنهادها را انتخاب کن</div>
+   <div class="ai-prompt-chips"><button type="button" onclick="setAIPrompt('برای یک سخنرانی ۱۰ دقیقه‌ای درباره هوش مصنوعی، طرح کامل و جذاب بنویس.')">🎤 طراحی سخنرانی</button><button type="button" onclick="setAIPrompt('یک موضوع خلاقانه و کمتر تکراری برای سخنرانی پیشنهاد بده و دلیل انتخابش را توضیح بده.')">💡 ایده‌پردازی</button><button type="button" onclick="setAIPrompt('این موضوع را ساده و مرحله‌به‌مرحله برایم آموزش بده: ')">📚 یادگیری</button><button type="button" onclick="setAIPrompt('یک متن رسمی، روان و تأثیرگذار برای انجمن بنویس: ')">✍️ نگارش متن</button></div>
+   <label class="ai-input-label" for="aiQuestion">پیام شما</label>
+   <textarea class="field" id="aiQuestion" maxlength="1500" placeholder="هر سؤالی داری اینجا بنویس..." style="min-height:145px;width:100%"></textarea>
+   <div class="ai-submit-row"><span>حداکثر ۱۵۰۰ نویسه · پاسخ به زبان فارسی</span><button class="btn ai-submit-btn" onclick="askInternalAI()">ارسال پرسش به هوش مصنوعی ✦</button></div>
+   <div id="aiAnswer" class="ai-answer" hidden aria-live="polite"></div>
+  </div>
+  <div class="ai-tip-panel"><span>✦</span><div><b>چطور پاسخ بهتری بگیری؟</b><p>موضوع، هدف، مخاطب و مدت‌زمان موردنظرت را بنویس. هرچه جزئیات روشن‌تر باشند، پاسخ کاربردی‌تر خواهد بود.</p></div></div>
  </section>
  <section class="view" id="admin">
   <div id="adminLogin" class="login-box">
@@ -712,6 +792,7 @@ async function moderateCommunity(action,id){
  if(action==="delete_message"&&!confirm("این پیام از گفت‌وگو حذف شود؟"))return;
  try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action,target_id:id,reason})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"عملیات انجام نشد");await loadCommunity();toast(action==="ban"?"ارسال پیام این عضو مسدود شد":action==="unban"?"مسدودی چت برداشته شد":"پیام حذف شد")}catch(e){toast(e.message||"خطا در مدیریت چت")}
 }
+function setAIPrompt(value){const field=document.getElementById("aiQuestion");if(field){field.value=value;field.focus()}}
 async function askInternalAI(){
  const q=document.getElementById("aiQuestion").value.trim(),out=document.getElementById("aiAnswer");
  if(!q){toast("سؤالت را بنویس");return}if(!currentMember){showMemberChooser();return}
@@ -753,7 +834,7 @@ function discipline(m){let total=speechTotal(m)+extrasTotal(m)+num(m.servicePoin
 function avg(m){let a=state.speeches.filter(x=>x.name===m.name);return a.length?a.reduce((s,x)=>s+num(x.total),0)/a.length:0}
 function count(m){return state.speeches.filter(x=>x.name===m.name).length}
 function ranking(){return [...state.members].sort((a,b)=>avg(b)-avg(a))}
-function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="announcements")loadCommunity();let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
+function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="announcements")loadCommunity();let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",ai:"مرکز هوش مصنوعی",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
