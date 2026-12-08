@@ -224,6 +224,56 @@ async function handleApi(request, env, path) {
     }
   }
 
+
+  // Community messages are stored separately from app_state so chat traffic
+  // never overwrites the association's roster, scores, or schedules.
+  if (path === "/api/community") {
+    if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS community_messages (
+        id TEXT PRIMARY KEY,
+        kind TEXT NOT NULL CHECK (kind IN ('announcement','question','chat')),
+        author_id TEXT NOT NULL,
+        author_name TEXT NOT NULL,
+        author_role TEXT NOT NULL,
+        title TEXT NOT NULL DEFAULT '',
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      if (method === "GET") {
+        const rows = await env.DB.prepare(
+          "SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages ORDER BY created_at DESC, id DESC LIMIT 300"
+        ).all();
+        return json(rows.results || []);
+      }
+      if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+      if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+      const body = await readBody(request);
+      const kind = String(body.kind || "");
+      const title = String(body.title || "").trim().slice(0, 120);
+      const message = String(body.body || "").trim();
+      const memberId = String(body.member_id || "");
+      if (!["announcement", "question", "chat"].includes(kind)) return json({ error: "نوع پیام معتبر نیست" }, 400);
+      if (!message || message.length > 4000) return json({ error: "متن پیام باید بین ۱ تا ۴۰۰۰ نویسه باشد" }, 400);
+      if (kind === "question" && !title) return json({ error: "عنوان پرسش را وارد کنید" }, 400);
+      if (kind === "announcement" && !adminOK) return json({ error: "انتشار اطلاعیه فقط برای مدیر مجاز است" }, 403);
+      const current = await readState(env);
+      const author = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
+      if (!author) return json({ error: "عضو انتخاب‌شده در فهرست اعضای فعال پیدا نشد؛ دوباره نام خود را انتخاب کنید" }, 400);
+      const id = "MSG-" + crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO community_messages (id, kind, author_id, author_name, author_role, title, body) VALUES (?, ?, ?, ?, ?, ?, ?)"
+      ).bind(id, kind, String(author.id), String(author.name).slice(0, 120), String(author.role || "عضو انجمن").slice(0, 80), title, message).run();
+      const saved = await env.DB.prepare(
+        "SELECT id, kind, author_id, author_name, author_role, title, body, created_at FROM community_messages WHERE id = ?"
+      ).bind(id).first();
+      return json(saved, 201);
+    } catch (error) {
+      console.error("COMMUNITY_API_ERROR", error?.stack || error);
+      return json({ error: "ذخیره یا خواندن پیام‌ها ناموفق بود", diagnostic: String(error?.message || error).slice(0, 200) }, 500);
+    }
+  }
+
   if (path === "/api/state") {
     if (!memberOK) return json({ error: "ورود لازم است" }, 401);
     if (method === "GET") {
