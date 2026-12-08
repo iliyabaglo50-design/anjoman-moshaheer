@@ -351,7 +351,7 @@ tbody tr:hover{background:#f7faff}
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
  <div class="logo">✦</div><div class="eyebrow">ورود اعضای انجمن</div><h2>سامانه جامع انجمن مشاهیر</h2>
- <p>برای مشاهده اطلاعات و کارنامه اعضا، رمز مشترک انجمن را وارد کنید.</p>
+ <p>ابتدا رمز ورود سامانه را وارد کنید؛ سپس نام خود را از فهرست اعضای انجمن انتخاب کنید.</p>
  <input class="field" id="sitePassword" type="password" placeholder="رمز ورود سامانه" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterSite()">
  <button class="btn" style="width:100%" onclick="enterSite()">ورود به سامانه</button>
  <p id="siteLoginError" style="color:#ff8792;min-height:20px"></p>
@@ -385,7 +385,7 @@ tbody tr:hover{background:#f7faff}
   <div class="mobile-brand-mark">✦</div>
   <div class="mobile-brand-copy"><b>انجمن مشاهیر</b><small>سامانه مدیریت و ارزیابی</small></div>
  </div>
- <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><span class="identity-chip" id="identityPill">کاربری: انتخاب نشده</span><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
+ <div class="topbar"><div><div class="eyebrow">انجمن مشاهیر مدرسه نوروزیان</div><h1 id="pageTitle">داشبورد مدیریتی</h1></div><div class="top-actions"><span class="pill" id="today"></span><span class="identity-chip" id="identityPill">کاربری: انتخاب نشده</span><button class="btn secondary small" onclick="showMemberChooser()">تغییر کاربر</button><button class="btn secondary small" onclick="showView('admin')">ورود مدیریت ↗</button><button class="btn danger small" onclick="logoutSite()">خروج از سامانه</button></div></div>
  <nav class="mobile-nav" aria-label="بخش‌های سامانه">
   <button class="nav mobile-nav-item active" data-view="dashboard" aria-label="داشبورد"><span class="ico">⌂</span><span>خانه</span></button>
   <button class="nav mobile-nav-item" data-view="members" aria-label="اعضای انجمن"><span class="ico">♙</span><span>اعضا</span></button>
@@ -548,31 +548,40 @@ function communityCard(item){
  const d=new Date(item.created_at);const date=isNaN(d.getTime())?"":d.toLocaleString("fa-IR");
  return '<article class="community-item"><div class="community-meta"><span class="community-author">'+esc(item.author_name)+'</span><span class="community-role">'+esc(item.author_role)+'</span><span>· '+esc(date)+'</span></div>'+(item.title?'<h4 style="margin:0 0 8px;color:#1b3558">'+esc(item.title)+'</h4>':'')+'<div class="community-body">'+esc(item.body)+'</div></article>';
 }
+function questionCard(item,answers){
+ const d=new Date(item.created_at),date=isNaN(d.getTime())?"":d.toLocaleString("fa-IR");
+ const replies=answers.filter(a=>String(a.question_id)===String(item.id));
+ return '<article class="community-item"><div class="community-meta"><span class="community-author">'+esc(item.author_name)+'</span><span class="community-role">'+esc(item.author_role)+'</span><span>· '+esc(date)+'</span></div><h4 style="margin:0 0 8px;color:#1b3558">'+esc(item.title)+'</h4><div class="community-body">'+esc(item.body)+'</div><div style="display:grid;gap:8px;margin:12px 0 0 18px;padding-right:12px;border-right:2px solid #dce8f8">'+(replies.length?replies.map(a=>{const ad=new Date(a.created_at);return '<div><div class="community-meta"><b class="community-author">'+esc(a.author_name)+'</b><span class="community-role">'+esc(a.author_role)+'</span><span>· '+esc(isNaN(ad.getTime())?"":ad.toLocaleString("fa-IR"))+'</span></div><div class="community-body">'+esc(a.body)+'</div></div>'}).join(""):'<small class="muted">هنوز پاسخی ثبت نشده است.</small>')+'</div><div class="community-form" style="margin:12px 0 0"><textarea class="field" id="answerBody_'+esc(item.id)+'" placeholder="پاسخ خود را بنویس..." style="min-height:60px"></textarea><button class="btn secondary small" onclick="postCommunity(\'answer\',\''+esc(item.id)+'\')">ثبت پاسخ</button></div></article>';
+}
 async function loadCommunity(){
  if(!currentMember)return;
  try{
   const r=await fetch("/api/community",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw new Error("خواندن پیام‌ها ناموفق بود");
-  communityItems=await r.json();if(!Array.isArray(communityItems))communityItems=[];
+  const data=await r.json();communityItems=Array.isArray(data.messages)?data.messages:[];
+  const answers=Array.isArray(data.answers)?data.answers:[];
   const groups={announcement:[],question:[],chat:[]};communityItems.forEach(x=>{if(groups[x.kind])groups[x.kind].push(x)});
-  [["announcement","announcementList","announcementCount"],["question","questionList","questionCount"],["chat","chatList","chatCount"]].forEach(([kind,list,count])=>{
-   const items=groups[kind]||[];document.getElementById(list).innerHTML=items.length?items.map(communityCard).join(""):'<div class="community-empty">هنوز موردی ثبت نشده است.</div>';
-   document.getElementById(count).textContent=items.length+" مورد";
-  });
+  document.getElementById("announcementList").innerHTML=groups.announcement.length?groups.announcement.map(communityCard).join(""):'<div class="community-empty">هنوز اطلاعیه‌ای ثبت نشده است.</div>';
+  document.getElementById("questionList").innerHTML=groups.question.length?groups.question.map(q=>questionCard(q,answers)).join(""):'<div class="community-empty">هنوز پرسشی ثبت نشده است.</div>';
+  document.getElementById("chatList").innerHTML=groups.chat.length?groups.chat.map(communityCard).join(""):'<div class="community-empty">هنوز پیامی ثبت نشده است.</div>';
+  document.getElementById("announcementCount").textContent=groups.announcement.length+" اطلاعیه";
+  document.getElementById("questionCount").textContent=groups.question.length+" پرسش";
+  document.getElementById("chatCount").textContent=groups.chat.length+" پیام";
   const form=document.getElementById("announcementAdminForm");if(form)form.style.display=admin?"grid":"none";
  }catch(e){toast(e.message||"ارتباط با بخش گفتگو برقرار نشد")}
 }
-async function postCommunity(kind){
+async function postCommunity(kind,parentId){
  if(!currentMember){showMemberChooser();return}
  const title=kind==="announcement"?document.getElementById("announcementTitle").value.trim():kind==="question"?document.getElementById("questionTitle").value.trim():"";
- const body=document.getElementById(kind==="announcement"?"announcementBody":kind==="question"?"questionBody":"chatBody").value.trim();
+ const fieldId=kind==="answer"?"answerBody_"+parentId:kind==="announcement"?"announcementBody":kind==="question"?"questionBody":"chatBody";
+ const body=document.getElementById(fieldId)?.value.trim()||"";
  if(!body){toast("متن پیام را بنویس");return}
  try{
-  const r=await fetch("/api/community",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,title,body,member_id:currentMember.id})});
+  const r=await fetch("/api/community",{method:"POST",cache:"no-store",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind,title,body,member_id:currentMember.id,parent_id:parentId||null})});
   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"ارسال پیام ناموفق بود");
-  document.getElementById(kind==="announcement"?"announcementBody":kind==="question"?"questionBody":"chatBody").value="";
+  document.getElementById(fieldId).value="";
   if(kind==="announcement")document.getElementById("announcementTitle").value="";
   if(kind==="question")document.getElementById("questionTitle").value="";
-  await loadCommunity();toast("پیام با موفقیت ثبت شد");
+  await loadCommunity();toast(kind==="answer"?"پاسخ ثبت شد":"پیام با موفقیت ثبت شد");
  }catch(e){toast(e.message||"ارسال پیام ناموفق بود")}
 }
 
