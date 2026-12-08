@@ -551,6 +551,16 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @keyframes race-drive{from{right:4px}to{right:var(--race-progress)}}@keyframes race-engine{0%,100%{margin-top:0}50%{margin-top:-3px}}@keyframes race-road-flow{from{background-position:0 0}to{background-position:30px 0}}@keyframes race-neon-sweep{from{background-position:100% 0}to{background-position:-120% 0}}
 @media(max-width:760px){.race-row:hover,.race-row:focus-visible{transform:none}.race-car{font-size:25px}}
 @media(prefers-reduced-motion:reduce){.race-track:before,.race-track:after{animation:none}.race-row:hover .race-car,.race-row:focus-visible .race-car{animation:none;right:var(--race-progress)}}
+
+/* Fixed 100-point race: right-to-left toward the finish */
+.race-car{right:4px;transform:scaleX(-1);transition:right .35s ease,transform .25s ease}
+.race-row:hover .race-car,.race-row:focus-visible .race-car,.race-row:active .race-car{animation:race-drive-to-finish 1.35s cubic-bezier(.16,.78,.18,1) var(--race-delay) forwards,race-engine .13s linear infinite}
+@keyframes race-drive-to-finish{from{right:4px;transform:scaleX(-1)}to{right:calc(var(--race-progress)*.82);transform:scaleX(-1)}}
+.race-row.is-finished .race-car{right:82%;transform:scaleX(1)}
+.race-row.is-finished:hover .race-car,.race-row.is-finished:focus-visible .race-car{animation:race-finish-turn .45s ease-out forwards,race-engine .13s linear infinite}
+@keyframes race-finish-turn{from{right:82%;transform:scaleX(-1)}to{right:82%;transform:scaleX(1)}}
+.race-row.is-finished{border-color:#d6ad55}
+.race-row.is-finished .race-finish{opacity:1;color:#ffe09a;text-shadow:0 0 9px #f4c76a}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -916,7 +926,17 @@ function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
-let max=Math.max(1,...leaders.map(avg));const cars=["🏎️","🚗","🚙","🚕","🏁"];document.getElementById("topBars").innerHTML=leaders.slice(0,5).map((m,i)=>{let score=avg(m),ratio=Math.max(10,Math.min(100,score/max*100));return `<div class="race-row" tabindex="0" style="--race-progress:${ratio}%;--race-delay:${i*100}ms" aria-label="${esc(m.name)}، میانگین امتیاز ${score.toFixed(1)}"><div class="race-meta"><span class="race-name"><b class="race-rank">${i+1}</b>${esc(m.name)}</span><strong class="race-score">${score.toFixed(1)} <small>امتیاز</small></strong></div><div class="race-track"><span class="race-start">START</span><span class="race-finish">🏁</span><div class="race-road"><span class="race-lane"></span><span class="race-car">${cars[i]||"🏎️"}</span><span class="race-speed">${Math.round(ratio)}%</span></div></div><div class="race-hint">برای حرکت خودرو، نشانگر را روی مسیر ببرید یا با صفحه‌کلید انتخاب کنید</div></div>`}).join("")||'<div class="empty">هنوز امتیازی برای رتبه‌بندی ثبت نشده است</div>';
+const raceMembers=[...state.members].sort((a,b)=>discipline(b).total-discipline(a).total);
+const cars=["🏎️","🚗","🚙","🚕","🏁"];
+document.getElementById("topBars").innerHTML=raceMembers.slice(0,5).map((m,i)=>{
+ const score=Math.max(0,Number(discipline(m).total)||0);
+ const progress=Math.min(100,score);
+ const finished=score>=100;
+ return `<div class="race-row${finished?" is-finished":""}" tabindex="0" style="--race-progress:${progress}%;--race-delay:${i*100}ms" aria-label="${esc(m.name)}، ${score.toFixed(1)} امتیاز از ۱۰۰">
+ <div class="race-meta"><span class="race-name"><b class="race-rank">${i+1}</b>${esc(m.name)}</span><strong class="race-score">${score.toFixed(1)} <small>از ۱۰۰ امتیاز</small></strong></div>
+ <div class="race-track"><span class="race-start">START</span><span class="race-finish">🏁</span><div class="race-road"><span class="race-lane"></span><span class="race-car">${cars[i]||"🏎️"}</span><span class="race-speed">${Math.round(progress)}%</span></div></div>
+ <div class="race-hint">${finished?"🏆 به خط پایان رسید!":"برای حرکت خودرو، نشانگر را روی مسیر ببرید یا با صفحه‌کلید انتخاب کنید"}</div></div>`;
+}).join("")||'<div class="empty">هنوز امتیازی برای رتبه‌بندی ثبت نشده است</div>';
 document.getElementById("upcoming").innerHTML=state.calendar.slice(0,5).map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:12px">${esc(x.topic)}</b><div class="muted">${esc(x.name)} · ${esc(x.category)}</div></div><span class="tag">${esc(x.date)}</span></div>`).join("")||'<div class="empty">برنامه‌ای ثبت نشده است</div>'}
 function renderMembers(){let q=(document.getElementById("memberSearch")?.value||"").trim();let f=document.getElementById("memberFilter")?.value||"";let arr=state.members.filter(m=>(m.name+m.role).includes(q)&&(!f||m.status===f));document.getElementById("memberGrid").innerHTML=arr.map(m=>{let d=discipline(m);return `<div class="member-card"><div class="member-head"><div class="avatar">${esc(m.name.slice(0,1))}</div><div><b>${esc(m.name)}</b><small>${esc(m.role)} · ${esc(m.status)}</small></div></div><div class="member-numbers"><div><strong>${avg(m).toFixed(1)}</strong><small>میانگین سخنرانی</small></div><div><strong>${count(m)}</strong><small>تعداد اجرا</small></div><div><strong>${d.exact.toFixed(2)}</strong><small>نمره انضباط</small></div></div><div class="progress"><i style="width:${Math.min(100,d.remain/25*100)}%"></i></div><div class="muted" style="margin-top:8px">امتیاز انضباط: ${d.total} · ${d.full} نمره کامل و ${d.remain} امتیاز باقی‌مانده</div><div style="margin-top:12px"><button class="btn secondary small" onclick="openGradebook('${esc(m.id)}')">مشاهده کارنامه ←</button></div></div>`}).join("")||'<div class="empty">عضوی با این مشخصات پیدا نشد</div>'}
 
