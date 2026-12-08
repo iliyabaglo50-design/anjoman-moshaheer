@@ -356,7 +356,7 @@ async function handleApi(request, env, path) {
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      const inference = env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+      const inference = env.AI.run("@cf/zai-org/glm-4.7-flash", {
         messages: [
           { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کنند. پاسخ را به زبان فارسی و با ساختار روشن بده. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
           { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
