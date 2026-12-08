@@ -121,7 +121,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .race-row:hover .race-car,.race-row:focus-visible .race-car{animation:race-drive 1.65s cubic-bezier(.16,.78,.18,1) var(--race-delay) forwards,race-engine .16s linear infinite;filter:drop-shadow(0 0 7px #f4c76a) drop-shadow(0 3px 5px #0009)}
 .race-row:hover .race-speed,.race-row:focus-visible .race-speed{opacity:1}
 .race-row:hover .race-track,.race-row:focus-visible .race-track{box-shadow:inset 0 0 18px #65d8e522}
-@keyframes race-drive{0%{right:4px}12%{right:calc(var(--race-progress) * .12)}45%{right:calc(var(--race-progress) * .45)}78%{right:calc(var(--race-progress) * .78)}100%{right:var(--race-progress)}}
+@keyframes race-drive{0%{right:4px}100%{right:var(--race-progress)}}
 @keyframes race-engine{0%,100%{margin-top:0}50%{margin-top:-2px}}
 @keyframes race-neon-sweep{from{background-position:100% 0}to{background-position:-120% 0}}
 @media(max-width:760px){.race-row:hover,.race-row:focus-visible{transform:none}.race-car{font-size:24px}}
