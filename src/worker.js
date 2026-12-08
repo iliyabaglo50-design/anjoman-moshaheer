@@ -356,14 +356,17 @@ async function handleApi(request, env, path) {
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
+      const inference = env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
         messages: [
           { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش و سخنرانی کمک کنند. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
           { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
         ],
-        max_tokens: 700,
-        temperature: 0.55
-      });
+        max_tokens: 500,
+        temperature: 0.55,
+        chat_template_kwargs: { enable_thinking: false }
+      }, { rejectIfBusy: true });
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("AI_TIMEOUT: سرویس هوش مصنوعی بیش از ۳۰ ثانیه پاسخ نداد؛ احتمالاً ظرفیت مدل موقتاً پر است. دوباره کمی بعد تلاش کنید.")), 30000));
+      const result = await Promise.race([inference, timeout]);
       const answer = result?.response || result?.result?.response || "";
       if (!answer) return json({ error: "مدل هوش مصنوعی پاسخ قابل‌خواندن برنگرداند" }, 502);
       return json({ answer: String(answer).slice(0, 7000) });
