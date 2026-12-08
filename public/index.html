@@ -561,6 +561,17 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @keyframes race-finish-turn{from{right:82%;transform:scaleX(1)}to{right:82%;transform:scaleX(-1)}}
 .race-row.is-finished{border-color:#d6ad55}
 .race-row.is-finished .race-finish{opacity:1;color:#ffe09a;text-shadow:0 0 9px #f4c76a}
+
+/* Personal AI studio — member-aware topic desk and modern chat */
+.ai-hero-modern{background:radial-gradient(circle at 80% 10%,#9f82ff55,transparent 28%),radial-gradient(circle at 12% 100%,#2de0c433,transparent 38%),linear-gradient(118deg,#10182e,#25265b 52%,#11566a);border:1px solid #9885ef66;box-shadow:0 24px 65px #17164b30}
+.ai-member-strip{display:flex;align-items:center;gap:12px;padding:13px 17px;margin:0 0 16px;border:1px solid #e5e9f4;border-radius:17px;background:linear-gradient(110deg,#fff,#f5f7ff);box-shadow:0 8px 25px #26385d0a}.ai-member-avatar{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#d9c7ff,#a4eee2);color:#29204d;font-size:21px}.ai-member-strip>div{display:grid;gap:3px}.ai-member-strip small{font-size:9px;color:#8290a6}.ai-member-strip b{font-size:12px;color:#253653}.ai-member-status{margin-right:auto;color:#159a77;font-size:10px}.ai-member-status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35c69a;margin-left:5px;box-shadow:0 0 0 4px #35c69a20}
+.ai-studio-grid{display:grid;grid-template-columns:minmax(250px,.72fr) minmax(0,1.65fr);gap:16px;align-items:stretch}.ai-topic-panel,.ai-chat-panel{min-width:0;border:1px solid #dfe5f1;border-radius:22px;background:#fff;box-shadow:0 16px 42px #1d31500d;overflow:hidden}.ai-topic-panel{padding:19px;background:radial-gradient(circle at 100% 0%,#e9e2ff88,transparent 34%),linear-gradient(155deg,#fff,#f8faff)}.ai-topic-head{display:flex;align-items:center;gap:10px}.ai-topic-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#d9c8ff,#b2f0e5);color:#392b68;font-size:21px}.ai-topic-head b,.ai-topic-head small{display:block}.ai-topic-head b{font-size:13px;color:#24334f}.ai-topic-head small{font-size:9px;color:#8390a6;margin-top:4px}.ai-topic-note{font-size:10px;line-height:1.9;color:#78869e;margin:13px 0}.ai-topic-list{display:grid;gap:8px;max-height:360px;overflow:auto;padding:2px}.ai-topic-card{width:100%;text-align:right;padding:11px 12px;border:1px solid #e3e8f2;border-radius:13px;background:#fff;color:#2a3853;cursor:pointer;transition:.22s}.ai-topic-card:hover,.ai-topic-card.selected{border-color:#9278e6;background:linear-gradient(110deg,#f3efff,#effcfa);box-shadow:0 7px 18px #8c79d51a;transform:translateY(-1px)}.ai-topic-card b{display:block;font-size:10px;line-height:1.8}.ai-topic-card small{display:block;margin-top:4px;color:#8a96a9;font-size:8px}.ai-topic-empty{padding:18px 12px;border:1px dashed #d8deeb;border-radius:13px;color:#8b96a9;text-align:center;font-size:10px;line-height:2}
+.ai-topic-selection{display:grid;gap:7px;margin-top:15px}.ai-topic-selection label{font-size:10px;font-weight:800;color:#53627c}.ai-topic-selection .field{min-width:0;background:#fff;color:#263653;border-color:#dce3ef;font-size:10px}.ai-generate-btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:13px;background:linear-gradient(110deg,#7655cf,#477cc5 58%,#1b9c91);color:#fff;font-weight:900;font-size:10px;cursor:pointer;box-shadow:0 9px 22px #6558b52a;transition:.22s}.ai-generate-btn:hover{transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 13px 28px #6558b544}.ai-generate-btn:disabled,.ai-send-btn:disabled{opacity:.55;cursor:wait}.ai-topic-foot{display:block;margin-top:9px;color:#8b96a9;font-size:8px;line-height:1.8}
+.ai-chat-panel{display:flex;flex-direction:column;min-height:610px;background:radial-gradient(circle at 100% 0%,#f0edff 0,transparent 30%),#fff}.ai-chat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:17px 20px;border-bottom:1px solid #edf0f6}.ai-chat-brand{display:flex;align-items:center;gap:10px}.ai-chat-orb{width:39px;height:39px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#f5dba0,#c4a4ff 55%,#8be7dc);color:#302554;font-size:23px;box-shadow:0 6px 18px #9176d52a}.ai-chat-brand b,.ai-chat-brand small{display:block}.ai-chat-brand b{font-size:12px;color:#263653}.ai-chat-brand small{font-size:9px;color:#8995a8;margin-top:3px}.ai-chat-tools{display:flex;gap:7px;flex-wrap:wrap;padding:11px 18px;border-bottom:1px solid #f0f2f7}.ai-chat-tools button{padding:7px 10px;border:1px solid #e5e8f2;border-radius:30px;background:#f8f9fd;color:#62718b;font-size:9px;cursor:pointer;transition:.2s}.ai-chat-tools button:hover{border-color:#a99ae2;color:#6049a6;background:#f3efff}
+.ai-messages{display:flex;flex:1;flex-direction:column;gap:13px;padding:20px;min-height:350px;max-height:520px;overflow:auto;background-image:radial-gradient(#dfe4f022 1px,transparent 1px);background-size:18px 18px}.ai-welcome{align-self:flex-start;max-width:82%;padding:15px 17px;border:1px solid #e8e7f4;border-radius:5px 17px 17px 17px;background:linear-gradient(135deg,#f7f5ff,#f2fbfa);color:#34425e}.ai-welcome>span{display:block;color:#8669d4;font-size:22px}.ai-welcome b{font-size:11px}.ai-welcome p{margin:5px 0 0;color:#78869d;font-size:10px;line-height:2}.ai-message{max-width:88%;padding:12px 15px;border-radius:15px;font-size:11px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere;animation:aiAnswerIn .3s ease both}.ai-message.user{align-self:flex-end;border:1px solid #dcd5fa;border-bottom-right-radius:4px;background:linear-gradient(135deg,#f0eaff,#e9f6ff);color:#302d51}.ai-message.assistant{align-self:flex-start;border:1px solid #e7eaf2;border-bottom-left-radius:4px;background:#fff;color:#34425e;box-shadow:0 5px 15px #26385d08}.ai-message.pending{color:#8792a6}.ai-message.error{border-color:#f2c9cf;background:#fff5f6;color:#a43d50}.ai-message-label{display:block;margin-bottom:5px;color:#8c7bc2;font-size:8px;font-weight:900}
+.ai-composer{display:flex;align-items:flex-end;gap:9px;padding:13px 16px;border-top:1px solid #edf0f6;background:#fff}.ai-composer textarea{flex:1;min-height:48px;max-height:135px;resize:vertical;padding:12px 14px;border:1px solid #e0e5ef;border-radius:14px;background:#f8f9fc;color:#273653;font-size:11px;line-height:1.9}.ai-composer textarea:focus{outline:none;border-color:#9c87e4;box-shadow:0 0 0 3px #a38be51a}.ai-send-btn{flex:0 0 45px;height:45px;border:0;border-radius:14px;background:linear-gradient(145deg,#8062d5,#299f9a);color:#fff;font-size:21px;cursor:pointer;box-shadow:0 7px 18px #6456b52c;transition:.2s}.ai-send-btn:hover{transform:translateY(-2px) scale(1.03)}.ai-chat-foot{display:flex;justify-content:space-between;gap:10px;padding:0 18px 12px;color:#9aa4b4;font-size:8px}
+@media(max-width:900px){.ai-studio-grid{grid-template-columns:1fr}.ai-topic-panel{order:1}.ai-chat-panel{order:2;min-height:560px}.ai-topic-list{max-height:250px}}@media(max-width:560px){.ai-member-strip{padding:11px}.ai-topic-panel{padding:15px}.ai-chat-head{padding:13px}.ai-chat-tools{padding:9px 12px}.ai-messages{padding:13px;min-height:300px}.ai-message{max-width:95%}.ai-composer{padding:10px}.ai-chat-foot{font-size:7px;padding:0 11px 10px}.ai-chat-panel{min-height:520px}}
+
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -676,20 +687,12 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
   </div>
  </section>
  <section class="view" id="ai">
-  <div class="ai-page-hero">
-   <div class="ai-page-orb-wrap"><span class="ai-page-orb-ring"></span><span class="ai-page-orb">✧</span></div>
-   <div class="ai-page-copy"><div class="ai-spotlight-kicker"><span class="ai-status-pulse"></span> YOUR INTELLIGENT COMPANION</div><h2>مرکز هوش مصنوعی مشاهیر</h2><p>برای ایده‌پردازی، آماده‌سازی سخنرانی، نوشتن متن، یادگیری و حل مسئله از دستیار انجمن کمک بگیر.</p><div class="ai-page-tags"><span>پاسخ‌گوی فارسی</span><span>همراه سخنرانی</span><span>ایده‌پرداز خلاق</span></div></div>
+  <div class="ai-page-hero ai-hero-modern"><div class="ai-page-orb-wrap"><span class="ai-page-orb-ring"></span><span class="ai-page-orb">✧</span></div><div class="ai-page-copy"><div class="ai-spotlight-kicker"><span class="ai-status-pulse"></span> MOSHAHEER INTELLIGENCE / PERSONAL STUDIO</div><h2>استودیوی هوشمند مشاهیر</h2><p>دستیار اختصاصی تو برای ساخت سخنرانی، ایده‌پردازی و گفت‌وگوی هوشمند؛ موضوعات برنامه‌ریزی‌شده‌ات اینجا آماده‌اند.</p><div class="ai-page-tags"><span>شخصی‌سازی‌شده برای هر عضو</span><span>تولید متن سخنرانی</span><span>گفت‌وگوی پیوسته</span></div></div></div>
+  <div class="ai-member-strip"><span class="ai-member-avatar">✦</span><div><small>فضای کاری اختصاصی</small><b id="aiMemberName">ابتدا نام خود را انتخاب کن</b></div><span class="ai-member-status"><i></i> نشست فعال</span></div>
+  <div class="ai-studio-grid">
+   <aside class="ai-topic-panel"><div class="ai-topic-head"><span class="ai-topic-icon">◈</span><div><b>موضوعات اختصاصی من</b><small>برنامه و بانک موضوعات انجمن</small></div></div><p class="ai-topic-note">موضوعاتی که برای نام انتخاب‌شده در برنامه یا بانک موضوعات ثبت شده‌اند.</p><div id="aiTopicList" class="ai-topic-list"><div class="ai-topic-empty">در حال بارگذاری موضوعات اختصاصی…</div></div><div class="ai-topic-selection"><label for="aiTopicSelect">موضوع انتخاب‌شده</label><select class="field" id="aiTopicSelect" onchange="chooseAITopic(Number(this.value))"><option value="">انتخاب موضوع</option></select></div><button class="ai-generate-btn" type="button" onclick="askInternalAI('speech')">✦ تولید متن سخنرانی با هوش مصنوعی</button><small class="ai-topic-foot">متن تولیدشده شامل شروع جذاب، بدنه منسجم و جمع‌بندی خواهد بود.</small></aside>
+   <div class="ai-chat-panel"><div class="ai-chat-head"><div class="ai-chat-brand"><span class="ai-chat-orb">✧</span><div><b>همراه هوشمند تو</b><small>گفت‌وگوی اختصاصی · پاسخ فارسی</small></div></div><span class="ai-live">● آنلاین</span></div><div class="ai-chat-tools"><button type="button" onclick="setAIPrompt('برای یک سخنرانی جذاب، چند شروع قدرتمند و متفاوت پیشنهاد بده.')">🎤 شروع سخنرانی</button><button type="button" onclick="setAIPrompt('این موضوع را ساده، دقیق و با مثال آموزش بده: ')">📚 آموزش موضوع</button><button type="button" onclick="setAIPrompt('برای این موضوع چند ایده خلاقانه و کمتر تکراری ارائه کن: ')">💡 ایده‌پردازی</button></div><div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✧</span><b>سلام! آماده‌ای چیزی فوق‌العاده بسازیم؟</b><p>می‌توانی درباره موضوعات اختصاصی خودت سؤال بپرسی یا از پنل کناری متن سخنرانی بسازی.</p></div></div><div class="ai-composer"><textarea class="field" id="aiQuestion" maxlength="1500" placeholder="پیامت را برای دستیار بنویس… (Enter برای ارسال)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askInternalAI()}"></textarea><button class="ai-send-btn" type="button" onclick="askInternalAI()" aria-label="ارسال پیام">➤</button></div><div class="ai-chat-foot"><span>هوش مصنوعی ممکن است اشتباه کند؛ متن نهایی را بازبینی کن.</span><span>SHIFT + ENTER · خط جدید</span></div></div>
   </div>
-  <div class="ai-workspace">
-   <div class="ai-workspace-head"><div class="ai-assistant-orb">✧</div><div><b>گفت‌وگو با دستیار هوشمند</b><small>سؤالت را واضح بنویس تا پاسخ دقیق‌تری بگیری.</small></div><span class="ai-live">● آماده پاسخ‌گویی</span></div>
-   <div class="ai-prompt-label">برای شروع یکی از پیشنهادها را انتخاب کن</div>
-   <div class="ai-prompt-chips"><button type="button" onclick="setAIPrompt('برای یک سخنرانی ۱۰ دقیقه‌ای درباره هوش مصنوعی، طرح کامل و جذاب بنویس.')">🎤 طراحی سخنرانی</button><button type="button" onclick="setAIPrompt('یک موضوع خلاقانه و کمتر تکراری برای سخنرانی پیشنهاد بده و دلیل انتخابش را توضیح بده.')">💡 ایده‌پردازی</button><button type="button" onclick="setAIPrompt('این موضوع را ساده و مرحله‌به‌مرحله برایم آموزش بده: ')">📚 یادگیری</button><button type="button" onclick="setAIPrompt('یک متن رسمی، روان و تأثیرگذار برای انجمن بنویس: ')">✍️ نگارش متن</button></div>
-   <label class="ai-input-label" for="aiQuestion">پیام شما</label>
-   <textarea class="field" id="aiQuestion" maxlength="1500" placeholder="هر سؤالی داری اینجا بنویس..." style="min-height:145px;width:100%"></textarea>
-   <div class="ai-submit-row"><span>حداکثر ۱۵۰۰ نویسه · پاسخ به زبان فارسی</span><button class="btn ai-submit-btn" onclick="askInternalAI()">ارسال پرسش به هوش مصنوعی ✦</button></div>
-   <div id="aiAnswer" class="ai-answer" hidden aria-live="polite"></div>
-  </div>
-  <div class="ai-tip-panel"><span>✦</span><div><b>چطور پاسخ بهتری بگیری؟</b><p>موضوع، هدف، مخاطب و مدت‌زمان موردنظرت را بنویس. هرچه جزئیات روشن‌تر باشند، پاسخ کاربردی‌تر خواهد بود.</p></div></div>
  </section>
  <section class="view" id="admin">
   <div id="adminLogin" class="login-box">
@@ -806,11 +809,13 @@ function renderMemberChooser(){
  grid.innerHTML=members.map(m=>'<button class="member-choice" onclick="chooseCurrentMember(\''+esc(m.id)+'\')"><b>'+esc(m.name)+'</b><small>'+esc(m.role||"عضو انجمن")+'</small></button>').join("")||'<div class="community-empty">عضوی برای انتخاب وجود ندارد.</div>';
 }
 function chooseCurrentMember(id){
- const m=(state?.members||[]).find(x=>String(x.id)===String(id));if(!m)return;
- currentMember={id:m.id,name:m.name,role:m.role||"عضو انجمن"};sessionStorage.setItem("anjoman_member_id",String(m.id));
- document.getElementById("memberChooser").style.display="none";
- const pill=document.getElementById("identityPill");if(pill)pill.innerHTML='کاربری: '+esc(m.name)+' <small>· '+esc(m.role||"عضو")+'</small>';
- loadCommunity();toast("خوش آمدی "+m.name);
+  const m=(state?.members||[]).find(x=>String(x.id)===String(id));if(!m)return;
+  const changed=!currentMember||String(currentMember.id)!==String(m.id);
+  currentMember={id:m.id,name:m.name,role:m.role||"عضو انجمن"};sessionStorage.setItem("anjoman_member_id",String(m.id));
+  document.getElementById("memberChooser").style.display="none";
+  const pill=document.getElementById("identityPill");if(pill)pill.innerHTML='کاربری: '+esc(m.name)+' <small>· '+esc(m.role||"عضو")+'</small>';
+  if(changed){aiMessages=[];aiSelectedTopic="";renderAIChat();}
+  renderMemberAITopics();loadCommunity();toast("خوش آمدی "+m.name);
 }
 function showMemberChooser(){renderMemberChooser();document.getElementById("memberChooser").style.display="flex"}
 function updateAnnouncementBadges(count){
@@ -880,14 +885,47 @@ async function moderateCommunity(action,id){
  if(action==="delete_message"&&!confirm("این پیام از گفت‌وگو حذف شود؟"))return;
  try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action,target_id:id,reason})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"عملیات انجام نشد");await loadCommunity();toast(action==="ban"?"ارسال پیام این عضو مسدود شد":action==="unban"?"مسدودی چت برداشته شد":"پیام حذف شد")}catch(e){toast(e.message||"خطا در مدیریت چت")}
 }
-function setAIPrompt(value){const field=document.getElementById("aiQuestion");if(field){field.value=value;field.focus()}}
-async function askInternalAI(){
- const q=document.getElementById("aiQuestion").value.trim(),out=document.getElementById("aiAnswer");
- if(!q){toast("سؤالت را بنویس");return}if(!currentMember){showMemberChooser();return}
- out.hidden=false;out.textContent="دستیار در حال آماده‌کردن پاسخ است…";
- try{const r=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,member_id:currentMember.id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("دستیار فعلاً در دسترس نیست ("+r.status+")"));out.textContent=d.answer||"پاسخی دریافت نشد."}catch(e){out.textContent=e.message||"خطا در ارتباط با دستیار"}
-}
-
+let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
+ function setAIPrompt(value){const field=document.getElementById("aiQuestion");if(field){field.value=value;field.focus()}}
+ function renderAIChat(){
+  const box=document.getElementById("aiMessages");if(!box)return;
+  if(!aiMessages.length){box.innerHTML='<div class="ai-welcome"><span>✧</span><b>سلام! آماده‌ای چیزی فوق‌العاده بسازیم؟</b><p>می‌توانی درباره موضوعات اختصاصی خودت سؤال بپرسی یا از پنل کناری متن سخنرانی بسازی.</p></div>';return}
+  box.innerHTML=aiMessages.map(m=>'<div class="ai-message '+(m.role==="user"?"user":"assistant")+(m.pending?" pending":"")+(m.error?" error":"")+'"><span class="ai-message-label">'+(m.role==="user"?"شما":"دستیار مشاهیر")+'</span>'+esc(m.content)+'</div>').join("");
+  box.scrollTop=box.scrollHeight;
+ }
+ function renderMemberAITopics(){
+  const list=document.getElementById("aiTopicList"),select=document.getElementById("aiTopicSelect"),name=document.getElementById("aiMemberName");if(!list||!select)return;
+  if(name)name.textContent=currentMember?currentMember.name+" · "+currentMember.role:"ابتدا نام خود را انتخاب کن";
+  if(!currentMember){list.innerHTML='<div class="ai-topic-empty">برای دیدن موضوعات اختصاصی، ابتدا نام خود را انتخاب کن.</div>';select.innerHTML='<option value="">انتخاب موضوع</option>';return}
+  const norm=v=>String(v||"").trim().replace(/\s+/g," ").toLocaleLowerCase("fa");
+  const memberName=norm(currentMember.name),all=Array.isArray(state?.topics)?state.topics:[],calendar=Array.isArray(state?.calendar)?state.calendar:[];
+  const found=[];
+  all.forEach(t=>{if(norm(t.speaker)===memberName&&t.status!=="ارائه شده")found.push({title:t.title,field:t.field||"بانک موضوعات",level:t.level||"",source:"بانک موضوعات"})});
+  calendar.forEach(c=>{if(norm(c.name)!==memberName||!c.topic||["لغوشده","لغو شده","انجام‌شده","انجام شده"].includes(norm(c.status)))return;const bank=all.find(t=>norm(t.title)===norm(c.topic));found.push({title:c.topic,field:c.category||(bank?.field)||"برنامه سخنرانی",level:bank?.level||"",source:"برنامه · "+(c.date||"زمان‌بندی‌شده")})});
+  aiAvailableTopics=found.filter((t,i)=>found.findIndex(x=>norm(x.title)===norm(t.title))===i);
+  if(!aiAvailableTopics.some(t=>norm(t.title)===norm(aiSelectedTopic)))aiSelectedTopic="";
+  if(!aiAvailableTopics.length){list.innerHTML='<div class="ai-topic-empty">فعلاً موضوعی با نام شما در برنامه یا بانک موضوعات اختصاص داده نشده است.<br>از مدیریت بخواهید نام شما را در بخش سخنران پیشنهادی یا برنامه سخنرانی ثبت کند.</div>';select.innerHTML='<option value="">موضوع اختصاصی ثبت نشده</option>';return}
+  list.innerHTML=aiAvailableTopics.map((t,i)=>'<button type="button" class="ai-topic-card '+(norm(t.title)===norm(aiSelectedTopic)?"selected":"")+'" onclick="chooseAITopic('+i+')"><b>'+esc(t.title)+'</b><small>'+esc(t.field)+' · '+esc(t.source)+(t.level?" · "+esc(t.level):"")+'</small></button>').join("");
+  select.innerHTML='<option value="">انتخاب موضوع</option>'+aiAvailableTopics.map((t,i)=>'<option value="'+i+'">'+esc(t.title)+'</option>').join("");
+  const chosen=aiAvailableTopics.findIndex(t=>norm(t.title)===norm(aiSelectedTopic));if(chosen>=0)select.value=String(chosen);
+ }
+ function chooseAITopic(index){const topic=aiAvailableTopics[index];if(!topic)return;aiSelectedTopic=topic.title;renderMemberAITopics()}
+ async function askInternalAI(mode){
+  if(!currentMember){showMemberChooser();return}
+  const field=document.getElementById("aiQuestion"),typed=field?.value.trim()||"",speechMode=mode==="speech",topic=speechMode?aiSelectedTopic:"";
+  if(speechMode&&!topic){toast("ابتدا یکی از موضوعات اختصاصی خودت را انتخاب کن");return}
+  if(!speechMode&&!typed){toast("پیامت را بنویس");field?.focus();return}
+  const question=speechMode?(typed||"برای این موضوع یک متن سخنرانی کامل و جذاب آماده کن."):typed;
+  const history=aiMessages.slice(-10).map(m=>({role:m.role,content:m.content}));aiMessages.push({role:"user",content:speechMode?"🎤 تولید متن سخنرانی: "+topic:question});
+  const pending={role:"assistant",content:"در حال فکر کردن و آماده‌سازی پاسخ…",pending:true};aiMessages.push(pending);renderAIChat();if(field)field.value="";
+  const buttons=document.querySelectorAll(".ai-send-btn,.ai-generate-btn");buttons.forEach(b=>b.disabled=true);
+  try{
+   const r=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({question,member_id:currentMember.id,topic_title:topic,mode:speechMode?"speech":"chat",history})});
+   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("دستیار فعلاً در دسترس نیست ("+r.status+")"));
+   pending.content=d.answer||"پاسخی دریافت نشد.";pending.pending=false;
+  }catch(e){pending.content=e.message||"خطا در ارتباط با دستیار";pending.pending=false;pending.error=true}
+  finally{buttons.forEach(b=>b.disabled=false);renderAIChat()}
+ }
 async function markAnnouncementRead(messageId){
  if(!currentMember)return;
  try{
@@ -922,7 +960,7 @@ function discipline(m){let total=speechTotal(m)+extrasTotal(m)+num(m.servicePoin
 function avg(m){let a=state.speeches.filter(x=>x.name===m.name);return a.length?a.reduce((s,x)=>s+num(x.total),0)/a.length:0}
 function count(m){return state.speeches.filter(x=>x.name===m.name).length}
 function ranking(){return [...state.members].sort((a,b)=>avg(b)-avg(a))}
-function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="announcements")loadCommunity();let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",ai:"مرکز هوش مصنوعی",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
+function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="announcements")loadCommunity();if(id==="ai"){renderMemberAITopics();renderAIChat()}let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",ai:"مرکز هوش مصنوعی",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
