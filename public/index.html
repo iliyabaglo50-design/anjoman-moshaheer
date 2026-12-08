@@ -509,9 +509,25 @@ function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileRead
 async function resetData(){if(confirm("تمام تغییرات فعلی حذف و داده‌های اولیه سامانه بازیابی شود؟")){try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({reset:true})});if(!r.ok)throw new Error();const fresh=await fetch('/api/state');state=await fresh.json();renderAll();toast("اطلاعات اولیه بازیابی شد")}catch{toast("بازیابی اطلاعات ناموفق بود")}}}
 document.getElementById("today").textContent=new Date().toLocaleDateString("fa-IR");
 async function unlockSite(){
- try{const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok)throw new Error('بارگذاری اطلاعات ناموفق بود');state=await r.json();if(!Array.isArray(state.audit))state.audit=[];document.getElementById('siteGate').style.display='none';document.getElementById('appShell').style.display='grid';const a=await fetch('/api/admin-auth');admin=!!(a.ok&&(await a.json()).authenticated);renderAll();showView('dashboard');return true}catch(e){document.getElementById('siteLoginError').textContent=e.message;return false}
+ const r=await fetch('/api/state',{cache:'no-store',credentials:'include'});
+ if(!r.ok){let d={};try{d=await r.json()}catch{};throw new Error(d.error||'ورود تأیید نشد؛ دوباره رمز را وارد کنید')}
+ state=await r.json();if(!Array.isArray(state.audit))state.audit=[];
+ document.getElementById('siteGate').style.display='none';document.getElementById('appShell').style.display='grid';
+ const a=await fetch('/api/admin-auth',{cache:'no-store',credentials:'include'});admin=!!(a.ok&&(await a.json()).authenticated);
+ renderAll();showView('dashboard');return true;
 }
-async function enterSite(){const input=document.getElementById('sitePassword'),error=document.getElementById('siteLoginError');error.textContent='';try{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'ورود ناموفق بود');input.value='';await unlockSite()}catch(e){error.textContent=e.message;input.value=''}}
+async function enterSite(){
+ const input=document.getElementById('sitePassword'),error=document.getElementById('siteLoginError'),button=document.querySelector('#siteGate button');
+ error.textContent='';if(!input.value){error.textContent='لطفاً رمز ورود را وارد کنید';input.focus();return}
+ if(button){button.disabled=true;button.textContent='در حال بررسی رمز...'}
+ try{
+  const r=await fetch('/api/auth',{method:'POST',cache:'no-store',credentials:'include',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({password:input.value})});
+  let d={};try{d=await r.json()}catch{}
+  if(!r.ok||!d.authenticated)throw new Error(d.error||'ورود ناموفق بود؛ رمز را بررسی کنید');
+  await unlockSite();input.value='';toast('ورود با موفقیت انجام شد');
+ }catch(e){error.textContent=e.message||'ارتباط با سرور برقرار نشد؛ اینترنت را بررسی و دوباره تلاش کنید';input.value='';}
+ finally{if(button){button.disabled=false;button.textContent='ورود به سامانه'}}
+}
 async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
 (async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
 </script></body></html>
