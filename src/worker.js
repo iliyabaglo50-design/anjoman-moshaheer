@@ -356,7 +356,7 @@ async function handleApi(request, env, path) {
       const current = await readState(env);
       const member = current?.data?.members?.find(m => String(m.id) === memberId && m.status !== "غیرفعال");
       if (!member) return json({ error: "عضو انتخاب‌شده معتبر نیست" }, 400);
-      const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct", {
+      const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
         messages: [
           { role: "system", content: "تو دستیار فارسی‌زبان انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه و کاربردی باشند و به آموزش و سخنرانی کمک کنند. اگر اطلاعات کافی نداری صریح بگو. اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن." },
           { role: "user", content: "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) + "\nدرخواست: " + question }
@@ -369,7 +369,7 @@ async function handleApi(request, env, path) {
       return json({ answer: String(answer).slice(0, 7000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
-      return json({ error: "ارتباط با هوش مصنوعی ناموفق بود؛ تنظیمات AI در Cloudflare را بررسی کنید" }, 502);
+      return json({ error: "اجرای مدل هوش مصنوعی ناموفق بود", diagnostic: String(error?.message || error || "unknown").slice(0, 300) }, 502);
     }
   }
 
