@@ -794,7 +794,7 @@ function renderTopics(){let q=(document.getElementById("topicSearch")?.value||""
 function renderAll(){renderDashboard();renderMembers();renderGradebook();renderLeaderboard();renderSpeeches();renderDiscipline();renderCalendar();renderTopics();if(admin)renderAdmin()}
 async function loginAdmin(){
  const input=document.getElementById("adminPass"),error=document.getElementById("loginError");
- try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();toast("ورود به پنل مدیریت موفق بود");}
+ try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();loadCommunity();toast("ورود به پنل مدیریت موفق بود");}
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
