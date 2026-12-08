@@ -417,6 +417,24 @@ tbody tr:hover{background:#f7faff}
  <section class="view" id="discipline"><div class="hero"><h2>مرکز هوشمند انضباط</h2><p>محاسبه شفاف نمره از مجموع امتیازهای سخنرانی و امتیازهای تکمیلی. هر ۲۵ امتیاز، یک نمره انضباط کامل است.</p></div><div class="notice">فرمول سامانه: نمره دقیق = مجموع امتیازهای مشمول ÷ ۲۵. نمره کامل، بخش صحیح این مقدار است و باقیمانده امتیاز نیز جداگانه نمایش داده می‌شود.</div><div class="panel"><div class="table-wrap" id="disciplineTable"></div></div></section>
  <section class="view" id="calendar"><div class="panel"><div class="panel-head"><h3>تقویم و برنامه‌ریزی سخنرانی‌ها</h3><span class="muted">برنامه‌های ثبت‌شده در فایل اکسل</span></div><div class="table-wrap" id="calendarTable"></div></div><div class="panel"><div class="panel-head"><h3>برنامه هفتگی</h3></div><div class="table-wrap" id="weeklyTable"></div></div></section>
  <section class="view" id="topics"><div class="panel"><div class="panel-head"><h3>بانک موضوعات سخنرانی</h3><span class="muted" id="topicCount"></span></div><div class="searchbar"><input class="field" id="topicSearch" placeholder="جست‌وجوی موضوع، حوزه یا سخنران..." oninput="renderTopics()"></div><div class="table-wrap" id="topicTable"></div></div></section>
+ <section class="view" id="announcements">
+  <div class="panel"><div class="panel-head"><h3>📢 اطلاع‌رسانی انجمن</h3><span class="muted">اطلاعیه‌ها و خبرهای رسمی</span></div>
+   <div id="announcementAdminForm" class="community-form" style="display:none"><input class="field" id="announcementTitle" placeholder="عنوان اطلاعیه"><textarea class="field" id="announcementBody" placeholder="متن اطلاعیه"></textarea><button class="btn" onclick="postCommunity('announcement')">انتشار اطلاعیه</button></div>
+   <div class="community-toolbar"><span class="muted" id="announcementCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی</button></div><div class="community-list" id="announcementList"></div>
+  </div>
+ </section>
+ <section class="view" id="questions">
+  <div class="panel"><div class="panel-head"><h3>❔ پرسش و پاسخ</h3><span class="muted">سؤال بپرس و پاسخ اعضا را ببین</span></div>
+   <div class="community-form"><input class="field" id="questionTitle" placeholder="موضوع یا عنوان سؤال"><textarea class="field" id="questionBody" placeholder="سؤال خود را بنویس..."></textarea><button class="btn" onclick="postCommunity('question')">ثبت پرسش</button></div>
+   <div class="community-toolbar"><span class="muted" id="questionCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی</button></div><div class="community-list" id="questionList"></div>
+  </div>
+ </section>
+ <section class="view" id="chat">
+  <div class="panel"><div class="panel-head"><h3>💬 گفت‌وگوی اعضا</h3><span class="muted">گفت‌وگوی عمومی انجمن</span></div>
+   <div class="community-form"><textarea class="field" id="chatBody" placeholder="پیام خود را بنویس..." style="min-height:75px"></textarea><button class="btn" onclick="postCommunity('chat')">ارسال پیام</button></div>
+   <div class="community-toolbar"><span class="muted" id="chatCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی پیام‌ها</button></div><div class="community-list" id="chatList"></div>
+  </div>
+ </section>
  <section class="view" id="admin">
   <div id="adminLogin" class="login-box">
    <div class="logo">⚿</div><div class="eyebrow">دسترسی محدود</div><h2>ورود به مدیریت</h2>
