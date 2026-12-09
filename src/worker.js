@@ -487,15 +487,6 @@ export default {
     const merged = new Headers(response.headers);
     for (const [k, v] of Object.entries(headers)) merged.set(k, v);
     merged.set("cache-control", "no-store");
-    if (response.ok && (assetPath === "/index.html" || assetPath === "/")) {
-      let html = await response.text();
-      html = html.replace("</head>", '<link rel="stylesheet" href="/aurora.css?v=1"></head>');
-      html = html.replace("</body>", '<script src="/aurora.js?v=1" defer></script></body>');
-      merged.delete("content-length");
-      merged.delete("content-encoding");
-      merged.set("content-type", "text/html; charset=utf-8");
-      return new Response(html, { status: response.status, headers: merged });
-    }
     return new Response(response.body, { status: response.status, headers: merged });
   }
 };
