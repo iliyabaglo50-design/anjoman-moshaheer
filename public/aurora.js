@@ -3,13 +3,13 @@
 const $=s=>document.querySelector(s),safe=v=>String(v??"");
 const wisdomQuotes=[
  {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی",era:"گلستان · باب اول",region:"ایران",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Sa%27di_-_The_Two_Poets_Sa%27di_and_Jalal_al-Din_Rumi_-_Walters_W617306A_-_Full_Page.jpg"},
- {text:"There is nothing either good or bad, but thinking makes it so.",author:"ویلیام شکسپیر",era:"هملت · پرده دوم",region:"انگلستان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Shakespeare.jpg"},
- {text:"Even the darkest night will end and the sun will rise.",author:"ویکتور هوگو",era:"بینوایان",region:"فرانسه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Hugo_c1853.jpg"},
- {text:"Nothing will work unless you do.",author:"مایا آنجلو",era:"نویسنده و شاعر آمریکایی",region:"ایالات متحده",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Maya_Angelou%2C_c._1974.webp"},
- {text:"Imagination is more important than knowledge.",author:"آلبرت اینشتین",era:"گفت‌وگو با The Saturday Evening Post · 1929",region:"آلمان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Albert_Einstein.jpg"},
- {text:"The mystery of human existence lies not in just staying alive, but in finding something to live for.",author:"فئودور داستایفسکی",era:"برادران کارامازوف",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Dosto3.jpg"},
- {text:"Faith is the bird that feels the light when the dawn is still dark.",author:"رابیندرانات تاگور",era:"آتش‌فشان‌ها · ترجمه آزاد",region:"هند",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Rabindranath_Tagore.jpg"},
- {text:"The two most powerful warriors are patience and time.",author:"لئو تولستوی",era:"نقل‌قول منسوب · انتساب نیازمند احتیاط",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Leo_Tolstoy%2C_portrait.jpg"}
+ {text:"هیچ چیز به‌خودیِ خود خوب یا بد نیست؛ اندیشه ما به آن چنین معنایی می‌دهد.",author:"ویلیام شکسپیر",era:"هملت · پرده دوم",region:"انگلستان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Shakespeare.jpg"},
+ {text:"حتی تاریک‌ترین شب نیز به پایان می‌رسد و خورشید طلوع خواهد کرد.",author:"ویکتور هوگو",era:"بینوایان",region:"فرانسه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Hugo_c1853.jpg"},
+ {text:"هیچ چیز پیش نمی‌رود، مگر آنکه خودت دست به کار شوی.",author:"مایا آنجلو",era:"نویسنده و شاعر آمریکایی",region:"ایالات متحده",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Maya_Angelou%2C_c._1974.webp"},
+ {text:"تخیل از دانش مهم‌تر است.",author:"آلبرت اینشتین",era:"گفت‌وگو با The Saturday Evening Post · 1929",region:"آلمان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Albert_Einstein.jpg"},
+ {text:"راز هستی انسان تنها زنده‌ماندن نیست؛ یافتن چیزی است که برایش زندگی کند.",author:"فئودور داستایفسکی",era:"برادران کارامازوف",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Dosto3.jpg"},
+ {text:"ایمان پرنده‌ای است که در دل تاریکیِ سپیده‌دم، روشنایی را حس می‌کند.",author:"رابیندرانات تاگور",era:"آتش‌فشان‌ها · ترجمه آزاد",region:"هند",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Rabindranath_Tagore.jpg"},
+ {text:"نیرومندترین جنگاوران، شکیبایی و زمان‌اند.",author:"لئو تولستوی",era:"نقل‌قول منسوب · انتساب نیازمند احتیاط",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Leo_Tolstoy%2C_portrait.jpg"}
 ];
 let wisdomIndex=0;
 function renderWisdomQuote(){
