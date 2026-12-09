@@ -762,7 +762,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
     <div class="form-actions"><label class="btn secondary" for="excelImportFile">انتخاب فایل Excel</label><input id="excelImportFile" type="file" accept=".xlsx,.xls" style="display:none" onchange="importExcelWorkbook(event)"><span id="excelImportStatus" class="muted">هنوز فایلی انتخاب نشده است</span></div>
    </div>
    <div class="panel"><div class="panel-head"><h3>🗓 مدیریت تقویم سخنرانی‌ها</h3><span class="muted">افزودن و حذف برنامه‌های اجرا</span></div>
-    <div class="form-grid"><label>تاریخ اجرا<input class="field" id="adminCalDate" placeholder="۱۴۰۵/۰۹/۱۴"></label><label>سخنران<select class="field" id="adminCalSpeaker"></select></label><label style="grid-column:1/-1">موضوع<input class="field" id="adminCalTopic"></label><label>دسته / حوزه<input class="field" id="adminCalCategory"></label><label>وضعیت<select class="field" id="adminCalStatus"><option>زمان‌بندی‌شده</option><option>در حال آماده‌سازی</option><option>انجام‌شده</option><option>لغوشده</option></select></label><label>میزان آمادگی<input class="field" id="adminCalReadiness" placeholder="۰٪"></label><label>مسئول هماهنگی<input class="field" id="adminCalCoordinator" value="مدیریت انجمن"></label><label style="grid-column:1/-1">توضیحات<textarea class="field" id="adminCalNotes"></textarea></label></div>
+    <div class="form-grid"><label>زمان دقیق اجرا<input class="field" id="adminCalDate" type="datetime-local"></label><label>سخنران<select class="field" id="adminCalSpeaker"></select></label><label style="grid-column:1/-1">موضوع<input class="field" id="adminCalTopic"></label><label>دسته / حوزه<input class="field" id="adminCalCategory"></label><label>وضعیت<select class="field" id="adminCalStatus"><option>زمان‌بندی‌شده</option><option>در حال آماده‌سازی</option><option>انجام‌شده</option><option>لغوشده</option></select></label><label>میزان آمادگی<input class="field" id="adminCalReadiness" placeholder="۰٪"></label><label>مسئول هماهنگی<input class="field" id="adminCalCoordinator" value="مدیریت انجمن"></label><label style="grid-column:1/-1">توضیحات<textarea class="field" id="adminCalNotes"></textarea></label></div>
     <div class="form-actions"><button class="btn" onclick="addCalendarEntry()">افزودن برنامه به تقویم</button></div><div class="table-wrap" id="adminCalendarTable"></div>
    </div>
    <div class="panel"><div class="panel-head"><h3>◈ مدیریت بانک موضوعات</h3><span class="muted">افزودن، دسته‌بندی و حذف موضوعات پیشنهادی</span></div>
@@ -1103,11 +1103,12 @@ function importExcelWorkbook(event){
 }
 function renderAdminCalendar(){
  const box=document.getElementById("adminCalendarTable");if(!box)return;
- box.innerHTML=(state.calendar||[]).length?'<table><thead><tr><th>تاریخ</th><th>سخنران</th><th>موضوع</th><th>وضعیت</th><th>آمادگی</th><th>عملیات</th></tr></thead><tbody>'+state.calendar.map((x,i)=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.topic)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.readiness)+'</td><td><button class="btn danger small" onclick="deleteCalendarEntry('+i+')">حذف</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">برنامه‌ای ثبت نشده است</div>';
+ box.innerHTML=(state.calendar||[]).length?'<table><thead><tr><th>تاریخ</th><th>سخنران</th><th>موضوع</th><th>وضعیت</th><th>آمادگی</th><th>عملیات</th></tr></thead><tbody>'+state.calendar.map((x,i)=>'<tr><td>'+esc(x.scheduledAt?new Date(x.scheduledAt).toLocaleString("fa-IR"):x.date)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.topic)+'</td><td>'+esc(x.status)+'</td><td>'+esc(x.readiness)+'</td><td><button class="btn danger small" onclick="deleteCalendarEntry('+i+')">حذف</button></td></tr>').join("")+'</tbody></table>':'<div class="empty">برنامه‌ای ثبت نشده است</div>';
 }
 function addCalendarEntry(){
  const topic=document.getElementById("adminCalTopic").value.trim();if(!topic){toast("عنوان موضوع را وارد کنید");return;}
- state.calendar.push({id:"CAL-"+Date.now(),date:document.getElementById("adminCalDate").value.trim(),name:document.getElementById("adminCalSpeaker").value,topic,category:document.getElementById("adminCalCategory").value.trim(),status:document.getElementById("adminCalStatus").value,readiness:document.getElementById("adminCalReadiness").value.trim()||"۰٪",coordinator:document.getElementById("adminCalCoordinator").value.trim()||"مدیریت انجمن",notes:document.getElementById("adminCalNotes").value.trim()});
+ const localDate=document.getElementById("adminCalDate").value;if(!localDate){toast("زمان دقیق سخنرانی را مشخص کنید تا یادآوری فعال شود");return;}
+ state.calendar.push({id:"CAL-"+Date.now(),date:new Date(localDate).toLocaleDateString("fa-IR"),scheduledAt:new Date(localDate).toISOString(),name:document.getElementById("adminCalSpeaker").value,topic,category:document.getElementById("adminCalCategory").value.trim(),status:document.getElementById("adminCalStatus").value,readiness:document.getElementById("adminCalReadiness").value.trim()||"۰٪",coordinator:document.getElementById("adminCalCoordinator").value.trim()||"مدیریت انجمن",notes:document.getElementById("adminCalNotes").value.trim()});
  ["adminCalDate","adminCalTopic","adminCalCategory","adminCalReadiness","adminCalNotes"].forEach(id=>document.getElementById(id).value="");save();
 }
 function deleteCalendarEntry(index){if(!confirm("این برنامه از تقویم حذف شود؟"))return;state.calendar.splice(index,1);save();}
@@ -1223,5 +1224,5 @@ async function enterSite(){
 }
 async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;currentMember=null;sessionStorage.removeItem("anjoman_member_id");document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
 (async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
-</script><script src="/aurora.js?v=10" defer></script>
+</script><script src="/aurora.js?v=11" defer></script>
 </body></html>
