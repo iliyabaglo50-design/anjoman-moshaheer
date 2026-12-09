@@ -2,7 +2,7 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),safe=v=>String(v??"");
 const wisdomQuotes=[
- {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی",era:"گلستان · باب اول",region:"ایران",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Sa%27di_-_The_Two_Poets_Sa%27di_and_Jalal_al-Din_Rumi_-_Walters_W617306A_-_Full_Page.jpg"},
+ {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی",era:"گلستان · باب اول",region:"ایران",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Sad%27i_standing._Ascribed_to_Bihzad%2C_From_a_copy_of_the_Gulistan_%28Rosegarden%29_by_Sa%27di.jpg"},
  {text:"هیچ چیز به‌خودیِ خود خوب یا بد نیست؛ اندیشه ما به آن چنین معنایی می‌دهد.",author:"ویلیام شکسپیر",era:"هملت · پرده دوم",region:"انگلستان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Shakespeare.jpg"},
  {text:"حتی تاریک‌ترین شب نیز به پایان می‌رسد و خورشید طلوع خواهد کرد.",author:"ویکتور هوگو",era:"بینوایان",region:"فرانسه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Hugo_c1853.jpg"},
  {text:"هیچ چیز پیش نمی‌رود، مگر آنکه خودت دست به کار شوی.",author:"مایا آنجلو",era:"نویسنده و شاعر آمریکایی",region:"ایالات متحده",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Maya_Angelou%2C_c._1974.webp"},
