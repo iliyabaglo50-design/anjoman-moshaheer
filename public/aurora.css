@@ -128,3 +128,25 @@ body{background:radial-gradient(ellipse at 12% 8%,#dce8ff 0,transparent 28%),rad
 @media(max-width:650px){.aurora-system-doctor{padding:16px}.asd-check{display:grid;gap:3px}}
 
 .wisdom-quote-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.wisdom-quote-links a{font-size:10px;color:#b9f1ff;text-decoration:none;border-bottom:1px dashed #9deaff88;padding-bottom:2px;opacity:.9}.wisdom-quote-links a:hover{opacity:1;color:#fff}.wisdom-avatar{object-fit:cover;object-position:center top}
+
+/* Dedicated, streaming management copilot */
+.aurora-admin-ai{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 24px;padding:20px;border:1px solid #8a8df477;border-radius:22px;background:radial-gradient(circle at 8% 0%,#8c69ed45,transparent 34%),radial-gradient(circle at 100% 100%,#1dc7bf24,transparent 32%),linear-gradient(135deg,#101a39,#1c2850 58%,#172f4a);box-shadow:0 20px 55px #111c3b2b;color:#f5f7ff}
+.aurora-admin-ai:before{content:"";position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 30deg,transparent,#8e7aff18,transparent,#4ee5d218,transparent);animation:aaiAura 18s linear infinite}
+@keyframes aaiAura{to{transform:rotate(360deg)}}
+.aai-heading{display:grid;gap:5px;margin-bottom:14px}.aai-heading span{font-size:16px;font-weight:900}.aai-heading small,.aai-footnote{font-size:10px;color:#b9c9e8}
+.aai-messages{display:flex;flex-direction:column;gap:10px;max-height:360px;min-height:110px;overflow:auto;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:#07132b88;scroll-behavior:smooth}
+.aai-bubble{max-width:min(88%,760px);padding:11px 14px;border:1px solid #ffffff1b;border-radius:15px;font-size:12px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}
+.aai-bubble.assistant{align-self:flex-start;background:linear-gradient(130deg,#ffffff15,#a99aff12);color:#f5f6ff}
+.aai-bubble.user{align-self:flex-end;background:linear-gradient(120deg,#6558c9,#167f91);color:#fff}
+.aai-bubble.error{border-color:#ff8b8b88;color:#ffd2d2}
+.aai-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;margin-top:12px}
+.aai-form textarea{width:100%;min-height:54px;resize:vertical;padding:12px;border:1px solid #ffffff30;border-radius:13px;background:#071329b8;color:#fff;font:inherit;font-size:12px;outline:none}
+.aai-form textarea:focus{border-color:#8f9bff;box-shadow:0 0 0 3px #8f9bff20}
+.aai-form button{align-self:stretch;padding:0 18px;border:0;border-radius:13px;background:linear-gradient(115deg,#9275f5,#27c8c0);color:#fff;font:inherit;font-size:11px;font-weight:900;cursor:pointer;transition:transform .2s,filter .2s}
+.aai-form button:hover{transform:translateY(-2px);filter:brightness(1.1)}.aai-form button:disabled{opacity:.55;cursor:wait}
+.aai-footnote{display:block;margin-top:9px;line-height:1.9}
+.wisdom-quote-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.wisdom-quote-links a{font-size:10px;color:#b9f1ff;text-decoration:none;border-bottom:1px dashed #9deaff88;padding-bottom:2px;opacity:.9}
+.wisdom-quote-links a:hover{opacity:1;color:#fff}
+.wisdom-avatar{object-fit:cover;object-position:center top}
+@media(max-width:680px){.aurora-admin-ai{padding:14px;margin:12px 0}.aai-form{grid-template-columns:1fr}.aai-form button{min-height:44px}.aai-bubble{max-width:96%}}

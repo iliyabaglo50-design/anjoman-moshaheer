@@ -12,10 +12,27 @@ let wisdomQuotes=[
  {text:"نیرومندترین جنگاوران، شکیبایی و زمان‌اند.",author:"لئو تولستوی",era:"نقل‌قول منسوب · انتساب نیازمند احتیاط",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Leo_Tolstoy%2C_portrait.jpg"}
 ];
 let wisdomIndex=0;
+let wisdomDeck=[];
+let wisdomSeen=new Set();
+function quoteKey(q){return String(q.id||q.text||"").replace(/\s+/g," ").trim()}
+function readSeenQuotes(){try{const raw=JSON.parse(sessionStorage.getItem("moshaheer_wisdom_seen")||"[]");wisdomSeen=new Set(Array.isArray(raw)?raw:[])}catch{wisdomSeen=new Set()}}
+function refillWisdomDeck(){
+ if(!wisdomSeen.size)readSeenQuotes();
+ let unseen=wisdomQuotes.filter(q=>!wisdomSeen.has(quoteKey(q)));
+ if(!unseen.length){wisdomSeen.clear();try{sessionStorage.removeItem("moshaheer_wisdom_seen")}catch{}unseen=wisdomQuotes.slice()}
+ for(let i=unseen.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[unseen[i],unseen[j]]=[unseen[j],unseen[i]]}
+ wisdomDeck=unseen;
+}
+function nextWisdomQuote(){
+ if(!wisdomDeck.length)refillWisdomDeck();
+ const q=wisdomDeck.pop();wisdomSeen.add(quoteKey(q));
+ try{sessionStorage.setItem("moshaheer_wisdom_seen",JSON.stringify([...wisdomSeen].slice(-500)))}catch{}
+ wisdomIndex=wisdomQuotes.indexOf(q);return q;
+}
 const portraitCache=new Map();
-function renderWisdomQuote(){
+function renderWisdomQuote(nextQuote){
  const box=$("#wisdomQuote");if(!box)return;
- const q=wisdomQuotes[wisdomIndex%wisdomQuotes.length];
+ const q=nextQuote||wisdomQuotes[wisdomIndex%wisdomQuotes.length];
  box.classList.remove("is-changing");void box.offsetWidth;box.classList.add("is-changing");
  box.querySelector(".wisdom-quote-text").textContent="«"+q.text+"»";
  box.querySelector(".wisdom-quote-author").textContent=q.author;
@@ -23,12 +40,16 @@ function renderWisdomQuote(){
  const avatar=box.querySelector(".wisdom-avatar");
  avatar.className="wisdom-avatar";avatar.alt="پرتره تاریخی یا تصویر مستند "+q.author;avatar.loading="eager";
  avatar.onerror=()=>{avatar.classList.add("portrait-unavailable");avatar.removeAttribute("src")};
- if(q.image){avatar.src=q.image;}else{
-  avatar.removeAttribute("src");avatar.classList.remove("portrait-unavailable");
-  const key=q.author_en||q.author;
+ avatar.removeAttribute("src");avatar.classList.remove("portrait-unavailable");
+ const key=q.author_en||q.author;
+ if(q.image){avatar.src=q.image;}
+ else{
   if(!portraitCache.has(key)){
-   const task=(async()=>{for(const lang of ["fa","en"]){try{const title=lang==="fa"?q.author:(q.author_en||q.author);const res=await fetch("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));if(!res.ok)continue;const data=await res.json();const url=data.thumbnail?.source||data.originalimage?.source;if(url)return url;}catch{}}return "";})();
-   portraitCache.set(key,task);
+   const task=(async()=>{
+    try{const api="https://"+(q.author_en?"en":"fa")+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q.author_en||q.author);const res=await fetch(api);if(res.ok){const data=await res.json();const url=data.thumbnail?.source||data.originalimage?.source;if(url)return url;}}catch{}
+    try{const api="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch="+encodeURIComponent((q.author_en||q.author)+" portrait")+"&prop=imageinfo&iiprop=url&iiurlwidth=420&format=json&origin=*";const res=await fetch(api);if(res.ok){const data=await res.json();const pages=Object.values(data.query?.pages||{});const page=pages.find(p=>p.imageinfo?.[0]?.thumburl||p.imageinfo?.[0]?.url);if(page)return page.imageinfo[0].thumburl||page.imageinfo[0].url;}}catch{}
+    return "";
+   })();portraitCache.set(key,task);
   }
   portraitCache.get(key).then(url=>{if(url&&box.querySelector(".wisdom-quote-text")?.textContent==="«"+q.text+"»")avatar.src=url;});
  }
@@ -49,8 +70,9 @@ function addDashboard(){
   const quote=document.createElement("div");quote.id="wisdomQuote";quote.className="wisdom-quote";
   quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div><div class="wisdom-quote-links"><a class="wisdom-quote-source" target="_blank" rel="noopener">منبع اشعار</a><a class="wisdom-portrait-source" target="_blank" rel="noopener">منبع پرتره</a></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
   original.replaceWith(quote);renderWisdomQuote();
-  fetch("/data/wisdom-quotes.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=300){wisdomQuotes=data;wisdomIndex=Math.floor(Math.random()*wisdomQuotes.length);renderWisdomQuote();}}).catch(err=>console.warn("Wisdom library fallback:",err));
-  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wisdomIndex=(wisdomIndex+1)%wisdomQuotes.length;renderWisdomQuote()},11000);
+  fetch("/data/wisdom-quotes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=300){wisdomQuotes=data;wisdomDeck=[];renderWisdomQuote(nextWisdomQuote());}}).catch(err=>console.warn("Wisdom library fallback:",err));
+  if(window.__wisdomRotationTimer)clearInterval(window.__wisdomRotationTimer);
+  window.__wisdomRotationTimer=setInterval(()=>renderWisdomQuote(nextWisdomQuote()),8500);
  }
 }
 
@@ -59,8 +81,29 @@ function adminEditor(){
  if(!admin)return;
  const root=$("#adminPanel");if(!root||root.querySelector("#auroraStateEditor"))return;
  const box=document.createElement("section");box.className="aurora-admin-editor";box.id="auroraStateEditor";
- box.innerHTML='<section class="aurora-system-doctor" id="auroraSystemDoctor"><div class="asd-head"><span>✦ دستیار فنی هوشمند مدیریت</span><small>جدا از گفت‌وگوی اعضا</small></div><p>سلامت پایگاه داده، ساختار اطلاعات، آرشیو و اتصال هوش مصنوعی را بررسی می‌کند. فقط تعمیرهای امن و ازپیش‌تعریف‌شده را خودکار انجام می‌دهد.</p><div class="asd-actions"><button type="button" class="btn secondary" id="asdDiagnose">بررسی هوشمند سامانه</button><button type="button" class="btn" id="asdRepair">اجرای تعمیرهای امن</button></div><div id="asdReport" aria-live="polite">برای شروع، بررسی هوشمند را اجرا کنید.</div></section><h3>مرکز کنترل کامل اطلاعات و قابلیت‌ها</h3><p>تمام داده‌ها و تنظیمات قابل ذخیره سامانه در این ویرایشگر در دسترس مدیر است؛ از اعضا، امتیازها و سخنرانی‌ها تا تقویم، موضوعات، برنامه هفتگی، ساختار سازمانی و گزارش‌ها. قبل از ذخیره، نسخه پشتیبان بگیرید.</p><textarea id="auroraStateJson" spellcheck="false" aria-label="ویرایش کامل اطلاعات سامانه"></textarea><div class="aurora-admin-actions"><button class="btn secondary" id="auroraReloadState">بارگذاری آخرین اطلاعات</button><button class="btn secondary" id="auroraFormatState">مرتب‌سازی JSON</button><button class="btn" id="auroraSaveState">ذخیره همه تغییرات</button></div><div class="aurora-admin-hint">این ابزار داده‌های سامانه را به‌صورت کامل ویرایش می‌کند. ساختار اصلی آرایه‌های اعضا، سخنرانی‌ها، امتیازهای تکمیلی، تقویم و موضوعات را حذف نکنید. رمزها و نشست‌های ورود در این بخش نمایش داده نمی‌شوند.</div>';
+ box.innerHTML='<section class="aurora-admin-ai" id="auroraAdminAI"><div class="aai-heading"><span>✦ هوش مصنوعی اختصاصی مدیریت</span><small>متصل به اطلاعات زنده سامانه، پیام‌ها و گزارش‌ها</small></div><div class="aai-messages" id="aaiMessages" aria-live="polite"><div class="aai-bubble assistant">سلام مدیر! اطلاعات اعضا، سخنرانی‌ها، امتیازها، موضوعات، تقویم، اطلاعیه‌ها، پیام‌های انجمن و گزارش‌های هوش مصنوعی را برای پاسخ‌گویی بررسی می‌کنم. چه کاری انجام دهیم؟</div></div><form class="aai-form" id="aaiForm"><textarea id="aaiQuestion" rows="2" maxlength="3000" placeholder="مثلاً وضعیت اعضا را تحلیل کن، مشکلات سامانه را پیدا کن یا گزارش این هفته را آماده کن…"></textarea><button type="submit" id="aaiSend">ارسال به دستیار مدیریت ✦</button></form><small class="aai-footnote">دستیار داده‌های زنده را تحلیل می‌کند؛ تغییرات حساس را بدون تأیید مدیر انجام نمی‌دهد.</small></section><section class="aurora-system-doctor" id="auroraSystemDoctor"><div class="asd-head"><span>✦ دستیار فنی هوشمند مدیریت</span><small>جدا از گفت‌وگوی اعضا</small></div><p>سلامت پایگاه داده، ساختار اطلاعات، آرشیو و اتصال هوش مصنوعی را بررسی می‌کند. فقط تعمیرهای امن و ازپیش‌تعریف‌شده را خودکار انجام می‌دهد.</p><div class="asd-actions"><button type="button" class="btn secondary" id="asdDiagnose">بررسی هوشمند سامانه</button><button type="button" class="btn" id="asdRepair">اجرای تعمیرهای امن</button></div><div id="asdReport" aria-live="polite">برای شروع، بررسی هوشمند را اجرا کنید.</div></section><h3>مرکز کنترل کامل اطلاعات و قابلیت‌ها</h3><p>تمام داده‌ها و تنظیمات قابل ذخیره سامانه در این ویرایشگر در دسترس مدیر است؛ از اعضا، امتیازها و سخنرانی‌ها تا تقویم، موضوعات، برنامه هفتگی، ساختار سازمانی و گزارش‌ها. قبل از ذخیره، نسخه پشتیبان بگیرید.</p><textarea id="auroraStateJson" spellcheck="false" aria-label="ویرایش کامل اطلاعات سامانه"></textarea><div class="aurora-admin-actions"><button class="btn secondary" id="auroraReloadState">بارگذاری آخرین اطلاعات</button><button class="btn secondary" id="auroraFormatState">مرتب‌سازی JSON</button><button class="btn" id="auroraSaveState">ذخیره همه تغییرات</button></div><div class="aurora-admin-hint">این ابزار داده‌های سامانه را به‌صورت کامل ویرایش می‌کند. ساختار اصلی آرایه‌های اعضا، سخنرانی‌ها، امتیازهای تکمیلی، تقویم و موضوعات را حذف نکنید. رمزها و نشست‌های ورود در این بخش نمایش داده نمی‌شوند.</div>';
  const anchor=root.querySelector("#adminStats")?.parentElement||root.firstElementChild;anchor?anchor.before(box):root.prepend(box);
+ const aiForm=$("#aaiForm"),aiField=$("#aaiQuestion"),aiMessagesRoot=$("#aaiMessages"),aiSend=$("#aaiSend");
+ const adminHistory=[];
+ const appendAdminBubble=(role,content)=>{const node=document.createElement("div");node.className="aai-bubble "+role;node.textContent=content;aiMessagesRoot.append(node);aiMessagesRoot.scrollTop=aiMessagesRoot.scrollHeight;return node};
+ aiForm.onsubmit=async event=>{
+  event.preventDefault();const question=aiField.value.trim();if(!question||aiSend.disabled)return;
+  appendAdminBubble("user",question);aiField.value="";const pending=appendAdminBubble("assistant","در حال بررسی اطلاعات سامانه…");aiSend.disabled=true;
+  const history=adminHistory.slice(-8);let answer="";
+  try{
+   const response=await fetch("/api/admin/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"text/event-stream, application/json"},body:JSON.stringify({question,history})});
+   if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.error||data.diagnostic||"اتصال به دستیار مدیریت برقرار نشد")}
+   const type=response.headers.get("content-type")||"";
+   if(response.body&&type.includes("text/event-stream")){
+    const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
+    const parse=line=>{line=line.trim();if(!line.startsWith("data:"))return;const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")return;try{const obj=JSON.parse(raw);answer+=obj.response??obj.choices?.[0]?.delta?.content??obj.delta??""}catch{answer+=raw}pending.textContent=answer;aiMessagesRoot.scrollTop=aiMessagesRoot.scrollHeight};
+    while(true){const chunk=await reader.read();if(chunk.done)break;buffer+=decoder.decode(chunk.value,{stream:true});const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";lines.forEach(parse)}buffer+=decoder.decode();if(buffer.trim())parse(buffer);
+   }else{const data=await response.json();answer=String(data.answer||"");pending.textContent=answer}
+   if(!answer)throw Error("پاسخی دریافت نشد");
+   adminHistory.push({role:"user",content:question},{role:"assistant",content:answer});
+  }catch(error){pending.textContent="خطا: "+error.message;pending.classList.add("error")}
+  finally{aiSend.disabled=false;aiField.focus();aiMessagesRoot.scrollTop=aiMessagesRoot.scrollHeight}
+ };
  const field=$("#auroraStateJson");
  const load=()=>{field.value=JSON.stringify(state||{},null,2)};
  $("#auroraReloadState").onclick=async()=>{try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("دریافت اطلاعات ناموفق بود");state=await r.json();load();window.renderAll?.();window.toast?.("آخرین اطلاعات بارگذاری شد")}catch(e){window.toast?.(e.message)}};
