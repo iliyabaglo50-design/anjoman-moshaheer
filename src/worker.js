@@ -425,7 +425,7 @@ async function handleApi(request, env, path) {
       try {
         result = await env.AI.run("@cf/openai/gpt-oss-120b", {
           messages, max_tokens: mode === "speech" ? 2600 : 1200,
-          temperature: mode === "speech" ? 0.55 : 0.25, top_p: 0.85, stream: true
+          temperature: mode === "speech" ? 0.55 : 0.25, top_p: 0.85, reasoning_effort: "low", stream: true
         });
       } catch (primaryError) {
         console.error("PRIMARY_AI_MODEL_FALLBACK", primaryError?.message || primaryError);
