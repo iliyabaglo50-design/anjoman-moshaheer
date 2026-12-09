@@ -479,7 +479,7 @@ async function handleApi(request, env, path) {
         return json({ error: "مدل پاسخ متنی برنگرداند؛ جزئیات فنی در پیام خطا آمده است." }, 502);
       }
       await env.DB.prepare("INSERT INTO ai_conversations (id, member_id, member_name, mode, topic_title, question, answer) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(conversationId, memberId, String(member.name).slice(0,120), mode, topicTitle, question, answer.slice(0,16000));
+        .bind(conversationId, memberId, String(member.name).slice(0,120), mode, topicTitle, question, answer.slice(0,16000)).run();
       return json({ answer: answer.slice(0, 12000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
