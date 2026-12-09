@@ -588,7 +588,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:560px){.view#ai{padding:0;border-radius:0;margin:0 -1px}.view#ai .ai-page-hero{min-height:0;padding:24px 19px;border-radius:0 0 22px 22px;gap:8px}.view#ai .ai-page-orb-wrap{flex-basis:68px;width:68px;height:68px;margin:0}.view#ai .ai-page-orb{width:49px;height:49px;border-radius:16px;font-size:28px}.view#ai .ai-page-copy h2{font-size:23px}.view#ai .ai-page-copy p{font-size:10px}.view#ai .ai-page-tags{gap:5px}.view#ai .ai-page-tags span{font-size:8px;padding:6px 8px}.view#ai .ai-member-strip{margin:12px 10px;padding:11px}.view#ai .ai-studio-grid{padding:0 10px 16px}.view#ai .ai-chat-panel{min-height:560px}.view#ai .ai-messages{min-height:330px;max-height:480px;padding:13px}.view#ai .ai-message{max-width:96%;font-size:11px}.view#ai .ai-chat-tools{gap:5px;padding:9px}.view#ai .ai-chat-tools button{font-size:8px;padding:7px}.view#ai .ai-topic-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.view#ai .ai-page-orb,.view#ai .ai-page-orb-ring,.view#ai .ai-page-hero:after{animation:none}}
 
-</style><link rel="stylesheet" href="/aurora.css?v=3">
+</style><link rel="stylesheet" href="/aurora.css?v=4">
 </head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -1196,5 +1196,5 @@ async function enterSite(){
 }
 async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;currentMember=null;sessionStorage.removeItem("anjoman_member_id");document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
 (async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
-</script><script src="/aurora.js?v=3" defer></script>
+</script><script src="/aurora.js?v=4" defer></script>
 </body></html>
