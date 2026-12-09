@@ -380,20 +380,16 @@ async function handleApi(request, env, path) {
       const context = "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) +
         (topicTitle ? "؛ موضوع اختصاصی ثبت‌شده برای این عضو: " + topicTitle : "");
       const messages = [{ role: "system", content: systemPrompt + "\\n" + context }, ...history, { role: "user", content: question }];
+      // Use the stable non-streaming Workers AI response path. The previous raw
+      // upstream stream was passed through directly; browser reader failures surfaced
+      // as "network error" and left failed assistant bubbles in the chat.
       const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
         messages,
-        max_completion_tokens: mode === "speech" ? 3200 : 1400,
+        max_completion_tokens: mode === "speech" ? 2600 : 1100,
         temperature: mode === "speech" ? 0.62 : 0.45,
         reasoning_effort: "low",
-        stream: true
+        stream: false
       });
-      if (result instanceof ReadableStream) {
-        return new Response(result, { status: 200, headers: {
-          "content-type": "text/event-stream; charset=utf-8",
-          "cache-control": "no-cache, no-transform",
-          "x-accel-buffering": "no"
-        }});
-      }
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
       const rawAnswer = result?.response
         ?? result?.result?.response
