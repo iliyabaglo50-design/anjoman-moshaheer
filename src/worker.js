@@ -357,6 +357,40 @@ async function handleApi(request, env, path) {
     }
   }
 
+  // Admin-only system diagnostics and safe, predefined repairs.
+  if (path === "/api/admin/system-assistant" && method === "POST") {
+    if (!memberOK || !adminOK) return json({ error: "دسترسی فقط برای مدیریت مجاز است" }, 403);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      const action = body.action === "repair" ? "repair" : "diagnose";
+      const checks = [], repairs = [];
+      const add = (name, ok, detail, severity) => checks.push({ name, ok: Boolean(ok), detail: String(detail || "").slice(0, 300), severity: severity || "info" });
+      let dbOk = false, logsOk = false;
+      try { await env.DB.prepare("SELECT 1 AS alive").first(); dbOk = true; add("اتصال پایگاه داده", true, "پایگاه داده پاسخ می‌دهد."); }
+      catch (e) { add("اتصال پایگاه داده", false, e?.message || "اتصال برقرار نشد", "critical"); }
+      try { const current = await readState(env); const ok = Boolean(current && validState(current.data)); add("ساختار اطلاعات اصلی", ok, ok ? "ساختار داده‌های اصلی معتبر است." : "اطلاعات اصلی وجود ندارد یا آرایه‌های ضروری ناقص‌اند.", ok ? "info" : "critical"); }
+      catch (e) { add("ساختار اطلاعات اصلی", false, e?.message || "خواندن اطلاعات ناموفق بود", "critical"); }
+      try { const table = await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='ai_chat_logs'").first(); logsOk = Boolean(table); add("آرشیو مکالمات هوش مصنوعی", logsOk, logsOk ? "جدول آرشیو موجود است." : "جدول آرشیو وجود ندارد.", logsOk ? "info" : "warning"); }
+      catch (e) { add("آرشیو مکالمات هوش مصنوعی", false, e?.message || "بررسی جدول ناموفق بود", "warning"); }
+      add("اتصال مدل هوش مصنوعی", Boolean(env.AI), env.AI ? "اتصال AI در Worker تعریف شده است." : "Binding با نام AI در تنظیمات Worker تعریف نشده است.", env.AI ? "info" : "critical");
+      if (action === "repair" && dbOk) {
+        if (!logsOk) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS ai_chat_logs (id TEXT PRIMARY KEY, member_id TEXT NOT NULL, member_name TEXT NOT NULL, mode TEXT NOT NULL DEFAULT 'chat', question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+          repairs.push("جدول آرشیو گفت‌وگوها ساخته شد.");
+        }
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_ai_chat_logs_member_created ON ai_chat_logs(member_id, created_at)").run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_ai_chat_logs_created ON ai_chat_logs(created_at)").run();
+        repairs.push("نمایه‌های جست‌وجو و مرتب‌سازی آرشیو بررسی شدند.");
+      }
+      const report = { action, checked_at: new Date().toISOString(), checks, repairs, safe_scope: "فقط بررسی اتصال‌ها و ساخت جدول/نمایه‌های ازپیش‌تعریف‌شده؛ بدون تغییر محتوای اعضا، رمزها یا کد برنامه." };
+      if (env.AI) {
+        try { const result = await env.AI.run("@cf/openai/gpt-oss-120b", { messages: [{ role: "system", content: "تو دستیار فنی پنل مدیریت انجمن مشاهیر هستی. فقط بر اساس گزارش ساخت‌یافته تحلیل کن. هرگز وانمود نکن کدی را تغییر داده‌ای. خطای قطعی را از هشدار احتمالی جدا کن. اگر مشکل نیازمند تنظیمات Cloudflare یا تغییر کد است، دقیقاً بگو. فارسی و روشن پاسخ بده." }, { role: "user", content: JSON.stringify(report) }], max_tokens: 700, temperature: 0.1, reasoning_effort: "low" }); report.explanation = String(result?.response || result?.choices?.[0]?.message?.content || result?.result?.response || "").slice(0, 5000); }
+        catch (e) { report.explanation = "گزارش فنی آماده است، اما مدل تحلیل‌گر مدیریت در دسترس نبود: " + String(e?.message || e).slice(0, 220); }
+      } else report.explanation = "گزارش فنی آماده است. برای تحلیل هوشمند، Binding هوش مصنوعی با نام AI را در Cloudflare Worker فعال کنید.";
+      return json(report);
+    } catch (error) { console.error("ADMIN_SYSTEM_ASSISTANT_ERROR", error?.stack || error); return json({ error: "بررسی یا ترمیم سامانه ناموفق بود", diagnostic: String(error?.message || error).slice(0, 240) }, 500); }
+  }
   if (path === "/api/admin/ai-chats" && method === "GET") {
     if (!memberOK || !adminOK) return json({ error: "دسترسی فقط برای مدیریت مجاز است" }, 403);
     try {
