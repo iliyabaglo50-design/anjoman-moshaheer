@@ -1,6 +1,23 @@
 /* MOSHAHEER AURORA experience layer — progressive AI + complete admin editor */
 (()=>{"use strict";
 const $=s=>document.querySelector(s),safe=v=>String(v??"");
+const wisdomQuotes=[
+ {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی شیرازی",era:"گلستان · باب اول",face:"saadi"},
+ {text:"درخت دوستی بنشان که کام دل به بار آرد؛ نهال دشمنی برکن که رنج بی‌شمار آرد",author:"حافظ شیرازی",era:"غزل ۱۱۵",face:"hafez"},
+ {text:"از محبت تلخ‌ها شیرین شود؛ از محبت مس‌ها زرین شود",author:"مولانا",era:"مثنوی معنوی",face:"rumi"},
+ {text:"تار و پود عالم امکان به هم پیوسته است؛ عالمی را شاد کرد آن کس که یک دل شاد کرد",author:"صائب تبریزی",era:"بیت مشهور",face:"saeb"}
+];
+let wisdomIndex=0;
+function renderWisdomQuote(){
+ const box=$("#wisdomQuote");if(!box)return;
+ const q=wisdomQuotes[wisdomIndex%wisdomQuotes.length];
+ box.classList.remove("is-changing");void box.offsetWidth;box.classList.add("is-changing");
+ box.querySelector(".wisdom-quote-text").textContent="«"+q.text+"»";
+ box.querySelector(".wisdom-quote-author").textContent=q.author;
+ box.querySelector(".wisdom-quote-era").textContent=q.era;
+ const avatar=box.querySelector(".wisdom-avatar");avatar.className="wisdom-avatar face-"+q.face;avatar.setAttribute("aria-label","نگاره کارتونی "+q.author);
+ box.querySelector(".wisdom-avatar-name").textContent=q.author;
+}
 function addDashboard(){
  const dash=$("#dashboard");if(!dash||dash.querySelector(".aurora-dashboard"))return;
  const hero=document.createElement("section");hero.className="aurora-dashboard";hero.innerHTML='<div class="aurora-dashboard-content"><span class="aurora-dashboard-kicker"><i></i> MOSHAHEER · LIVE OVERVIEW</span><h2>به جهان پویای مشاهیر خوش آمدید</h2><p>مرکز فرماندهی انجمن؛ جایی برای دیدن مسیر رشد، دستاوردها، سخنرانی‌ها و حرکت اعضا به سوی قله‌های تازه.</p></div><div class="aurora-dashboard-orb" aria-hidden="true"></div>';
@@ -9,7 +26,15 @@ function addDashboard(){
  const items=[["اعضای فعال",()=>((state?.members||[]).filter(x=>x.status!=="غیرفعال").length),"♙"],["سخنرانی‌ها",()=>((state?.speeches||[]).length),"✦"],["موضوعات",()=>((state?.topics||[]).length),"◈"],["میانگین امتیاز",()=>{const a=state?.speeches||[];return a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0},"↗"]];
  stats.innerHTML=items.map(([label,fn,ico])=>'<div class="aurora-quickstat"><span>'+ico+'</span><small>'+label+'</small><strong>'+fn()+'</strong></div>').join("");
  hero.after(stats);
+ const original=document.querySelector("#dashboard .hero:not(.aurora-dashboard) p");
+ if(original&&!$("#wisdomQuote")){
+  const quote=document.createElement("div");quote.id="wisdomQuote";quote.className="wisdom-quote";
+  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><div class="wisdom-avatar face-saadi"><i></i><b></b><em></em></div><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
+  original.replaceWith(quote);renderWisdomQuote();
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wisdomIndex=(wisdomIndex+1)%wisdomQuotes.length;renderWisdomQuote()},11000);
+ }
 }
+
 function refreshDash(){const dash=$("#dashboard"),stats=dash?.querySelector(".aurora-quickstats");if(!stats)return;const a=state?.speeches||[],vals=[(state?.members||[]).filter(x=>x.status!=="غیرفعال").length,a.length,(state?.topics||[]).length,a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0];stats.querySelectorAll("strong").forEach((el,i)=>el.textContent=vals[i].toLocaleString("fa-IR"))}
 function adminEditor(){
  if(!admin)return;
@@ -95,6 +120,14 @@ function installScopedObservers(){
   chatObserver.observe(messages,{childList:true});
  }
 }
-document.addEventListener("DOMContentLoaded",()=>{addDashboard();particles();adminEditor();enhanceAI();installScopedObservers()});
-setTimeout(()=>{addDashboard();particles();adminEditor();enhanceAI();installScopedObservers()},500);
+function connectDashboardRefresh(){
+ const original=window.renderAll;
+ if(typeof original==="function"&&!original.__auroraWrapped){
+  const wrapped=function(){const value=original.apply(this,arguments);refreshDash();return value};
+  wrapped.__auroraWrapped=true;window.renderAll=wrapped;
+ }
+ refreshDash();
+}
+document.addEventListener("DOMContentLoaded",()=>{addDashboard();particles();adminEditor();enhanceAI();installScopedObservers();connectDashboardRefresh()});
+setTimeout(()=>{addDashboard();particles();adminEditor();enhanceAI();installScopedObservers();connectDashboardRefresh()},500);
 })();

@@ -588,7 +588,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:560px){.view#ai{padding:0;border-radius:0;margin:0 -1px}.view#ai .ai-page-hero{min-height:0;padding:24px 19px;border-radius:0 0 22px 22px;gap:8px}.view#ai .ai-page-orb-wrap{flex-basis:68px;width:68px;height:68px;margin:0}.view#ai .ai-page-orb{width:49px;height:49px;border-radius:16px;font-size:28px}.view#ai .ai-page-copy h2{font-size:23px}.view#ai .ai-page-copy p{font-size:10px}.view#ai .ai-page-tags{gap:5px}.view#ai .ai-page-tags span{font-size:8px;padding:6px 8px}.view#ai .ai-member-strip{margin:12px 10px;padding:11px}.view#ai .ai-studio-grid{padding:0 10px 16px}.view#ai .ai-chat-panel{min-height:560px}.view#ai .ai-messages{min-height:330px;max-height:480px;padding:13px}.view#ai .ai-message{max-width:96%;font-size:11px}.view#ai .ai-chat-tools{gap:5px;padding:9px}.view#ai .ai-chat-tools button{font-size:8px;padding:7px}.view#ai .ai-topic-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.view#ai .ai-page-orb,.view#ai .ai-page-orb-ring,.view#ai .ai-page-hero:after{animation:none}}
 
-</style><link rel="stylesheet" href="/aurora.css?v=4">
+</style><link rel="stylesheet" href="/aurora.css?v=5">
 </head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
@@ -735,6 +735,12 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
     <div class="panel-head"><h3>🛡 مدیریت گفت‌وگو و مسدودسازی</h3><span class="tag">کنترل مدیر</span></div>
     <p class="muted">مدیر می‌تواند دسترسی ارسال پیام در چت را برای هر عضو مسدود یا آزاد کند و پیام نامناسب را حذف کند.</p>
     <div id="adminCommunityModeration"><div class="community-empty">در حال دریافت اطلاعات گفتگو…</div></div>
+   </div>
+   <div class="panel admin-ai-log-console">
+    <div class="panel-head"><h3>🧠 آرشیو گفت‌وگوهای هوش مصنوعی اعضا</h3><span class="tag">فقط مدیریت</span></div>
+    <p class="muted">سابقه پرسش‌ها و پاسخ‌های دستیار برای بررسی کیفیت و پیگیری مشکلات؛ فقط مدیر احراز هویت‌شده به این بخش دسترسی دارد.</p>
+    <div class="form-grid"><label>فیلتر بر اساس عضو<select class="field" id="adminAIChatMember" onchange="loadAdminAIChats(this.value)"><option value="">همه اعضا</option></select></label><div class="form-actions" style="align-self:end"><button class="btn secondary" type="button" onclick="loadAdminAIChats(document.getElementById('adminAIChatMember')?.value||'')">به‌روزرسانی آرشیو ↻</button></div></div>
+    <div id="adminAIChatList" class="admin-ai-chat-list"><div class="community-empty">برای مشاهده آرشیو، وارد مدیریت شوید.</div></div>
    </div>
    <div class="panel"><div class="panel-head"><h3>✎ مدیریت امتیاز اعضا</h3><span class="muted">ویرایش امتیاز پایه خدماتی یا ثبت امتیاز تکمیلی</span></div>
     <div class="form-grid"><label>انتخاب عضو<select class="field" id="editMember"></select></label><label>امتیاز خدماتی پایه<input class="field" id="servicePoints" type="number"></label><label>عنوان امتیاز تکمیلی<input class="field" id="extraType" placeholder="مثلاً امتیاز تشویقی"></label><label>مقدار امتیاز تکمیلی<input class="field" id="extraPoints" type="number" value="0"></label><label style="grid-column:1/-1">علت / توضیحات<textarea class="field" id="extraNote" placeholder="علت ثبت یا اصلاح امتیاز..."></textarea></label></div>
@@ -886,7 +892,7 @@ async function publishAdminAnnouncement(){
 }
 function renderAdminAnnouncementHistory(items){
  const el=document.getElementById("adminAnnouncementHistory");if(!el)return;
- el.innerHTML=items.length?items.slice(0,5).map(x=>'<div class="community-item"><div class="community-meta"><b class="community-author">'+esc(x.title||"اطلاعیه")+'</b><span>'+new Date(x.created_at).toLocaleString("fa-IR")+'</span></div><div class="community-body">'+esc(x.body)+'</div></div>').join(""):'<div class="community-empty">هنوز اطلاعیه‌ای منتشر نشده است.</div>';
+ el.innerHTML=items.length?items.slice(0,30).map(x=>'<div class="community-item"><div class="community-meta"><b class="community-author">'+esc(x.title||"اطلاعیه")+'</b><span>'+new Date(x.created_at).toLocaleString("fa-IR")+'</span></div><div class="community-body">'+esc(x.body)+'</div><div class="form-actions"><button class="btn secondary small" onclick="moderateCommunity(&quot;edit_message&quot;,&quot;'+esc(x.id)+'&quot;)">ویرایش</button><button class="btn danger small" onclick="moderateCommunity(&quot;delete_message&quot;,&quot;'+esc(x.id)+'&quot;)">حذف</button></div></div>').join(""):'<div class="community-empty">هنوز اطلاعیه‌ای منتشر نشده است.</div>';
 }
 function renderAdminCommunityTools(){
  const el=document.getElementById("adminCommunityModeration");if(!el)return;
@@ -894,13 +900,34 @@ function renderAdminCommunityTools(){
  el.innerHTML='<div class="moderation-grid"><section><h4>دسترسی چت اعضا</h4><div class="moderation-list">'+active.map(m=>{
   const ban=communityBans.find(x=>String(x.member_id)===String(m.id));
   return '<div class="moderation-row"><div><b>'+esc(m.name)+'</b><small>'+esc(m.role||"عضو")+'</small></div><span class="moderation-state '+(ban?"blocked":"allowed")+'">'+(ban?"مسدود":"مجاز")+'</span><button class="btn '+(ban?"secondary":"danger")+' small" onclick="moderateCommunity(\''+(ban?"unban":"ban")+'\',\''+esc(m.id)+'\')">'+(ban?"رفع مسدودی":"مسدودسازی چت")+'</button></div>';
- }).join("")+'</div></section><section><h4>مدیریت پیام‌های چت ('+chats.length+')</h4><div class="moderation-list">'+(chats.length?chats.slice(0,30).map(x=>'<div class="moderation-row"><div><b>'+esc(x.author_name)+'</b><small>'+esc(x.body.slice(0,100))+'</small></div><button class="btn danger small" onclick="moderateCommunity(\'delete_message\',\''+esc(x.id)+'\')">حذف پیام</button></div>').join(""):'<div class="community-empty">پیامی برای مدیریت وجود ندارد.</div>')+'</div></section></div>';
+ }).join("")+'</div></section><section><h4>مدیریت پیام‌های چت ('+chats.length+')</h4><div class="moderation-list">'+(chats.length?chats.slice(0,30).map(x=>'<div class="moderation-row"><div><b>'+esc(x.author_name)+'</b><small>'+esc(x.body.slice(0,100))+'</small></div><div class="form-actions"><button class="btn secondary small" onclick="moderateCommunity(\'edit_message\',\''+esc(x.id)+'\')">ویرایش</button><button class="btn danger small" onclick="moderateCommunity(\'delete_message\',\''+esc(x.id)+'\')">حذف پیام</button></div></div>').join(""):'<div class="community-empty">پیامی برای مدیریت وجود ندارد.</div>')+'</div></section></div>';
 }
 async function moderateCommunity(action,id){
  if(!admin)return;
  const reason=action==="ban"?(prompt("علت مسدودسازی چت (اختیاری):")||""):"";
+ let title="",body="";
+ if(action==="edit_message"){
+  const item=communityItems.find(x=>String(x.id)===String(id));if(!item)return;
+  title=prompt("عنوان پیام:",item.title||"");if(title===null)return;
+  body=prompt("متن پیام:",item.body||"");if(body===null)return;
+  if(!body.trim()){toast("متن پیام نمی‌تواند خالی باشد");return}
+ }
  if(action==="delete_message"&&!confirm("این پیام از گفت‌وگو حذف شود؟"))return;
- try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action,target_id:id,reason})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"عملیات انجام نشد");await loadCommunity();toast(action==="ban"?"ارسال پیام این عضو مسدود شد":action==="unban"?"مسدودی چت برداشته شد":"پیام حذف شد")}catch(e){toast(e.message||"خطا در مدیریت چت")}
+ try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action,target_id:id,reason,title,body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"عملیات انجام نشد");await loadCommunity();toast(action==="ban"?"ارسال پیام این عضو مسدود شد":action==="unban"?"مسدودی چت برداشته شد":action==="edit_message"?"پیام ویرایش شد":"پیام حذف شد")}catch(e){toast(e.message||"خطا در مدیریت چت")}
+}
+async function loadAdminAIChats(memberId=""){
+ if(!admin)return;
+ const box=document.getElementById("adminAIChatList"),select=document.getElementById("adminAIChatMember");if(!box)return;
+ if(select&&select.options.length<=1)select.innerHTML='<option value="">همه اعضا</option>'+(state?.members||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join("");
+ if(select&&memberId)select.value=memberId;
+ box.innerHTML='<div class="community-empty">در حال دریافت سابقه گفت‌وگوها…</div>';
+ try{
+  const url="/api/admin/ai-chats?limit=300"+(memberId?"&member_id="+encodeURIComponent(memberId):"");
+  const r=await fetch(url,{cache:"no-store",credentials:"same-origin"}),d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||"دریافت آرشیو ناموفق بود");
+  const rows=Array.isArray(d.conversations)?d.conversations:[];
+  box.innerHTML=rows.length?rows.map(x=>'<article class="admin-ai-log"><div class="admin-ai-log-meta"><b>'+esc(x.member_name)+'</b><span>'+new Date(x.created_at).toLocaleString("fa-IR")+'</span><small>'+(x.mode==="speech"?"تولید سخنرانی":"گفت‌وگوی آزاد")+'</small></div><div class="admin-ai-log-q"><b>پرسش عضو</b><p>'+esc(x.question)+'</p></div><div class="admin-ai-log-a"><b>پاسخ دستیار</b><p>'+esc(x.answer||"پاسخی ثبت نشده است")+'</p></div></article>').join(""):'<div class="community-empty">هنوز گفت‌وگویی در آرشیو ثبت نشده است.</div>';
+ }catch(e){box.innerHTML='<div class="community-empty">'+esc(e.message)+'</div>'}
 }
 let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
  function setAIPrompt(value){const field=document.getElementById("aiQuestion");if(field){field.value=value;field.focus()}}
@@ -1107,7 +1134,7 @@ function renderTopics(){let q=(document.getElementById("topicSearch")?.value||""
 function renderAll(){renderDashboard();renderMembers();renderGradebook();renderLeaderboard();renderSpeeches();renderDiscipline();renderCalendar();renderTopics();if(admin)renderAdmin()}
 async function loginAdmin(){
  const input=document.getElementById("adminPass"),error=document.getElementById("loginError");
- try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();loadCommunity();toast("ورود به پنل مدیریت موفق بود");}
+ try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
@@ -1196,5 +1223,5 @@ async function enterSite(){
 }
 async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;currentMember=null;sessionStorage.removeItem("anjoman_member_id");document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
 (async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
-</script><script src="/aurora.js?v=4" defer></script>
+</script><script src="/aurora.js?v=5" defer></script>
 </body></html>
