@@ -1,0 +1,78 @@
+/* MOSHAHEER AURORA experience layer — progressive AI + complete admin editor */
+(()=>{"use strict";
+const $=s=>document.querySelector(s),safe=v=>String(v??"");
+function addDashboard(){
+ const dash=$("#dashboard");if(!dash||dash.querySelector(".aurora-dashboard"))return;
+ const hero=document.createElement("section");hero.className="aurora-dashboard";hero.innerHTML='<div class="aurora-dashboard-content"><span class="aurora-dashboard-kicker"><i></i> MOSHAHEER · LIVE OVERVIEW</span><h2>به جهان پویای مشاهیر خوش آمدید</h2><p>مرکز فرماندهی انجمن؛ جایی برای دیدن مسیر رشد، دستاوردها، سخنرانی‌ها و حرکت اعضا به سوی قله‌های تازه.</p></div><div class="aurora-dashboard-orb" aria-hidden="true"></div>';
+ dash.prepend(hero);
+ const stats=document.createElement("div");stats.className="aurora-quickstats";
+ const items=[["اعضای فعال",()=>((window.state?.members||[]).filter(x=>x.status!=="غیرفعال").length),"♙"],["سخنرانی‌ها",()=>((window.state?.speeches||[]).length),"✦"],["موضوعات",()=>((window.state?.topics||[]).length),"◈"],["میانگین امتیاز",()=>{const a=window.state?.speeches||[];return a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0},"↗"]];
+ stats.innerHTML=items.map(([label,fn,ico])=>'<div class="aurora-quickstat"><span>'+ico+'</span><small>'+label+'</small><strong>'+fn()+'</strong></div>').join("");
+ hero.after(stats);
+}
+function refreshDash(){const dash=$("#dashboard"),stats=dash?.querySelector(".aurora-quickstats");if(!stats)return;const a=window.state?.speeches||[],vals=[(window.state?.members||[]).filter(x=>x.status!=="غیرفعال").length,a.length,(window.state?.topics||[]).length,a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0];stats.querySelectorAll("strong").forEach((el,i)=>el.textContent=vals[i].toLocaleString("fa-IR"))}
+function adminEditor(){
+ if(!window.admin)return;
+ const root=$("#adminPanel");if(!root||root.querySelector("#auroraStateEditor"))return;
+ const box=document.createElement("section");box.className="aurora-admin-editor";box.id="auroraStateEditor";
+ box.innerHTML='<h3>مرکز کنترل کامل اطلاعات و قابلیت‌ها</h3><p>تمام داده‌ها و تنظیمات قابل ذخیره سامانه در این ویرایشگر در دسترس مدیر است؛ از اعضا، امتیازها و سخنرانی‌ها تا تقویم، موضوعات، برنامه هفتگی، ساختار سازمانی و گزارش‌ها. قبل از ذخیره، نسخه پشتیبان بگیرید.</p><textarea id="auroraStateJson" spellcheck="false" aria-label="ویرایش کامل اطلاعات سامانه"></textarea><div class="aurora-admin-actions"><button class="btn secondary" id="auroraReloadState">بارگذاری آخرین اطلاعات</button><button class="btn secondary" id="auroraFormatState">مرتب‌سازی JSON</button><button class="btn" id="auroraSaveState">ذخیره همه تغییرات</button></div><div class="aurora-admin-hint">این ابزار داده‌های سامانه را به‌صورت کامل ویرایش می‌کند. ساختار اصلی آرایه‌های اعضا، سخنرانی‌ها، امتیازهای تکمیلی، تقویم و موضوعات را حذف نکنید. رمزها و نشست‌های ورود در این بخش نمایش داده نمی‌شوند.</div>';
+ const anchor=root.querySelector("#adminStats")?.parentElement||root.firstElementChild;anchor?anchor.before(box):root.prepend(box);
+ const field=$("#auroraStateJson");
+ const load=()=>{field.value=JSON.stringify(window.state||{},null,2)};
+ $("#auroraReloadState").onclick=async()=>{try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("دریافت اطلاعات ناموفق بود");window.state=await r.json();load();window.renderAll?.();window.toast?.("آخرین اطلاعات بارگذاری شد")}catch(e){window.toast?.(e.message)}};
+ $("#auroraFormatState").onclick=()=>{try{field.value=JSON.stringify(JSON.parse(field.value),null,2)}catch(e){window.toast?.("ساختار JSON معتبر نیست: "+e.message)}};
+ $("#auroraSaveState").onclick=async()=>{try{const next=JSON.parse(field.value);const required=["members","speeches","extras","calendar","topics"];if(!next||required.some(k=>!Array.isArray(next[k])))throw Error("ساختار اصلی اطلاعات ناقص است");if(!confirm("تمام تغییرات ویرایشگر در سامانه ذخیره شود؟"))return;window.state=next;const ok=await window.save?.();if(ok){load();window.renderAll?.();window.toast?.("همه تغییرات با موفقیت ذخیره شد")}}catch(e){window.toast?.("ذخیره انجام نشد: "+e.message)}};
+ load();
+}
+function particles(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector(".aurora-particle"))return;for(let i=0;i<18;i++){const p=document.createElement("i");p.className="aurora-particle";p.style.left=(Math.random()*100)+"%";p.style.bottom=(-Math.random()*20)+"px";p.style.animationDuration=(12+Math.random()*18)+"s";p.style.animationDelay=(-Math.random()*24)+"s";document.body.append(p)}}
+function enhanceAI(){
+ const messages=$("#aiMessages");if(!messages||$("#auroraAITools"))return;
+ const tools=document.createElement("div");tools.className="ai-tools";tools.id="auroraAITools";
+ tools.innerHTML='<button data-prompt="لطفاً موضوع را مرحله‌به‌مرحله و با مثال توضیح بده.">توضیح مرحله‌ای</button><button data-prompt="برای این موضوع یک برنامه عملی و زمان‌بندی‌شده طراحی کن.">برنامه‌ریز هوشمند</button><button data-prompt="نکات کلیدی، اشتباهات رایج و راهکارهای بهتر را فهرست کن.">تحلیل عمیق</button><button data-prompt="برای این موضوع ۱۰ ایده تازه و غیرتکراری پیشنهاد بده.">ایده‌پرداز</button><button data-prompt="پاسخ قبلی را خلاصه و نکات مهم را برجسته کن.">خلاصه‌ساز</button><button id="auroraClearChat">گفت‌وگوی تازه</button>';
+ messages.before(tools);
+ tools.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{const f=$("#aiQuestion");if(f){f.value=b.dataset.prompt;f.focus()}});
+ $("#auroraClearChat").onclick=()=>{if(confirm("گفت‌وگوی فعلی پاک شود؟")){window.aiMessages=[];window.renderAIChat?.()}};
+}
+function addAIMessageActions(){
+ const nodes=[...document.querySelectorAll("#aiMessages .ai-message.assistant")];
+ nodes.forEach((node,i)=>{if(node.querySelector(".ai-message-actions"))return;const content=node.textContent||"";if(!content.trim())return;const actions=document.createElement("div");actions.className="ai-message-actions";actions.innerHTML='<button type="button">کپی پاسخ</button><button type="button">ادامه و بسط پاسخ</button>';actions.children[0].onclick=()=>navigator.clipboard?.writeText(content).then(()=>window.toast?.("پاسخ کپی شد")).catch(()=>window.toast?.("کپی در این مرورگر در دسترس نیست"));actions.children[1].onclick=()=>{const f=$("#aiQuestion");if(f){f.value="پاسخ قبلی را با جزئیات بیشتر ادامه بده و از تکرار مطالب گفته‌شده خودداری کن.";f.focus()}};node.append(actions)});
+}
+let aiBusy=false;
+async function streamAI(mode){
+ if(aiBusy)return;
+ const member=window.currentMember,field=$("#aiQuestion"),typed=field?.value.trim()||"",speech=mode==="speech",topic=window.aiSelectedTopic||"";
+ if(!member){window.showMemberChooser?.();return}
+ if(speech&&!topic){window.toast?.("ابتدا یکی از موضوعات اختصاصی خودت را انتخاب کن");return}
+ if(!speech&&!typed){window.toast?.("پیامت را بنویس");field?.focus();return}
+ const question=speech?(typed||"برای این موضوع یک متن سخنرانی کامل و جذاب آماده کن."):typed;
+ const history=(window.aiMessages||[]).slice(-12).map(m=>({role:m.role,content:m.content}));
+ window.aiMessages.push({role:"user",content:speech?"🎤 تولید متن سخنرانی: "+topic:question});
+ const pending={role:"assistant",content:"",pending:true};window.aiMessages.push(pending);window.renderAIChat?.();if(field)field.value="";
+ aiBusy=true;const buttons=document.querySelectorAll(".ai-send-btn,.ai-generate-btn");buttons.forEach(b=>b.disabled=true);
+ const controller=new AbortController();let got="";
+ try{
+  const response=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"text/event-stream, application/json"},body:JSON.stringify({question,member_id:member.id,topic_title:topic,mode:speech?"speech":"chat",history}),signal:controller.signal});
+  if(!response.ok){const d=await response.json().catch(()=>({}));throw Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("دستیار فعلاً در دسترس نیست ("+response.status+")"))}
+  const type=response.headers.get("content-type")||"";
+  if(response.body&&type.includes("text/event-stream")){
+   const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";
+   const add=piece=>{if(typeof piece!=="string"||!piece)return;got+=piece;pending.content=got;window.renderAIChat?.();};
+   const parseLine=line=>{line=line.trim();if(!line||line.startsWith(":")||line.startsWith("event:")||!line.startsWith("data:"))return;const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")return;try{const obj=JSON.parse(raw);add(obj.response??obj.choices?.[0]?.delta?.content??obj.choices?.[0]?.message?.content??obj.result?.response??obj.delta??"")}catch{add(raw)}};
+   while(true){const chunk=await reader.read();if(chunk.done)break;buffer+=decoder.decode(chunk.value,{stream:true});const lines=buffer.split(/\r?\n/);buffer=lines.pop()||"";lines.forEach(parseLine)}
+   buffer+=decoder.decode();if(buffer.trim())parseLine(buffer);
+  }else{
+   const d=await response.json().catch(()=>({}));const answer=String(d.answer||d.response||"");if(!answer)throw Error(d.error||"پاسخی دریافت نشد.");
+   // Fallback: reveal the completed response in short readable bursts instead of a sudden jump.
+   for(let i=0;i<answer.length;i+=9){got+=answer.slice(i,i+9);pending.content=got;window.renderAIChat?.();await new Promise(resolve=>setTimeout(resolve,12))}
+  }
+  if(!got)throw Error("پاسخی از مدل دریافت نشد؛ دوباره تلاش کن.");
+  pending.content=got;pending.pending=false;
+ }catch(e){pending.content=e.name==="AbortError"?"تولید پاسخ متوقف شد":(e.message||"خطا در ارتباط با دستیار");pending.pending=false;pending.error=true}
+ finally{aiBusy=false;buttons.forEach(b=>b.disabled=false);window.renderAIChat?.();addAIMessageActions()}
+}
+window.askInternalAI=streamAI;
+const observer=new MutationObserver(()=>{addDashboard();refreshDash();adminEditor();enhanceAI();addAIMessageActions()});
+observer.observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",()=>{addDashboard();particles();adminEditor();enhanceAI()});
+setTimeout(()=>{addDashboard();particles();adminEditor();enhanceAI()},500);
+})();
