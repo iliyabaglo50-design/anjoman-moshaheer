@@ -110,6 +110,77 @@ async function ensureInitialized(env) {
 function validState(data) {
   return data && REQUIRED_ARRAYS.every(k => Array.isArray(data[k]));
 }
+
+// Rubika bot polling is driven by the Worker Cron Trigger.
+async function rubikaCall(env, method, payload = {}) {
+  if (!env.RUBIKA_BOT_TOKEN) throw new Error("RUBIKA_BOT_TOKEN is not configured");
+  const response = await fetch("https://botapi.rubika.ir/v3/" + encodeURIComponent(env.RUBIKA_BOT_TOKEN) + "/" + method, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.status !== "OK") throw new Error("Rubika " + method + " failed: " + String(result.status_det || result.status || response.status).slice(0,160));
+  return result.data || {};
+}
+async function ensureRubikaTables(env) {
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS rubika_subscribers (chat_id TEXT PRIMARY KEY, sender_id TEXT, active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS rubika_settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)").run();
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS rubika_reminders (event_id TEXT NOT NULL, reminder_kind TEXT NOT NULL, chat_id TEXT NOT NULL, sent_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(event_id, reminder_kind, chat_id))").run();
+}
+async function pollRubikaUpdates(env) {
+  if (!env.RUBIKA_BOT_TOKEN) return;
+  await ensureRubikaTables(env);
+  const saved = await env.DB.prepare("SELECT value FROM rubika_settings WHERE key = 'next_offset_id'").first();
+  const data = await rubikaCall(env, "getUpdates", { limit: 100, ...(saved?.value ? { offset_id: saved.value } : {}) });
+  const updates = Array.isArray(data.updates) ? data.updates : [];
+  for (const item of updates) {
+    const update = item?.update || item;
+    if (update?.type !== "NewMessage") continue;
+    const chatId = String(update.chat_id || "");
+    const message = update.new_message || {};
+    const text = String(message.text || "").trim();
+    if (!chatId || !text) continue;
+    if (/^\/(start|subscribe)(\s|$)/i.test(text)) {
+      await env.DB.prepare("INSERT INTO rubika_subscribers (chat_id, sender_id, active, updated_at) VALUES (?, ?, 1, CURRENT_TIMESTAMP) ON CONFLICT(chat_id) DO UPDATE SET sender_id = excluded.sender_id, active = 1, updated_at = CURRENT_TIMESTAMP").bind(chatId, String(message.sender_id || "")).run();
+      await rubikaCall(env, "sendMessage", { chat_id: chatId, text: "سلام! 🌟 شما در سامانه یادآوری سخنرانی‌های انجمن مشاهیر ثبت شدید. پیش از هر سخنرانی، یادآوری ۲۴ ساعت و ۲ ساعت قبل برایتان ارسال می‌شود. برای لغو پیام‌ها /stop را بفرستید." });
+    } else if (/^\/stop(\s|$)/i.test(text)) {
+      await env.DB.prepare("UPDATE rubika_subscribers SET active = 0, updated_at = CURRENT_TIMESTAMP WHERE chat_id = ?").bind(chatId).run();
+      await rubikaCall(env, "sendMessage", { chat_id: chatId, text: "یادآوری‌ها برای شما غیرفعال شد. هر زمان خواستید دوباره /start را بفرستید." });
+    } else if (/^\/help(\s|$)/i.test(text)) {
+      await rubikaCall(env, "sendMessage", { chat_id: chatId, text: "دستورات ربات انجمن مشاهیر:\n/start — فعال‌سازی یادآوری‌ها\n/stop — لغو یادآوری‌ها\n/help — راهنما" });
+    }
+  }
+  if (data.next_offset_id) await env.DB.prepare("INSERT INTO rubika_settings (key, value) VALUES ('next_offset_id', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(String(data.next_offset_id)).run();
+}
+async function sendRubikaReminders(env) {
+  if (!env.RUBIKA_BOT_TOKEN) return;
+  await ensureRubikaTables(env);
+  const current = await readState(env);
+  if (!current?.data?.calendar) return;
+  const subscribers = await env.DB.prepare("SELECT chat_id FROM rubika_subscribers WHERE active = 1").all();
+  const chats = (subscribers.results || []).map(x => x.chat_id);
+  if (!chats.length) return;
+  const now = Date.now();
+  for (const event of current.data.calendar) {
+    const at = Date.parse(event.scheduledAt || "");
+    if (!Number.isFinite(at) || at <= now || ["لغوشده", "لغو شده", "انجام‌شده", "انجام شده"].includes(String(event.status || "").trim())) continue;
+    for (const [kind, offset, label] of [["24h", 86400000, "۲۴ ساعت"], ["2h", 7200000, "۲ ساعت"]]) {
+      if (now < at - offset) continue;
+      for (const chatId of chats) {
+        const eventId = String(event.id || event.topic || at);
+        const exists = await env.DB.prepare("SELECT 1 AS found FROM rubika_reminders WHERE event_id = ? AND reminder_kind = ? AND chat_id = ?").bind(eventId, kind, chatId).first();
+        if (exists) continue;
+        const message = "⏰ یادآوری سخنرانی انجمن مشاهیر\n\n👤 سخنران: " + String(event.name || "اعلام‌نشده") + "\n📚 موضوع: " + String(event.topic || "بدون عنوان") + "\n🗓 زمان: " + new Date(at).toLocaleString("fa-IR") + "\n\nتا شروع برنامه " + label + " باقی مانده است.";
+        try {
+          await rubikaCall(env, "sendMessage", { chat_id: chatId, text: message });
+          await env.DB.prepare("INSERT OR IGNORE INTO rubika_reminders (event_id, reminder_kind, chat_id) VALUES (?, ?, ?)").bind(eventId, kind, chatId).run();
+        } catch (error) { console.error("RUBIKA_REMINDER_SEND_FAILED", chatId, error?.message || error); }
+      }
+    }
+  }
+}
+async function runRubikaCron(env) {
+  try { await pollRubikaUpdates(env); } catch (error) { console.error("RUBIKA_POLL_ERROR", error?.stack || error); }
+  try { await sendRubikaReminders(env); } catch (error) { console.error("RUBIKA_CRON_ERROR", error?.stack || error); }
+}
+
 async function handleApi(request, env, path) {
   const method = request.method.toUpperCase();
 
@@ -145,6 +216,12 @@ async function handleApi(request, env, path) {
   const memberOK = await validSession(request, "anjoman_session", "member", secret);
   const adminOK = await validSession(request, "anjoman_admin", "admin", secret);
 
+  if (path === "/api/rubika/status" && method === "GET") {
+    if (!memberOK || !adminOK) return json({ error: "دسترسی فقط برای مدیریت مجاز است" }, 403);
+    await ensureRubikaTables(env);
+    const count = await env.DB.prepare("SELECT COUNT(*) AS total FROM rubika_subscribers WHERE active = 1").first();
+    return json({ configured: Boolean(env.RUBIKA_BOT_TOKEN), activeSubscribers: Number(count?.total || 0), username: "@MoshaheerAssistantBot" });
+  }
   if (path === "/api/auth") {
     if (method === "GET") return json({ authenticated: memberOK });
     if (method === "DELETE") return json({ ok: true }, 200, { "set-cookie": cookie("anjoman_session", "", 0) });
@@ -633,6 +710,7 @@ async function handleApi(request, env, path) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) { ctx.waitUntil(runRubikaCron(env)); },
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, "") || "/";
