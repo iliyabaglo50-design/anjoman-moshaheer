@@ -71,7 +71,10 @@ async function streamAI(mode){
  finally{aiBusy=false;buttons.forEach(b=>b.disabled=false);window.renderAIChat?.();addAIMessageActions()}
 }
 window.askInternalAI=streamAI;
-const observer=new MutationObserver(()=>{addDashboard();refreshDash();adminEditor();enhanceAI();addAIMessageActions()});
+// Observe only for one-time enhancements that may appear after login or view changes.
+// Do not refresh dashboard text from this observer: mutating observed nodes here
+// would retrigger the observer forever and freeze the browser.
+const observer=new MutationObserver(()=>{adminEditor();enhanceAI();addAIMessageActions()});
 observer.observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",()=>{addDashboard();particles();adminEditor();enhanceAI()});
 setTimeout(()=>{addDashboard();particles();adminEditor();enhanceAI()},500);
