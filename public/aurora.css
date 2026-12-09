@@ -54,3 +54,35 @@ body{background:radial-gradient(ellipse at 12% 8%,#dce8ff 0,transparent 28%),rad
 @keyframes particleRise{from{transform:translate3d(0,25px,0) scale(.6);opacity:0}15%{opacity:.25}85%{opacity:.18}to{transform:translate3d(35px,-110vh,0) scale(1.3);opacity:0}}
 @media(max-width:760px){.aurora-dashboard{border-radius:22px;padding:22px 18px;min-height:205px}.aurora-dashboard-orb{width:70px;height:70px;left:5%;top:12%;opacity:.8}.aurora-dashboard h2{max-width:75%;font-size:24px}.aurora-dashboard p{max-width:78%;font-size:10px}.aurora-quickstats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.aurora-quickstat{padding:12px;border-radius:15px}.aurora-quickstat strong{font-size:21px}.aurora-admin-editor{padding:14px}.aurora-admin-editor textarea{min-height:220px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Wisdom spotlight: rotating Persian literature and floating caricature */
+.wisdom-quote{position:relative;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:112px;margin:18px 0 24px;padding:20px 24px 20px 30px;overflow:hidden;border:1px solid #8ce9ff66;border-radius:22px;color:#f8fbff;background:radial-gradient(circle at 12% 50%,#35c7df36,transparent 30%),linear-gradient(110deg,#10264a,#263d83 52%,#6247a4);box-shadow:0 16px 42px #233c7930,inset 0 1px #ffffff20}
+.wisdom-quote:before{content:"";position:absolute;inset:-80% 35%;background:linear-gradient(90deg,transparent,#ffffff18,transparent);transform:rotate(22deg);animation:wisdomSheen 8s ease-in-out infinite}
+@keyframes wisdomSheen{50%{transform:translateX(120%) rotate(22deg)}}
+.wisdom-quote-copy{position:relative;z-index:2;max-width:85%;display:grid;gap:6px}
+.wisdom-quote-kicker{font-size:9px;letter-spacing:1.2px;font-weight:900;color:#9beeff}
+.wisdom-quote-text{font-size:clamp(14px,1.8vw,20px);line-height:2;font-weight:850;color:#fff;text-wrap:pretty}
+.wisdom-quote-by{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.wisdom-quote-author{font-size:11px;color:#ffe4a3}.wisdom-quote-era{font-size:9px;color:#c7d8f6}
+.wisdom-portrait-wrap{position:relative;z-index:2;flex:0 0 110px;height:110px;display:grid;place-items:center;animation:wisdomFly 5s ease-in-out infinite}
+@keyframes wisdomFly{0%,100%{transform:translate3d(0,4px,0) rotate(-5deg)}50%{transform:translate3d(0,-12px,0) rotate(6deg)}}
+.wisdom-flight-orbit{position:absolute;width:100px;height:38px;border:1px solid #9deeffaa;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 18px #76eaff66}
+.wisdom-avatar{position:relative;display:block;width:66px;height:78px;border-radius:46% 46% 38% 38%;background:linear-gradient(145deg,#ffe0b0,#c88a62);border:3px solid #fff4d8;box-shadow:0 10px 24px #080f2b77;transform:rotate(-4deg)}
+.wisdom-avatar:before{content:"";position:absolute;left:8px;right:8px;top:-8px;height:25px;border-radius:70% 70% 30% 30%;background:#27243b}
+.wisdom-avatar:after{content:"";position:absolute;left:17px;top:31px;width:5px;height:5px;border-radius:50%;background:#20243b;box-shadow:21px 0 #20243b,10px 13px 0 -1px #9d5148}
+.wisdom-avatar i{position:absolute;left:22px;top:40px;width:19px;height:15px;border-radius:3px 3px 50% 50%;background:#f4f1e8}
+.wisdom-avatar b{position:absolute;left:-9px;right:-9px;bottom:-13px;height:26px;border-radius:18px 18px 8px 8px;background:linear-gradient(90deg,#f3c56b,#fff0c5,#f3c56b);border:2px solid #fff1c8}
+.wisdom-avatar em{position:absolute;left:23px;top:23px;width:18px;height:8px;border-top:2px solid #41344a;border-radius:50%}
+.face-hafez:before{background:#33243b;border-radius:45% 45% 15% 15%;height:34px;top:-12px}
+.face-hafez:after{box-shadow:21px 0 #20243b,10px 13px 0 -1px #9d5148}
+.face-rumi:before{background:#e8e1d4;border:2px solid #a68b69;left:3px;right:3px;top:-15px;height:31px;border-radius:50% 50% 10% 10%}
+.face-rumi{background:linear-gradient(145deg,#f4d6aa,#b87b59)}
+.face-saeb:before{background:#514052;top:-11px;height:30px}
+.wisdom-avatar-name{position:absolute;bottom:-3px;right:50%;transform:translateX(50%);white-space:nowrap;font-size:8px;color:#e5f7ff;background:#172b52cc;border:1px solid #8be8ff55;border-radius:20px;padding:3px 9px}
+.wisdom-quote-spark{position:absolute;left:18px;top:12px;color:#a6f2ff;font-size:23px;animation:wisdomSpark 3s ease-in-out infinite}
+@keyframes wisdomSpark{50%{transform:rotate(90deg) scale(1.35);opacity:.45}}
+.wisdom-quote.is-changing .wisdom-quote-text{animation:quoteArrive .65s cubic-bezier(.16,1,.3,1)}
+@keyframes quoteArrive{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@media(max-width:700px){.wisdom-quote{padding:16px;gap:8px;min-height:120px}.wisdom-quote-copy{max-width:calc(100% - 88px)}.wisdom-portrait-wrap{flex-basis:82px;transform:scale(.82)}.wisdom-quote-text{font-size:13px;line-height:1.9}}
+@media(prefers-reduced-motion:reduce){.wisdom-quote:before,.wisdom-portrait-wrap,.wisdom-quote-spark{animation:none!important}}
