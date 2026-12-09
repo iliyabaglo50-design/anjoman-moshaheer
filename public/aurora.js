@@ -71,11 +71,30 @@ async function streamAI(mode){
  finally{aiBusy=false;buttons.forEach(b=>b.disabled=false);window.renderAIChat?.();addAIMessageActions()}
 }
 window.askInternalAI=streamAI;
-// Observe only for one-time enhancements that may appear after login or view changes.
-// Do not refresh dashboard text from this observer: mutating observed nodes here
-// would retrigger the observer forever and freeze the browser.
-const observer=new MutationObserver(()=>{adminEditor();enhanceAI();addAIMessageActions()});
-observer.observe(document.documentElement,{childList:true,subtree:true});
-document.addEventListener("DOMContentLoaded",()=>{addDashboard();particles();adminEditor();enhanceAI()});
-setTimeout(()=>{addDashboard();particles();adminEditor();enhanceAI()},500);
+// Scoped observers only: never watch the entire document.
+// Watching the whole page caused repeated full-chat scans during every DOM update.
+function installScopedObservers(){
+ const adminRoot=$("#adminPanel");
+ if(adminRoot){
+  const adminObserver=new MutationObserver(()=>{if(admin){adminEditor();if($("#auroraStateEditor"))adminObserver.disconnect()}});
+  adminObserver.observe(adminRoot,{childList:true,subtree:false});
+ }
+ const messages=$("#aiMessages");
+ if(messages){
+  enhanceAI();
+  const chatObserver=new MutationObserver(records=>{
+   for(const record of records){
+    for(const node of record.addedNodes){
+     if(node.nodeType===1){
+      if(node.matches?.(".ai-message.assistant"))addAIMessageActions();
+      node.querySelectorAll?.(".ai-message.assistant").forEach(()=>addAIMessageActions());
+     }
+    }
+   }
+  });
+  chatObserver.observe(messages,{childList:true});
+ }
+}
+document.addEventListener("DOMContentLoaded",()=>{addDashboard();particles();adminEditor();enhanceAI();installScopedObservers()});
+setTimeout(()=>{addDashboard();particles();adminEditor();enhanceAI();installScopedObservers()},500);
 })();
