@@ -6,11 +6,11 @@ function addDashboard(){
  const hero=document.createElement("section");hero.className="aurora-dashboard";hero.innerHTML='<div class="aurora-dashboard-content"><span class="aurora-dashboard-kicker"><i></i> MOSHAHEER · LIVE OVERVIEW</span><h2>به جهان پویای مشاهیر خوش آمدید</h2><p>مرکز فرماندهی انجمن؛ جایی برای دیدن مسیر رشد، دستاوردها، سخنرانی‌ها و حرکت اعضا به سوی قله‌های تازه.</p></div><div class="aurora-dashboard-orb" aria-hidden="true"></div>';
  dash.prepend(hero);
  const stats=document.createElement("div");stats.className="aurora-quickstats";
- const items=[["اعضای فعال",()=>((window.state?.members||[]).filter(x=>x.status!=="غیرفعال").length),"♙"],["سخنرانی‌ها",()=>((window.state?.speeches||[]).length),"✦"],["موضوعات",()=>((window.state?.topics||[]).length),"◈"],["میانگین امتیاز",()=>{const a=window.state?.speeches||[];return a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0},"↗"]];
+ const items=[["اعضای فعال",()=>((state?.members||[]).filter(x=>x.status!=="غیرفعال").length),"♙"],["سخنرانی‌ها",()=>((state?.speeches||[]).length),"✦"],["موضوعات",()=>((state?.topics||[]).length),"◈"],["میانگین امتیاز",()=>{const a=state?.speeches||[];return a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0},"↗"]];
  stats.innerHTML=items.map(([label,fn,ico])=>'<div class="aurora-quickstat"><span>'+ico+'</span><small>'+label+'</small><strong>'+fn()+'</strong></div>').join("");
  hero.after(stats);
 }
-function refreshDash(){const dash=$("#dashboard"),stats=dash?.querySelector(".aurora-quickstats");if(!stats)return;const a=window.state?.speeches||[],vals=[(window.state?.members||[]).filter(x=>x.status!=="غیرفعال").length,a.length,(window.state?.topics||[]).length,a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0];stats.querySelectorAll("strong").forEach((el,i)=>el.textContent=vals[i].toLocaleString("fa-IR"))}
+function refreshDash(){const dash=$("#dashboard"),stats=dash?.querySelector(".aurora-quickstats");if(!stats)return;const a=state?.speeches||[],vals=[(state?.members||[]).filter(x=>x.status!=="غیرفعال").length,a.length,(state?.topics||[]).length,a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0];stats.querySelectorAll("strong").forEach((el,i)=>el.textContent=vals[i].toLocaleString("fa-IR"))}
 function adminEditor(){
  if(!window.admin)return;
  const root=$("#adminPanel");if(!root||root.querySelector("#auroraStateEditor"))return;
@@ -18,10 +18,10 @@ function adminEditor(){
  box.innerHTML='<h3>مرکز کنترل کامل اطلاعات و قابلیت‌ها</h3><p>تمام داده‌ها و تنظیمات قابل ذخیره سامانه در این ویرایشگر در دسترس مدیر است؛ از اعضا، امتیازها و سخنرانی‌ها تا تقویم، موضوعات، برنامه هفتگی، ساختار سازمانی و گزارش‌ها. قبل از ذخیره، نسخه پشتیبان بگیرید.</p><textarea id="auroraStateJson" spellcheck="false" aria-label="ویرایش کامل اطلاعات سامانه"></textarea><div class="aurora-admin-actions"><button class="btn secondary" id="auroraReloadState">بارگذاری آخرین اطلاعات</button><button class="btn secondary" id="auroraFormatState">مرتب‌سازی JSON</button><button class="btn" id="auroraSaveState">ذخیره همه تغییرات</button></div><div class="aurora-admin-hint">این ابزار داده‌های سامانه را به‌صورت کامل ویرایش می‌کند. ساختار اصلی آرایه‌های اعضا، سخنرانی‌ها، امتیازهای تکمیلی، تقویم و موضوعات را حذف نکنید. رمزها و نشست‌های ورود در این بخش نمایش داده نمی‌شوند.</div>';
  const anchor=root.querySelector("#adminStats")?.parentElement||root.firstElementChild;anchor?anchor.before(box):root.prepend(box);
  const field=$("#auroraStateJson");
- const load=()=>{field.value=JSON.stringify(window.state||{},null,2)};
- $("#auroraReloadState").onclick=async()=>{try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("دریافت اطلاعات ناموفق بود");window.state=await r.json();load();window.renderAll?.();window.toast?.("آخرین اطلاعات بارگذاری شد")}catch(e){window.toast?.(e.message)}};
+ const load=()=>{field.value=JSON.stringify(state||{},null,2)};
+ $("#auroraReloadState").onclick=async()=>{try{const r=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("دریافت اطلاعات ناموفق بود");state=await r.json();load();window.renderAll?.();window.toast?.("آخرین اطلاعات بارگذاری شد")}catch(e){window.toast?.(e.message)}};
  $("#auroraFormatState").onclick=()=>{try{field.value=JSON.stringify(JSON.parse(field.value),null,2)}catch(e){window.toast?.("ساختار JSON معتبر نیست: "+e.message)}};
- $("#auroraSaveState").onclick=async()=>{try{const next=JSON.parse(field.value);const required=["members","speeches","extras","calendar","topics"];if(!next||required.some(k=>!Array.isArray(next[k])))throw Error("ساختار اصلی اطلاعات ناقص است");if(!confirm("تمام تغییرات ویرایشگر در سامانه ذخیره شود؟"))return;window.state=next;const ok=await window.save?.();if(ok){load();window.renderAll?.();window.toast?.("همه تغییرات با موفقیت ذخیره شد")}}catch(e){window.toast?.("ذخیره انجام نشد: "+e.message)}};
+ $("#auroraSaveState").onclick=async()=>{try{const next=JSON.parse(field.value);const required=["members","speeches","extras","calendar","topics"];if(!next||required.some(k=>!Array.isArray(next[k])))throw Error("ساختار اصلی اطلاعات ناقص است");if(!confirm("تمام تغییرات ویرایشگر در سامانه ذخیره شود؟"))return;state=next;const ok=await window.save?.();if(ok){load();window.renderAll?.();window.toast?.("همه تغییرات با موفقیت ذخیره شد")}}catch(e){window.toast?.("ذخیره انجام نشد: "+e.message)}};
  load();
 }
 function particles(){if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector(".aurora-particle"))return;for(let i=0;i<18;i++){const p=document.createElement("i");p.className="aurora-particle";p.style.left=(Math.random()*100)+"%";p.style.bottom=(-Math.random()*20)+"px";p.style.animationDuration=(12+Math.random()*18)+"s";p.style.animationDelay=(-Math.random()*24)+"s";document.body.append(p)}}
@@ -31,7 +31,7 @@ function enhanceAI(){
  tools.innerHTML='<button data-prompt="لطفاً موضوع را مرحله‌به‌مرحله و با مثال توضیح بده.">توضیح مرحله‌ای</button><button data-prompt="برای این موضوع یک برنامه عملی و زمان‌بندی‌شده طراحی کن.">برنامه‌ریز هوشمند</button><button data-prompt="نکات کلیدی، اشتباهات رایج و راهکارهای بهتر را فهرست کن.">تحلیل عمیق</button><button data-prompt="برای این موضوع ۱۰ ایده تازه و غیرتکراری پیشنهاد بده.">ایده‌پرداز</button><button data-prompt="پاسخ قبلی را خلاصه و نکات مهم را برجسته کن.">خلاصه‌ساز</button><button id="auroraClearChat">گفت‌وگوی تازه</button>';
  messages.before(tools);
  tools.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{const f=$("#aiQuestion");if(f){f.value=b.dataset.prompt;f.focus()}});
- $("#auroraClearChat").onclick=()=>{if(confirm("گفت‌وگوی فعلی پاک شود؟")){window.aiMessages=[];window.renderAIChat?.()}};
+ $("#auroraClearChat").onclick=()=>{if(confirm("گفت‌وگوی فعلی پاک شود؟")){aiMessages=[];window.renderAIChat?.()}};
 }
 function addAIMessageActions(){
  const nodes=[...document.querySelectorAll("#aiMessages .ai-message.assistant")];
@@ -40,14 +40,14 @@ function addAIMessageActions(){
 let aiBusy=false;
 async function streamAI(mode){
  if(aiBusy)return;
- const member=window.currentMember,field=$("#aiQuestion"),typed=field?.value.trim()||"",speech=mode==="speech",topic=window.aiSelectedTopic||"";
+ const member=currentMember,field=$("#aiQuestion"),typed=field?.value.trim()||"",speech=mode==="speech",topic=aiSelectedTopic||"";
  if(!member){window.showMemberChooser?.();return}
  if(speech&&!topic){window.toast?.("ابتدا یکی از موضوعات اختصاصی خودت را انتخاب کن");return}
  if(!speech&&!typed){window.toast?.("پیامت را بنویس");field?.focus();return}
  const question=speech?(typed||"برای این موضوع یک متن سخنرانی کامل و جذاب آماده کن."):typed;
- const history=(window.aiMessages||[]).slice(-12).map(m=>({role:m.role,content:m.content}));
- window.aiMessages.push({role:"user",content:speech?"🎤 تولید متن سخنرانی: "+topic:question});
- const pending={role:"assistant",content:"",pending:true};window.aiMessages.push(pending);window.renderAIChat?.();if(field)field.value="";
+ const history=(aiMessages||[]).slice(-12).map(m=>({role:m.role,content:m.content}));
+ aiMessages.push({role:"user",content:speech?"🎤 تولید متن سخنرانی: "+topic:question});
+ const pending={role:"assistant",content:"",pending:true};aiMessages.push(pending);window.renderAIChat?.();if(field)field.value="";
  aiBusy=true;const buttons=document.querySelectorAll(".ai-send-btn,.ai-generate-btn");buttons.forEach(b=>b.disabled=true);
  const controller=new AbortController();let got="";
  try{
