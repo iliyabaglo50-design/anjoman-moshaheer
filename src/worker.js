@@ -295,9 +295,22 @@ async function handleApi(request, env, path) {
           await env.DB.prepare("DELETE FROM community_bans WHERE member_id = ?").bind(targetId).run();
           return json({ ok: true, banned: false });
         }
+        if (action === "edit_message") {
+          const nextTitle = String(body.title || "").trim().slice(0, 120);
+          const nextBody = String(body.body || "").trim().slice(0, 4000);
+          if (!nextBody) return json({ error: "متن پیام نمی‌تواند خالی باشد" }, 400);
+          const existing = await env.DB.prepare("SELECT kind FROM community_messages WHERE id = ?").bind(targetId).first();
+          if (!existing) return json({ error: "پیام پیدا نشد" }, 404);
+          if (["announcement","question"].includes(existing.kind) && !nextTitle) return json({ error: "عنوان پیام الزامی است" }, 400);
+          const result = await env.DB.prepare("UPDATE community_messages SET title = ?, body = ? WHERE id = ?").bind(nextTitle, nextBody, targetId).run();
+          if (!result.meta?.changes) return json({ error: "ویرایش پیام انجام نشد" }, 500);
+          return json({ ok: true, updated: true });
+        }
         if (action === "delete_message") {
-          const result = await env.DB.prepare("DELETE FROM community_messages WHERE id = ? AND kind = ?").bind(targetId, "chat").run();
+          await env.DB.prepare("DELETE FROM community_answers WHERE question_id = ?").bind(targetId).run();
+          const result = await env.DB.prepare("DELETE FROM community_messages WHERE id = ?").bind(targetId).run();
           if (!result.meta?.changes) return json({ error: "پیام پیدا نشد" }, 404);
+          await env.DB.prepare("DELETE FROM community_reads WHERE message_id = ?").bind(targetId).run();
           return json({ ok: true, deleted: true });
         }
         return json({ error: "عملیات مدیریت ناشناخته است" }, 400);
@@ -444,7 +457,7 @@ async function handleApi(request, env, path) {
                 if (chunk.done) break;
                 controller.enqueue(chunk.value);
                 buffer += decoder.decode(chunk.value, { stream: true });
-                const lines = buffer.split(/\\r?\\n/); buffer = lines.pop() || "";
+                const lines = buffer.split(/\r?\n/); buffer = lines.pop() || "";
                 lines.forEach(capture);
               }
               buffer += decoder.decode(); if (buffer.trim()) capture(buffer.trim());
