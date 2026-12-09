@@ -508,7 +508,7 @@ async function handleApi(request, env, path) {
         speeches: (current.data.speeches || []).map(x => ({ name: x.name, topic: x.topic, date: x.date, total: x.total, scores: x.scores })),
         topics: (current.data.topics || []).map(x => ({ title: x.title, speaker: x.speaker, status: x.status, category: x.category })),
         calendar: (current.data.calendar || []).map(x => ({ name: x.name, topic: x.topic, date: x.date, status: x.status })),
-        weekly: current.data.weekly || [], org: current.data.org || [], extras: current.data.extras || []
+        weekly: (current.data.weekly || []).map(x => ({ name:x.name, title:x.title, day:x.day, date:x.date, topic:x.topic, status:x.status })), org: (current.data.org || []).map(x => ({ name:x.name, role:x.role, title:x.title, position:x.position })), extras: (current.data.extras || []).map(x => ({ name:x.name, topic:x.topic, date:x.date, score:x.score, total:x.total, description:x.description }))
       };
       const context = "زمینه واقعی و به‌روز سامانه (داده‌های عمومی و غیرمحرمانه؛ مرجع اصلی پاسخ درباره انجمن):\\n" +
         JSON.stringify(publicContext).slice(0, 26000) +
