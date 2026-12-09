@@ -86,3 +86,14 @@ body{background:radial-gradient(ellipse at 12% 8%,#dce8ff 0,transparent 28%),rad
 @keyframes quoteArrive{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
 @media(max-width:700px){.wisdom-quote{padding:16px;gap:8px;min-height:120px}.wisdom-quote-copy{max-width:calc(100% - 88px)}.wisdom-portrait-wrap{flex-basis:82px;transform:scale(.82)}.wisdom-quote-text{font-size:13px;line-height:1.9}}
 @media(prefers-reduced-motion:reduce){.wisdom-quote:before,.wisdom-portrait-wrap,.wisdom-quote-spark{animation:none!important}}
+
+
+.admin-ai-chat-list{display:grid;gap:12px;margin-top:16px;max-height:680px;overflow:auto;padding:3px}
+.admin-ai-log{border:1px solid #dfe7f5;border-radius:16px;padding:14px;background:linear-gradient(145deg,#fff,#f7f9ff)}
+.admin-ai-log-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-bottom:9px;border-bottom:1px solid #e8edf7;color:#273d65;font-size:11px}
+.admin-ai-log-meta span,.admin-ai-log-meta small{color:#7b88a0;font-size:9px}
+.admin-ai-log-q,.admin-ai-log-a{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:11px;line-height:2}
+.admin-ai-log-q{background:#fff7e9;color:#654a20}
+.admin-ai-log-a{background:#eef5ff;color:#203d70}
+.admin-ai-log p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0 0}
+.admin-ai-log-console .form-grid{align-items:end}
