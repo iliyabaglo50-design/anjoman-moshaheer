@@ -370,9 +370,9 @@ async function handleApi(request, env, path) {
       const assignedTitles = [...calendarTopics.map(item => item.topic), ...bankTopics.map(item => item.title)].map(normalize);
       if (mode === "speech" && !topicTitle) return json({ error: "موضوع سخنرانی انتخاب نشده است" }, 400);
       if (topicTitle && !assignedTitles.includes(normalize(topicTitle))) return json({ error: "این موضوع در برنامه یا بانک موضوعات به نام شما ثبت نشده است" }, 403);
-      const history = Array.isArray(body.history) ? body.history.slice(-10).map(item => ({
+      const history = Array.isArray(body.history) ? body.history.slice(-6).map(item => ({
         role: item?.role === "assistant" ? "assistant" : "user",
-        content: String(item?.content || "").slice(0, 2000)
+        content: String(item?.content || "").slice(0, 1200)
       })).filter(item => item.content) : [];
       const systemPrompt = mode === "speech"
         ? "تو نویسنده و مربی حرفه‌ای سخنرانی فارسی انجمن مشاهیر هستی. برای موضوع تعیین‌شده یک متن سخنرانی کامل، منسجم، دقیق و شنیدنی به فارسی بنویس. متن را با عنوان جذاب، شروع گیرا، مقدمه، بخش‌های اصلی با مثال‌های ملموس، انتقال‌های روان، جمع‌بندی اثرگذار و جمله پایانی به‌یادماندنی تنظیم کن. متناسب با مخاطب عمومی و اجرای شفاهی بنویس؛ از کلی‌گویی و ادعاهای ساختگی پرهیز کن و اگر مدت‌زمان مشخص نشده، متن حدود ۷ تا ۱۰ دقیقه باشد. عنوان موضوع را عوض نکن. خروجی را خوانا و بخش‌بندی‌شده ارائه کن."
@@ -382,10 +382,18 @@ async function handleApi(request, env, path) {
       const messages = [{ role: "system", content: systemPrompt + "\\n" + context }, ...history, { role: "user", content: question }];
       const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
         messages,
-        max_completion_tokens: mode === "speech" ? 2600 : 1400,
+        max_completion_tokens: mode === "speech" ? 2600 : 900,
         temperature: mode === "speech" ? 0.62 : 0.45,
-        reasoning_effort: "low"
+        reasoning_effort: "low",
+        stream: true
       });
+      if (result instanceof ReadableStream) {
+        return new Response(result, { status: 200, headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          "x-accel-buffering": "no"
+        }});
+      }
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
       const rawAnswer = result?.response
         ?? result?.result?.response
