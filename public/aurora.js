@@ -12,7 +12,7 @@ function addDashboard(){
 }
 function refreshDash(){const dash=$("#dashboard"),stats=dash?.querySelector(".aurora-quickstats");if(!stats)return;const a=state?.speeches||[],vals=[(state?.members||[]).filter(x=>x.status!=="غیرفعال").length,a.length,(state?.topics||[]).length,a.length?Math.round(a.reduce((s,x)=>s+(Number(x.total)||0),0)/a.length):0];stats.querySelectorAll("strong").forEach((el,i)=>el.textContent=vals[i].toLocaleString("fa-IR"))}
 function adminEditor(){
- if(!window.admin)return;
+ if(!admin)return;
  const root=$("#adminPanel");if(!root||root.querySelector("#auroraStateEditor"))return;
  const box=document.createElement("section");box.className="aurora-admin-editor";box.id="auroraStateEditor";
  box.innerHTML='<h3>مرکز کنترل کامل اطلاعات و قابلیت‌ها</h3><p>تمام داده‌ها و تنظیمات قابل ذخیره سامانه در این ویرایشگر در دسترس مدیر است؛ از اعضا، امتیازها و سخنرانی‌ها تا تقویم، موضوعات، برنامه هفتگی، ساختار سازمانی و گزارش‌ها. قبل از ذخیره، نسخه پشتیبان بگیرید.</p><textarea id="auroraStateJson" spellcheck="false" aria-label="ویرایش کامل اطلاعات سامانه"></textarea><div class="aurora-admin-actions"><button class="btn secondary" id="auroraReloadState">بارگذاری آخرین اطلاعات</button><button class="btn secondary" id="auroraFormatState">مرتب‌سازی JSON</button><button class="btn" id="auroraSaveState">ذخیره همه تغییرات</button></div><div class="aurora-admin-hint">این ابزار داده‌های سامانه را به‌صورت کامل ویرایش می‌کند. ساختار اصلی آرایه‌های اعضا، سخنرانی‌ها، امتیازهای تکمیلی، تقویم و موضوعات را حذف نکنید. رمزها و نشست‌های ورود در این بخش نمایش داده نمی‌شوند.</div>';
