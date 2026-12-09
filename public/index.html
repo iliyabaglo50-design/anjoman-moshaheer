@@ -588,6 +588,36 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:560px){.view#ai{padding:0;border-radius:0;margin:0 -1px}.view#ai .ai-page-hero{min-height:0;padding:24px 19px;border-radius:0 0 22px 22px;gap:8px}.view#ai .ai-page-orb-wrap{flex-basis:68px;width:68px;height:68px;margin:0}.view#ai .ai-page-orb{width:49px;height:49px;border-radius:16px;font-size:28px}.view#ai .ai-page-copy h2{font-size:23px}.view#ai .ai-page-copy p{font-size:10px}.view#ai .ai-page-tags{gap:5px}.view#ai .ai-page-tags span{font-size:8px;padding:6px 8px}.view#ai .ai-member-strip{margin:12px 10px;padding:11px}.view#ai .ai-studio-grid{padding:0 10px 16px}.view#ai .ai-chat-panel{min-height:560px}.view#ai .ai-messages{min-height:330px;max-height:480px;padding:13px}.view#ai .ai-message{max-width:96%;font-size:11px}.view#ai .ai-chat-tools{gap:5px;padding:9px}.view#ai .ai-chat-tools button{font-size:8px;padding:7px}.view#ai .ai-topic-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.view#ai .ai-page-orb,.view#ai .ai-page-orb-ring,.view#ai .ai-page-hero:after{animation:none}}
 
+
+/* MOSHAHEER MOTION SYSTEM — expressive, lightweight and accessibility-aware */
+:root{--motion-fast:150ms;--motion-mid:280ms;--motion-slow:650ms}
+@keyframes pageEnter{from{opacity:0;transform:translateY(12px) scale(.995);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes softFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-8px,0)}}
+@keyframes haloPulse{0%,100%{box-shadow:0 0 0 0 rgba(79,125,231,.12),0 12px 30px rgba(48,75,140,.08)}50%{box-shadow:0 0 0 9px rgba(79,125,231,0),0 18px 42px rgba(48,75,140,.16)}}
+@keyframes shimmerSweep{0%{background-position:180% 0}100%{background-position:-180% 0}}
+@keyframes messageIn{from{opacity:0;transform:translateY(9px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes aiTyping{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.view.active{animation:pageEnter .42s cubic-bezier(.2,.75,.25,1) both}
+.panel,.stat,.member-card,.announcement-card,.community-item,.ai-chat-panel,.ai-topic-panel{transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease}
+.panel:hover,.stat:hover,.member-card:hover,.announcement-card:hover{box-shadow:0 20px 48px rgba(32,55,96,.12)}
+.stat:hover,.member-card:hover,.announcement-card:hover{transform:translateY(-4px)}
+.hero,.announcement-hero,.ai-page-hero{isolation:isolate}
+.hero:before,.announcement-hero:before,.ai-page-hero:before{content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.13) 48%,transparent 72%);background-size:220% 100%;animation:shimmerSweep 9s linear infinite}
+.ai-page-orb,.ai-assistant-orb,.ai-chat-orb{animation:softFloat 3.8s ease-in-out infinite,haloPulse 4.5s ease-in-out infinite}
+.ai-message{animation:messageIn .28s ease both}
+.ai-message.pending:after{content:"";display:inline-block;width:5px;height:5px;margin-right:8px;border-radius:50%;background:currentColor;box-shadow:9px 0 currentColor,18px 0 currentColor;animation:aiTyping 1.1s infinite}
+.ai-chat-panel,.ai-topic-panel{box-shadow:0 18px 48px rgba(26,48,88,.09)}
+.ai-chat-tools button,.ai-topic-card,.mobile-nav-item,.nav{transition:all .22s cubic-bezier(.2,.75,.25,1)}
+.ai-chat-tools button:hover,.ai-topic-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(41,77,145,.13)}
+button:focus-visible,.field:focus-visible{outline:3px solid rgba(75,119,222,.35);outline-offset:3px}
+.community-item:hover,.moderation-row:hover{border-color:#b9c9e8;box-shadow:0 9px 24px rgba(30,55,100,.07)}
+.announcement-card.is-unread{animation:messageIn .45s ease both}
+#adminAIConversationMonitor .community-item{border-right:3px solid #6c78d8}
+#adminAIConversationMonitor .community-item:nth-child(2n){border-right-color:#25a78c}
+#adminAIConversationMonitor .community-body{max-height:260px;overflow:auto}
+.toast.show{animation:messageIn .24s ease both}
+@media(hover:none){.panel:hover,.stat:hover,.member-card:hover,.announcement-card:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style></head>
 <body>
 <div id="siteGate" class="login-box" style="margin:8vh auto;display:block">
