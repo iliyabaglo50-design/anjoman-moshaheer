@@ -300,6 +300,20 @@ async function handleApi(request, env, path) {
           if (!result.meta?.changes) return json({ error: "پیام پیدا نشد" }, 404);
           return json({ ok: true, deleted: true });
         }
+        if (action === "delete_announcement") {
+          const result = await env.DB.prepare("DELETE FROM community_messages WHERE id = ? AND kind = 'announcement'").bind(targetId).run();
+          if (!result.meta?.changes) return json({ error: "اطلاعیه پیدا نشد" }, 404);
+          await env.DB.prepare("DELETE FROM community_reads WHERE message_id = ?").bind(targetId).run();
+          return json({ ok: true, deleted: true });
+        }
+        if (action === "edit_announcement" || action === "edit_message") {
+          const title = String(body.title || "").trim().slice(0,120), text = String(body.body || "").trim().slice(0,4000);
+          if (!text || (action === "edit_announcement" && !title)) return json({ error: "عنوان و متن معتبر نیست" }, 400);
+          const kind = action === "edit_announcement" ? "announcement" : "chat";
+          const result = await env.DB.prepare("UPDATE community_messages SET title = ?, body = ? WHERE id = ? AND kind = ?").bind(title, text, targetId, kind).run();
+          if (!result.meta?.changes) return json({ error: "پیام پیدا نشد" }, 404);
+          return json({ ok: true, updated: true });
+        }
         return json({ error: "عملیات مدیریت ناشناخته است" }, 400);
       }
       if (kind === "mark_read") {
@@ -344,6 +358,23 @@ async function handleApi(request, env, path) {
     }
   }
 
+  if (path === "/api/ai-monitor" && method === "GET") {
+    if (!adminOK) return json({ error: "دسترسی فقط برای مدیریت مجاز است" }, 403);
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_conversations (
+        id TEXT PRIMARY KEY, member_id TEXT NOT NULL, member_name TEXT NOT NULL,
+        mode TEXT NOT NULL DEFAULT 'chat', topic_title TEXT NOT NULL DEFAULT '',
+        question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      const rows = await env.DB.prepare("SELECT id, member_id, member_name, mode, topic_title, question, answer, created_at FROM ai_conversations ORDER BY created_at DESC LIMIT 300").all();
+      return json({ conversations: rows.results || [] });
+    } catch (error) {
+      console.error("AI_MONITOR_ERROR", error?.stack || error);
+      return json({ error: "خواندن تاریخچه گفت‌وگوها ناموفق بود" }, 500);
+    }
+  }
+
   if (path === "/api/assistant" && method === "POST") {
     if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
     if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
@@ -376,10 +407,17 @@ async function handleApi(request, env, path) {
       })).filter(item => item.content) : [];
       const systemPrompt = mode === "speech"
         ? "تو نویسنده و مربی حرفه‌ای سخنرانی فارسی انجمن مشاهیر هستی. برای موضوع تعیین‌شده یک متن سخنرانی کامل، منسجم، دقیق و شنیدنی به فارسی بنویس. متن را با عنوان جذاب، شروع گیرا، مقدمه، بخش‌های اصلی با مثال‌های ملموس، انتقال‌های روان، جمع‌بندی اثرگذار و جمله پایانی به‌یادماندنی تنظیم کن. متناسب با مخاطب عمومی و اجرای شفاهی بنویس؛ از کلی‌گویی و ادعاهای ساختگی پرهیز کن و اگر مدت‌زمان مشخص نشده، متن حدود ۷ تا ۱۰ دقیقه باشد. عنوان موضوع را عوض نکن. خروجی را خوانا و بخش‌بندی‌شده ارائه کن."
-        : "تو دستیار هوشمند فارسی‌زبان و شخصی انجمن مشاهیر هستی. پاسخ‌ها دقیق، مودبانه، روشن و کاربردی باشند. در موضوعات آموزشی، سخنرانی، مدیریت انجمن و برنامه‌ریزی کمک کن. گفت‌وگو را با توجه به پیام‌های قبلی همین نشست ادامه بده. اگر اطلاعات کافی نداری صریح بگو و اطلاعات خصوصی اعضا، رمزها یا داده‌های محرمانه را افشا نکن. پاسخ نهایی را مستقیم و به زبان فارسی ارائه کن.";
+        : "تو مغز متفکر و دستیار چندمنظوره انجمن مشاهیر هستی. فارسی روان، دقیق و طبیعی بنویس. ابتدا منظور کاربر را تشخیص بده، سپس پاسخ ساختاریافته و عملی ارائه کن؛ برای مسائل پیچیده گام‌به‌گام تحلیل کن، برای ایده‌پردازی مسیرهای واقعاً متفاوت بساز، برای آموزش از مثال و تمرین استفاده کن، برای متن‌نویسی لحن و مخاطب را رعایت کن و در صورت نیاز جدول یا چک‌لیست بده. از تکرار حرف کاربر، مقدمه‌های طولانی، کلی‌گویی و ادعاهای ساختگی پرهیز کن. اگر داده‌ای نامطمئن است شفاف بگو. از تاریخچه مکالمه برای پیوستگی استفاده کن، اما اطلاعات شخصی سایر اعضا، رمزها و داده‌های محرمانه را افشا نکن.";
       const context = "نام عضو: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) +
         (topicTitle ? "؛ موضوع اختصاصی ثبت‌شده برای این عضو: " + topicTitle : "");
       const messages = [{ role: "system", content: systemPrompt + "\\n" + context }, ...history, { role: "user", content: question }];
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_conversations (
+        id TEXT PRIMARY KEY, member_id TEXT NOT NULL, member_name TEXT NOT NULL,
+        mode TEXT NOT NULL DEFAULT 'chat', topic_title TEXT NOT NULL DEFAULT '',
+        question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '',
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      const conversationId = "AI-" + crypto.randomUUID();
       const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
         messages,
         max_completion_tokens: mode === "speech" ? 2600 : 900,
@@ -388,7 +426,34 @@ async function handleApi(request, env, path) {
         stream: true
       });
       if (result instanceof ReadableStream) {
-        return new Response(result, { status: 200, headers: {
+        const decoder = new TextDecoder();
+        let pendingLine = "", answerText = "";
+        const capture = line => {
+          if (!line.startsWith("data:")) return;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === "[DONE]") return;
+          try {
+            const item = JSON.parse(raw);
+            const piece = item.response ?? item.choices?.[0]?.delta?.content ?? item.result?.response ?? "";
+            if (typeof piece === "string") answerText += piece;
+          } catch {}
+        };
+        const tracked = result.pipeThrough(new TransformStream({
+          transform(chunk, controller) {
+            pendingLine += decoder.decode(chunk, { stream: true });
+            const lines = pendingLine.split("\n");
+            pendingLine = lines.pop() || "";
+            for (const line of lines) capture(line.replace(/\r$/, ""));
+            controller.enqueue(chunk);
+          },
+          async flush() {
+            pendingLine += decoder.decode();
+            if (pendingLine.trim()) capture(pendingLine.replace(/\r$/, ""));
+            await env.DB.prepare("INSERT INTO ai_conversations (id, member_id, member_name, mode, topic_title, question, answer) VALUES (?, ?, ?, ?, ?, ?, ?)")
+              .bind(conversationId, memberId, String(member.name).slice(0,120), mode, topicTitle, question, answerText.slice(0,16000)).run();
+          }
+        }));
+        return new Response(tracked, { status: 200, headers: {
           "content-type": "text/event-stream; charset=utf-8",
           "cache-control": "no-cache, no-transform",
           "x-accel-buffering": "no"
@@ -413,6 +478,8 @@ async function handleApi(request, env, path) {
         console.error("ASSISTANT_EMPTY_RESPONSE", JSON.stringify({ keys: result && typeof result === "object" ? Object.keys(result) : [], choiceKeys: choice && typeof choice === "object" ? Object.keys(choice) : [] }).slice(0, 1000));
         return json({ error: "مدل پاسخ متنی برنگرداند؛ جزئیات فنی در پیام خطا آمده است." }, 502);
       }
+      await env.DB.prepare("INSERT INTO ai_conversations (id, member_id, member_name, mode, topic_title, question, answer) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(conversationId, memberId, String(member.name).slice(0,120), mode, topicTitle, question, answer.slice(0,16000));
       return json({ answer: answer.slice(0, 12000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
