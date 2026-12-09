@@ -699,7 +699,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
  <section class="view" id="chat">
   <div class="panel"><div class="panel-head"><h3>💬 گفت‌وگوی اعضا</h3><span class="muted">گفت‌وگوی عمومی انجمن</span></div>
    <div class="community-form"><textarea class="field" id="chatBody" placeholder="پیام خود را بنویس..." style="min-height:75px"></textarea><button class="btn" onclick="postCommunity('chat')">ارسال پیام</button></div>
-   <div class="community-toolbar"><span class="muted" id="chatCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی پیام‌ها</button></div><div class="community-list" id="chatList"></div>
+   <div class="community-toolbar"><span class="muted" id="chatCount"></span><button class="btn secondary small" onclick="loadCommunity()">به‌روزرسانی پیام‌ها</button></div><div class="community-list" id="chatList"></div><div class="notice" style="margin-top:14px">مدیریت انجمن می‌تواند پیام‌های عمومی را برای حفظ نظم و امنیت بررسی و در صورت نیاز ویرایش یا حذف کند.</div>
   </div>
  </section>
  <section class="view" id="ai">
@@ -707,7 +707,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
   <div class="ai-member-strip"><span class="ai-member-avatar">✦</span><div><small>فضای کاری اختصاصی</small><b id="aiMemberName">ابتدا نام خود را انتخاب کن</b></div><span class="ai-member-status"><i></i> نشست فعال</span></div>
   <div class="ai-studio-grid">
    <aside class="ai-topic-panel"><div class="ai-topic-head"><span class="ai-topic-icon">◈</span><div><b>موضوعات اختصاصی من</b><small>برنامه و بانک موضوعات انجمن</small></div></div><p class="ai-topic-note">موضوعاتی که برای نام انتخاب‌شده در برنامه یا بانک موضوعات ثبت شده‌اند.</p><div id="aiTopicList" class="ai-topic-list"><div class="ai-topic-empty">در حال بارگذاری موضوعات اختصاصی…</div></div><div class="ai-topic-selection"><label for="aiTopicSelect">موضوع انتخاب‌شده</label><select class="field" id="aiTopicSelect" onchange="chooseAITopic(this.value===''?-1:Number(this.value))"><option value="">انتخاب موضوع</option></select></div><button class="ai-generate-btn" type="button" onclick="askInternalAI('speech')">✦ تولید متن سخنرانی با هوش مصنوعی</button><small class="ai-topic-foot">متن تولیدشده شامل شروع جذاب، بدنه منسجم و جمع‌بندی خواهد بود.</small></aside>
-   <div class="ai-chat-panel"><div class="ai-chat-head"><div class="ai-chat-brand"><span class="ai-chat-orb">✧</span><div><b>همراه هوشمند تو</b><small>گفت‌وگوی اختصاصی · پاسخ فارسی</small></div></div><span class="ai-live">● آنلاین</span></div><div class="ai-chat-tools"><button type="button" onclick="setAIPrompt('برای یک سخنرانی جذاب، چند شروع قدرتمند و متفاوت پیشنهاد بده.')">🎤 شروع سخنرانی</button><button type="button" onclick="setAIPrompt('این موضوع را ساده، دقیق و با مثال آموزش بده: ')">📚 آموزش موضوع</button><button type="button" onclick="setAIPrompt('برای این موضوع چند ایده خلاقانه و کمتر تکراری ارائه کن: ')">💡 ایده‌پردازی</button></div><div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✧</span><b>سلام! آماده‌ای چیزی فوق‌العاده بسازیم؟</b><p>می‌توانی درباره موضوعات اختصاصی خودت سؤال بپرسی یا از پنل کناری متن سخنرانی بسازی.</p></div></div><div class="ai-composer"><textarea class="field" id="aiQuestion" maxlength="1500" placeholder="پیامت را برای دستیار بنویس… (Enter برای ارسال)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askInternalAI()}"></textarea><button class="ai-send-btn" type="button" onclick="askInternalAI()" aria-label="ارسال پیام">➤</button></div><div class="ai-chat-foot"><span>هوش مصنوعی ممکن است اشتباه کند؛ متن نهایی را بازبینی کن.</span><span>SHIFT + ENTER · خط جدید</span></div></div>
+   <div class="ai-chat-panel"><div class="ai-chat-head"><div class="ai-chat-brand"><span class="ai-chat-orb">✧</span><div><b>همراه هوشمند تو</b><small>گفت‌وگوی اختصاصی · پاسخ فارسی</small></div></div><span class="ai-live">● آنلاین</span></div><div class="ai-chat-tools"><button type="button" onclick="setAIPrompt('برای یک سخنرانی جذاب، چند شروع قدرتمند و متفاوت پیشنهاد بده.')">🎤 شروع سخنرانی</button><button type="button" onclick="setAIPrompt('این موضوع را ساده، دقیق و با مثال آموزش بده: ')">📚 آموزش موضوع</button><button type="button" onclick="setAIPrompt('برای این موضوع چند ایده خلاقانه و کمتر تکراری ارائه کن: ')">💡 ایده‌پردازی</button></div><div id="aiMessages" class="ai-messages" aria-live="polite"><div class="ai-welcome"><span>✧</span><b>سلام! آماده‌ای چیزی فوق‌العاده بسازیم؟</b><p>می‌توانی درباره موضوعات اختصاصی خودت سؤال بپرسی یا از پنل کناری متن سخنرانی بسازی.</p></div></div><div class="ai-composer"><textarea class="field" id="aiQuestion" maxlength="1500" placeholder="پیامت را برای دستیار بنویس… (Enter برای ارسال)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();askInternalAI()}"></textarea><button class="ai-send-btn" type="button" onclick="askInternalAI()" aria-label="ارسال پیام">➤</button></div><div class="ai-chat-foot"><span>گفت‌وگوها برای نظارت بر استفاده از سامانه در دسترس مدیریت مجاز هستند. از ارسال اطلاعات محرمانه خودداری کن.</span><span>پاسخ زنده · SHIFT + ENTER</span></div></div>
   </div>
  </section>
  <section class="view" id="admin">
@@ -723,7 +723,8 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
    <div class="notice">اطلاعات در فضای خصوصی سرور ذخیره می‌شود و بین دستگاه‌های واردشده همگام است. ویرایش و ثبت تغییرات فقط پس از احراز هویت مدیریت انجام می‌شود.</div>
    <div class="grid" id="adminStats"></div>
 
-   <div class="panel admin-announcement-console">
+   <div class="panel"><div class="panel-head"><h3>🧠 نظارت بر گفت‌وگوهای هوش مصنوعی</h3><button class="btn secondary small" onclick="loadAIConversationMonitor()">به‌روزرسانی</button></div><p class="muted">تاریخچه پرسش‌ها و پاسخ‌های ثبت‌شده اعضا؛ فقط مدیر احراز هویت‌شده دسترسی دارد.</p><div id="adminAIConversationMonitor" class="community-list"><div class="community-empty">برای دریافت مکالمات، روی به‌روزرسانی بزنید.</div></div></div>
+    <div class="panel admin-announcement-console">
     <div class="panel-head"><h3>📣 مرکز انتشار اطلاعیه‌ها</h3><span class="tag">ویژه مدیریت</span></div>
     <p class="muted">پیام‌های رسمی را از همین پنل منتشر کن؛ وضعیت خوانده‌شدن هر اطلاعیه برای اعضا جداگانه ذخیره می‌شود.</p>
     <div class="form-grid"><label>عنوان اطلاعیه<input class="field" id="adminAnnouncementTitle" maxlength="120" placeholder="عنوان مهم اطلاعیه"></label><label style="grid-column:1/-1">متن پیام<textarea class="field" id="adminAnnouncementBody" maxlength="4000" placeholder="متن اطلاعیه را بنویس..." style="min-height:110px"></textarea></label></div>
@@ -885,7 +886,7 @@ async function publishAdminAnnouncement(){
 }
 function renderAdminAnnouncementHistory(items){
  const el=document.getElementById("adminAnnouncementHistory");if(!el)return;
- el.innerHTML=items.length?items.slice(0,5).map(x=>'<div class="community-item"><div class="community-meta"><b class="community-author">'+esc(x.title||"اطلاعیه")+'</b><span>'+new Date(x.created_at).toLocaleString("fa-IR")+'</span></div><div class="community-body">'+esc(x.body)+'</div></div>').join(""):'<div class="community-empty">هنوز اطلاعیه‌ای منتشر نشده است.</div>';
+ el.innerHTML=items.length?items.slice(0,20).map(x=>'<div class="community-item"><div class="community-meta"><b class="community-author">'+esc(x.title||"اطلاعیه")+'</b><span>'+new Date(x.created_at).toLocaleString("fa-IR")+'</span></div><div class="community-body">'+esc(x.body)+'</div><div class="form-actions"><button class="btn secondary small" onclick="editCommunityItem(\''+esc(x.id)+'\',\'announcement\')">ویرایش</button><button class="btn danger small" onclick="deleteCommunityItem(\''+esc(x.id)+'\')">حذف</button></div></div>').join(""):'<div class="community-empty">هنوز اطلاعیه‌ای منتشر نشده است.</div>';
 }
 function renderAdminCommunityTools(){
  const el=document.getElementById("adminCommunityModeration");if(!el)return;
@@ -893,7 +894,27 @@ function renderAdminCommunityTools(){
  el.innerHTML='<div class="moderation-grid"><section><h4>دسترسی چت اعضا</h4><div class="moderation-list">'+active.map(m=>{
   const ban=communityBans.find(x=>String(x.member_id)===String(m.id));
   return '<div class="moderation-row"><div><b>'+esc(m.name)+'</b><small>'+esc(m.role||"عضو")+'</small></div><span class="moderation-state '+(ban?"blocked":"allowed")+'">'+(ban?"مسدود":"مجاز")+'</span><button class="btn '+(ban?"secondary":"danger")+' small" onclick="moderateCommunity(\''+(ban?"unban":"ban")+'\',\''+esc(m.id)+'\')">'+(ban?"رفع مسدودی":"مسدودسازی چت")+'</button></div>';
- }).join("")+'</div></section><section><h4>مدیریت پیام‌های چت ('+chats.length+')</h4><div class="moderation-list">'+(chats.length?chats.slice(0,30).map(x=>'<div class="moderation-row"><div><b>'+esc(x.author_name)+'</b><small>'+esc(x.body.slice(0,100))+'</small></div><button class="btn danger small" onclick="moderateCommunity(\'delete_message\',\''+esc(x.id)+'\')">حذف پیام</button></div>').join(""):'<div class="community-empty">پیامی برای مدیریت وجود ندارد.</div>')+'</div></section></div>';
+ }).join("")+'</div></section><section><h4>نظارت و مدیریت پیام‌های چت ('+chats.length+')</h4><div class="moderation-list">'+(chats.length?chats.slice(0,80).map(x=>'<div class="moderation-row"><div><b>'+esc(x.author_name)+'</b><small>'+esc(x.body.slice(0,180))+'</small></div><button class="btn secondary small" onclick="editCommunityItem(\''+esc(x.id)+'\',\'chat\')">ویرایش</button><button class="btn danger small" onclick="moderateCommunity(\'delete_message\',\''+esc(x.id)+'\')">حذف</button></div>').join(""):'<div class="community-empty">پیامی برای مدیریت وجود ندارد.</div>')+'</div></section></div>';
+}
+async function editCommunityItem(id,kind){
+ if(!admin)return;
+ const item=communityItems.find(x=>String(x.id)===String(id));if(!item)return;
+ const title=kind==="announcement"?(prompt("عنوان جدید اطلاعیه:",item.title||"")??null):item.title||"";
+ if(title===null)return;
+ const body=prompt("متن جدید:",item.body||"");if(body===null)return;
+ if(!body.trim()||(kind==="announcement"&&!title.trim())){toast("عنوان و متن نمی‌توانند خالی باشند");return}
+ try{const action=kind==="announcement"?"edit_announcement":"edit_message";const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action,target_id:id,title,body})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"ویرایش انجام نشد");await loadCommunity();toast("پیام با موفقیت ویرایش شد")}catch(e){toast(e.message||"خطا در ویرایش")}
+}
+async function deleteCommunityItem(id){
+ if(!admin||!confirm("این اطلاعیه برای همه اعضا حذف شود؟"))return;
+ try{const r=await fetch("/api/community",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"moderation",action:"delete_announcement",target_id:id})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"حذف انجام نشد");await loadCommunity();toast("اطلاعیه حذف شد")}catch(e){toast(e.message||"خطا در حذف")}
+}
+async function loadAIConversationMonitor(){
+ const el=document.getElementById("adminAIConversationMonitor");if(!el||!admin)return;
+ el.innerHTML='<div class="community-empty">در حال دریافت مکالمات…</div>';
+ try{const r=await fetch("/api/ai-monitor",{cache:"no-store",credentials:"same-origin"});const d=await r.json();if(!r.ok)throw new Error(d.error||"دریافت تاریخچه ناموفق بود");
+  el.innerHTML=(d.conversations||[]).length?d.conversations.map(x=>'<article class="community-item"><div class="community-meta"><b class="community-author">'+esc(x.member_name)+'</b><span class="community-role">'+(x.mode==="speech"?"تولید سخنرانی":"گفت‌وگو")+'</span><span>· '+esc(new Date(x.created_at).toLocaleString("fa-IR"))+'</span></div><b style="font-size:11px;color:#304763">پرسش</b><div class="community-body">'+esc(x.question)+'</div><b style="font-size:11px;color:#304763;display:block;margin-top:10px">پاسخ هوش مصنوعی</b><div class="community-body">'+esc(x.answer||"پاسخ ذخیره نشده")+'</div></article>').join(""):'<div class="community-empty">هنوز گفت‌وگویی ثبت نشده است.</div>';
+ }catch(e){el.innerHTML='<div class="community-empty">'+esc(e.message)+'</div>'}
 }
 async function moderateCommunity(action,id){
  if(!admin)return;
@@ -1094,6 +1115,35 @@ function renderSpeechTopicOptions(){
  if((state.topics||[]).some(t=>t.id===current))sel.value=current;
 }
 function selectSpeechTopic(){const sel=document.getElementById("speechTopicSelect"),topic=(state.topics||[]).find(t=>t.id===sel.value);if(topic)document.getElementById("newSpeechTopic").value=topic.title;}
+let artinTopicsSeeded=false;
+function seedArtinTopics(){
+ if(artinTopicsSeeded||!admin||!Array.isArray(state?.topics))return;
+ artinTopicsSeeded=true;
+ const titles=[
+ "آیا هوش مصنوعی می‌تواند خلاقیت انسان را تقویت کند یا جایگزین آن شود؟",
+ "هنر تصمیم‌گیری در شرایطی که اطلاعات کامل نداریم",
+ "چرا سواد رسانه‌ای از حفظ کردن اطلاعات مهم‌تر شده است؟",
+ "آینده شهرهای هوشمند و کیفیت زندگی انسان",
+ "اخلاق در عصر الگوریتم‌ها؛ چه کسی مسئول تصمیم ماشین است؟",
+ "چگونه شکست‌های کوچک مسیر موفقیت‌های بزرگ را می‌سازند؟",
+ "اقتصاد توجه؛ چرا تمرکز به کمیاب‌ترین دارایی ما تبدیل شده است؟",
+ "آینده آموزش؛ از کلاس یکسان تا یادگیری شخصی‌سازی‌شده",
+ "تفکر نقادانه در برابر اطلاعات نادرست و جعل عمیق",
+ "رهبری بدون عنوان؛ چگونه می‌توان اثرگذار بود؟",
+ "حافظه جمعی و نقش روایت‌ها در شکل‌گیری هویت اجتماعی",
+ "آیا پیشرفت فناوری همیشه به معنای پیشرفت انسانی است؟",
+ "هنر گفت‌وگوی سازنده میان نسل‌های متفاوت",
+ "تاب‌آوری شناختی؛ چگونه در برابر تغییرات سریع انعطاف‌پذیر بمانیم؟",
+ "طراحی آینده‌نگر؛ تصمیم‌های امروز چه جهانی برای فردا می‌سازند؟",
+ "از داده تا بینش؛ چرا عددها همیشه تمام حقیقت را نمی‌گویند؟",
+ "مسئولیت فردی در حل مسئله‌های عمومی",
+ "اقتصاد خلاق و فرصت‌های تازه برای نسل جوان"
+ ];
+ const norm=v=>String(v||"").replace(/\s+/g," ").trim().toLocaleLowerCase("fa");
+ const existing=new Set(state.topics.map(t=>norm(t.title)));
+ const fresh=titles.filter(t=>!existing.has(norm(t))).map((title,i)=>({id:"ARTIN-TOP-"+Date.now()+"-"+i,title,field:["علم و فناوری","مدیریت و کسب‌وکار","فرهنگ و هنر","تاریخ و جامعه"][i%4],level:i%3===0?"پیشرفته":i%3===1?"متوسط":"مقدماتی",speaker:"آرتین تقی‌نژاد",status:"آزاد",createdAt:new Date().toISOString()}));
+ if(fresh.length){state.topics.push(...fresh);save();toast(fresh.length+" موضوع تازه و غیرتکراری برای آرتین تقی‌نژاد اضافه شد")}
+}
 function addTopic(){
  const title=document.getElementById("adminTopicTitle").value.trim();if(!title){toast("عنوان موضوع را وارد کنید");return;}
  if(!Array.isArray(state.topics))state.topics=[];
@@ -1110,7 +1160,7 @@ async function loginAdmin(){
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
-function renderAdmin(){if(!admin)return;renderAdminTopics();renderSpeechTopicOptions();renderAdminCalendar();
+function renderAdmin(){if(!admin)return;seedArtinTopics();loadAIConversationMonitor();renderAdminTopics();renderSpeechTopicOptions();renderAdminCalendar();
  let auditEl=document.getElementById("auditTable");
  if(auditEl){let logs=state.audit||[];auditEl.innerHTML=logs.length?`<table><thead><tr><th>زمان</th><th>رویداد</th><th>جزئیات</th><th>ثبت‌کننده</th></tr></thead><tbody>${logs.slice(0,50).map(x=>`<tr><td>${esc(new Date(x.at).toLocaleString("fa-IR"))}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td><td>${esc(x.actor)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز رویدادی ثبت نشده است</div>'}
  document.getElementById("adminStats").innerHTML=stat("تعداد اعضا",state.members.length,"♙","")+stat("تعداد اجراها",state.speeches.length,"▤","")+stat("ثبت‌های تکمیلی",state.extras.length,"✧","")+stat("موضوعات",state.topics.length,"◈","");let opts=state.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");document.getElementById("adminCalSpeaker").innerHTML=state.members.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");["editMember","newSpeechMember"].forEach(id=>document.getElementById(id).innerHTML=opts);fillMemberEditor();renderSelectedMemberProfile();document.getElementById("adminMemberTable").innerHTML=`<table><thead><tr><th>عضو</th><th>سمت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${state.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.status)}</td><td><button class="btn secondary small" onclick="toggleStatus('${m.id}')">تغییر وضعیت</button></td></tr>`).join("")}</tbody></table>`;
