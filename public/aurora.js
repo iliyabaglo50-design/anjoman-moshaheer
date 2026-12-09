@@ -2,10 +2,14 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),safe=v=>String(v??"");
 const wisdomQuotes=[
- {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی شیرازی",era:"گلستان · باب اول",face:"saadi"},
- {text:"درخت دوستی بنشان که کام دل به بار آرد؛ نهال دشمنی برکن که رنج بی‌شمار آرد",author:"حافظ شیرازی",era:"غزل ۱۱۵",face:"hafez"},
- {text:"از محبت تلخ‌ها شیرین شود؛ از محبت مس‌ها زرین شود",author:"مولانا",era:"مثنوی معنوی",face:"rumi"},
- {text:"تار و پود عالم امکان به هم پیوسته است؛ عالمی را شاد کرد آن کس که یک دل شاد کرد",author:"صائب تبریزی",era:"بیت مشهور",face:"saeb"}
+ {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی",era:"گلستان · باب اول",region:"ایران",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Sa%27di_-_The_Two_Poets_Sa%27di_and_Jalal_al-Din_Rumi_-_Walters_W617306A_-_Full_Page.jpg"},
+ {text:"There is nothing either good or bad, but thinking makes it so.",author:"ویلیام شکسپیر",era:"هملت · پرده دوم",region:"انگلستان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Shakespeare.jpg"},
+ {text:"Even the darkest night will end and the sun will rise.",author:"ویکتور هوگو",era:"بینوایان",region:"فرانسه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Hugo_c1853.jpg"},
+ {text:"Nothing will work unless you do.",author:"مایا آنجلو",era:"نویسنده و شاعر آمریکایی",region:"ایالات متحده",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Maya_Angelou%2C_c._1974.webp"},
+ {text:"Imagination is more important than knowledge.",author:"آلبرت اینشتین",era:"گفت‌وگو با The Saturday Evening Post · 1929",region:"آلمان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_of_Albert_Einstein.jpg"},
+ {text:"The mystery of human existence lies not in just staying alive, but in finding something to live for.",author:"فئودور داستایفسکی",era:"برادران کارامازوف",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Dosto3.jpg"},
+ {text:"Faith is the bird that feels the light when the dawn is still dark.",author:"رابیندرانات تاگور",era:"آتش‌فشان‌ها · ترجمه آزاد",region:"هند",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Rabindranath_Tagore.jpg"},
+ {text:"The two most powerful warriors are patience and time.",author:"لئو تولستوی",era:"نقل‌قول منسوب · انتساب نیازمند احتیاط",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Leo_Tolstoy%2C_portrait.jpg"}
 ];
 let wisdomIndex=0;
 function renderWisdomQuote(){
@@ -14,8 +18,12 @@ function renderWisdomQuote(){
  box.classList.remove("is-changing");void box.offsetWidth;box.classList.add("is-changing");
  box.querySelector(".wisdom-quote-text").textContent="«"+q.text+"»";
  box.querySelector(".wisdom-quote-author").textContent=q.author;
- box.querySelector(".wisdom-quote-era").textContent=q.era;
- const avatar=box.querySelector(".wisdom-avatar");avatar.className="wisdom-avatar face-"+q.face;avatar.setAttribute("aria-label","نگاره کارتونی "+q.author);
+ box.querySelector(".wisdom-quote-era").textContent=q.region+" · "+q.era;
+ const avatar=box.querySelector(".wisdom-avatar");
+ avatar.className="wisdom-avatar";
+ avatar.alt="پرتره "+q.author;
+ avatar.src=q.image;
+ avatar.onerror=()=>{avatar.classList.add("portrait-unavailable");avatar.removeAttribute("src")};
  box.querySelector(".wisdom-avatar-name").textContent=q.author;
 }
 function addDashboard(){
@@ -29,7 +37,7 @@ function addDashboard(){
  const original=document.querySelector("#dashboard .hero:not(.aurora-dashboard) p");
  if(original&&!$("#wisdomQuote")){
   const quote=document.createElement("div");quote.id="wisdomQuote";quote.className="wisdom-quote";
-  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><div class="wisdom-avatar face-saadi"><i></i><b></b><em></em></div><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
+  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
   original.replaceWith(quote);renderWisdomQuote();
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wisdomIndex=(wisdomIndex+1)%wisdomQuotes.length;renderWisdomQuote()},11000);
  }
