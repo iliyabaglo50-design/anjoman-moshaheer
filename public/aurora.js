@@ -1,7 +1,7 @@
 /* MOSHAHEER AURORA experience layer — progressive AI + complete admin editor */
 (()=>{"use strict";
 const $=s=>document.querySelector(s),safe=v=>String(v??"");
-const wisdomQuotes=[
+let wisdomQuotes=[
  {text:"بنی‌آدم اعضای یکدیگرند، که در آفرینش ز یک گوهرند",author:"سعدی",era:"گلستان · باب اول",region:"ایران",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Sad%27i_standing._Ascribed_to_Bihzad%2C_From_a_copy_of_the_Gulistan_%28Rosegarden%29_by_Sa%27di.jpg"},
  {text:"هیچ چیز به‌خودیِ خود خوب یا بد نیست؛ اندیشه ما به آن چنین معنایی می‌دهد.",author:"ویلیام شکسپیر",era:"هملت · پرده دوم",region:"انگلستان",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Shakespeare.jpg"},
  {text:"حتی تاریک‌ترین شب نیز به پایان می‌رسد و خورشید طلوع خواهد کرد.",author:"ویکتور هوگو",era:"بینوایان",region:"فرانسه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Victor_Hugo_c1853.jpg"},
@@ -12,18 +12,28 @@ const wisdomQuotes=[
  {text:"نیرومندترین جنگاوران، شکیبایی و زمان‌اند.",author:"لئو تولستوی",era:"نقل‌قول منسوب · انتساب نیازمند احتیاط",region:"روسیه",image:"https://commons.wikimedia.org/wiki/Special:FilePath/Leo_Tolstoy%2C_portrait.jpg"}
 ];
 let wisdomIndex=0;
+const portraitCache=new Map();
 function renderWisdomQuote(){
  const box=$("#wisdomQuote");if(!box)return;
  const q=wisdomQuotes[wisdomIndex%wisdomQuotes.length];
  box.classList.remove("is-changing");void box.offsetWidth;box.classList.add("is-changing");
  box.querySelector(".wisdom-quote-text").textContent="«"+q.text+"»";
  box.querySelector(".wisdom-quote-author").textContent=q.author;
- box.querySelector(".wisdom-quote-era").textContent=q.region+" · "+q.era;
+ box.querySelector(".wisdom-quote-era").textContent=(q.region||q.country||"ادبیات جهان")+" · "+(q.era||q.category||"شعر");
  const avatar=box.querySelector(".wisdom-avatar");
- avatar.className="wisdom-avatar";
- avatar.alt="پرتره "+q.author;
- avatar.src=q.image;
+ avatar.className="wisdom-avatar";avatar.alt="پرتره تاریخی یا تصویر مستند "+q.author;avatar.loading="eager";
  avatar.onerror=()=>{avatar.classList.add("portrait-unavailable");avatar.removeAttribute("src")};
+ if(q.image){avatar.src=q.image;}else{
+  avatar.removeAttribute("src");avatar.classList.remove("portrait-unavailable");
+  const key=q.author_en||q.author;
+  if(!portraitCache.has(key)){
+   const task=(async()=>{for(const lang of ["fa","en"]){try{const title=lang==="fa"?q.author:(q.author_en||q.author);const res=await fetch("https://"+lang+".wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(title));if(!res.ok)continue;const data=await res.json();const url=data.thumbnail?.source||data.originalimage?.source;if(url)return url;}catch{}}return "";})();
+   portraitCache.set(key,task);
+  }
+  portraitCache.get(key).then(url=>{if(url&&box.querySelector(".wisdom-quote-text")?.textContent==="«"+q.text+"»")avatar.src=url;});
+ }
+ const portraitLink=box.querySelector(".wisdom-portrait-source");if(portraitLink){portraitLink.href=q.image_page||("https://en.wikipedia.org/wiki/"+encodeURIComponent(q.author_en||q.author));portraitLink.title="مشاهده صفحه و منبع تصویر گوینده";}
+ const sourceLink=box.querySelector(".wisdom-quote-source");if(sourceLink){sourceLink.href=q.source_url||"https://github.com/aliaslany/persian-quotes";sourceLink.title="منبع مجموعه اشعار";}
  box.querySelector(".wisdom-avatar-name").textContent=q.author;
 }
 function addDashboard(){
@@ -37,8 +47,9 @@ function addDashboard(){
  const original=document.querySelector("#dashboard .hero:not(.aurora-dashboard) p");
  if(original&&!$("#wisdomQuote")){
   const quote=document.createElement("div");quote.id="wisdomQuote";quote.className="wisdom-quote";
-  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
+  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div><div class="wisdom-quote-links"><a class="wisdom-quote-source" target="_blank" rel="noopener">منبع اشعار</a><a class="wisdom-portrait-source" target="_blank" rel="noopener">منبع پرتره</a></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
   original.replaceWith(quote);renderWisdomQuote();
+  fetch("/data/wisdom-quotes.json",{cache:"force-cache"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=300){wisdomQuotes=data;wisdomIndex=Math.floor(Math.random()*wisdomQuotes.length);renderWisdomQuote();}}).catch(err=>console.warn("Wisdom library fallback:",err));
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)setInterval(()=>{wisdomIndex=(wisdomIndex+1)%wisdomQuotes.length;renderWisdomQuote()},11000);
  }
 }

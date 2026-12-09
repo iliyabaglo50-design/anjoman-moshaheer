@@ -126,3 +126,5 @@ body{background:radial-gradient(ellipse at 12% 8%,#dce8ff 0,transparent 28%),rad
 .asd-ai-note{padding:14px;border-radius:14px;background:#57d9f214;border:1px solid #75e7ff40}.asd-ai-note p{margin:6px 0 0;color:#f0f5ff}
 #asdReport ul{margin:0;padding-inline-start:22px}
 @media(max-width:650px){.aurora-system-doctor{padding:16px}.asd-check{display:grid;gap:3px}}
+
+.wisdom-quote-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.wisdom-quote-links a{font-size:10px;color:#b9f1ff;text-decoration:none;border-bottom:1px dashed #9deaff88;padding-bottom:2px;opacity:.9}.wisdom-quote-links a:hover{opacity:1;color:#fff}.wisdom-avatar{object-fit:cover;object-position:center top}
