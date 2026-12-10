@@ -983,9 +983,9 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      if(typeof piece==="string"&&piece){received+=piece;pending.content=received;renderAIChat()}
      // Some Workers AI streams send finish_reason but keep the transport open.
      // Treat the model's terminal event as authoritative and release the reader.
-     if(item.done===true||item.type==="message_stop")streamFinished=true;
+     
     };
-    while(!streamFinished){
+    while(true){
      let timer;
      const part=await Promise.race([
       reader.read(),
@@ -997,7 +997,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      for(const line of lines)handleLine(line.replace(/\r$/,""));
     }
     buffer+=decoder.decode();if(buffer.trim())handleLine(buffer.replace(/\r$/,""));
-    if(streamFinished){try{await reader.cancel()}catch{}}
+    
     if(!received)throw new Error("پاسخی از مدل دریافت نشد؛ دوباره تلاش کن.");
     pending.content=received;pending.pending=false;
    }else{
