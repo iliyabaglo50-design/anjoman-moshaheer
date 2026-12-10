@@ -1228,14 +1228,13 @@ function generateAutoSchedule(showToast=false){
   if(day===3){if(odd)speakers=["محمد امین بگلو"];else{speakers=["امیرحسین محمدی"];if(week%4===0)speakers.push("ابوالفضل یوسفی");}}
   for(const speaker of speakers){
    const y=d.getUTCFullYear(),m=String(d.getUTCMonth()+1).padStart(2,"0"),dn=String(d.getUTCDate()).padStart(2,"0"),dateKey=y+"-"+m+"-"+dn;
-   const topic=topics[topicIndex%topics.length];topicIndex++;
    const slug=speaker==="ماهان دانش"?"mahan":speaker==="سامیار صفار قزوینی"?"saf":speaker==="محمد امین بگلو"?"amin":speaker==="امیر مهدی محمدی"?"amir":speaker==="محمد کاظمی"?"kazemi":speaker==="ابوالفضل یوسفی"?"yousefi":"amirhossein";
-   const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));if(at.getTime()<=Date.now())continue;
+   const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));if(at.getTime()<=Date.now())continue;const topic=topics[topicIndex%topics.length];topicIndex++;
    slots.push({id:"AUTO-"+dateKey.replace(/-/g,"")+"-"+slug,autoScheduleKey:dateKey+"|"+speaker,generatedBy:"weekly-rotation-v1",date:new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(at),scheduledAt:at.toISOString(),name:speaker,topic:topic.title,topicId:topic.id||"",category:topic.field||"بانک موضوعات",status:"زمان‌بندی‌شده",readiness:"۰٪",coordinator:"مدیریت انجمن",notes:"تولید خودکار بر اساس جدول هفتگی آیین‌نامه · هفته "+(odd?"فرد":"زوج")+" · ساعت پیشنهادی ۱۸:۰۰ تهران"});
   }
  }
  const existing=new Map(state.calendar.filter(x=>x.autoScheduleKey).map(x=>[x.autoScheduleKey,x]));let added=0,updated=0;
- for(const item of slots){const old=existing.get(item.autoScheduleKey);if(old){if(!["انجام‌شده","انجام شده","لغوشده","لغو شده"].includes(old.status)){old.topic=item.topic;old.topicId=item.topicId;old.category=item.category;old.scheduledAt=item.scheduledAt;old.date=item.date;updated++;}continue;}
+ for(const item of slots){const old=existing.get(item.autoScheduleKey);if(old){if(!["انجام‌شده","انجام شده","لغوشده","لغو شده"].includes(old.status)){const changed=old.topic!==item.topic||old.topicId!==item.topicId||old.category!==item.category||old.scheduledAt!==item.scheduledAt||old.date!==item.date;if(changed){old.topic=item.topic;old.topicId=item.topicId;old.category=item.category;old.scheduledAt=item.scheduledAt;old.date=item.date;updated++;}}continue;}
   if(state.calendar.some(x=>!x.generatedBy&&x.scheduledAt&&String(x.scheduledAt).slice(0,10)===item.scheduledAt.slice(0,10)&&x.name===item.name))continue;state.calendar.push(item);added++;
  }
  state.calendar.sort((a,b)=>Date.parse(a.scheduledAt||"")-Date.parse(b.scheduledAt||""));
@@ -1354,7 +1353,7 @@ function renderTopics(){let q=(document.getElementById("topicSearch")?.value||""
 function renderAll(){renderDashboard();renderMembers();renderGradebook();renderLeaderboard();renderSpeeches();renderDiscipline();renderCalendar();renderTopics();if(admin)renderAdmin()}
 async function loginAdmin(){
  const input=document.getElementById("adminPass"),error=document.getElementById("loginError");
- try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";const scheduleChanged=generateAutoSchedule(false);document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();updateScheduleClock();if(!window.scheduleClockTimer)window.scheduleClockTimer=setInterval(updateScheduleClock,1000);loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
+ try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";generateAutoSchedule(false);document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();updateScheduleClock();if(!window.scheduleClockTimer)window.scheduleClockTimer=setInterval(updateScheduleClock,1000);loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
