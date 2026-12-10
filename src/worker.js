@@ -466,7 +466,7 @@ async function handleApi(request, env, path) {
       const messagesForAI = [{role:"system",content:system+"\\n\\nوضعیت و اطلاعات فعلی سامانه:\\n"+context},...history,{role:"user",content:question}];
       let result;
       try {
-        result = await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:messagesForAI,max_tokens:1600,temperature:0.15,reasoning_effort:"low",stream:true});
+        result = await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:messagesForAI,max_completion_tokens:1200,temperature:0.15,stream:true});
       } catch (primaryError) {
         console.error("ADMIN_ASSISTANT_PRIMARY_MODEL",primaryError?.message||primaryError);
         result = await env.AI.run("@cf/openai/gpt-oss-20b",{messages:messagesForAI,max_tokens:1200,temperature:0.15,reasoning_effort:"low",stream:true});
@@ -602,13 +602,13 @@ async function handleApi(request, env, path) {
       let result;
       try {
         result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
-          messages, max_tokens: mode === "speech" ? 2600 : 1200,
+          messages, max_completion_tokens: mode === "speech" ? 2200 : 1000,
           temperature: mode === "speech" ? 0.55 : 0.25, top_p: 0.85, reasoning_effort: "low", stream: true
         });
       } catch (primaryError) {
         console.error("PRIMARY_AI_MODEL_FALLBACK", primaryError?.message || primaryError);
-        result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
-          messages, max_completion_tokens: mode === "speech" ? 2600 : 1200,
+        result = await env.AI.run("@cf/openai/gpt-oss-20b", {
+          messages, max_completion_tokens: mode === "speech" ? 2200 : 900,
           temperature: mode === "speech" ? 0.55 : 0.25, reasoning_effort: "low", stream: true
         });
       }
