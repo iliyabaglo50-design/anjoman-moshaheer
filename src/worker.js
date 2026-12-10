@@ -604,88 +604,9 @@ async function handleApi(request, env, path) {
         max_tokens: mode === "speech" ? 2000 : 900,
         temperature: mode === "speech" ? 0.55 : 0.25,
         reasoning_effort: "low",
-        stream: true
+        stream: false
       });
       const logId = "AI-" + crypto.randomUUID();
-      if (result && typeof result.getReader === "function") {
-        const stream = new ReadableStream({
-          async start(controller) {
-            const reader = result.getReader();
-            const decoder = new TextDecoder();
-            const encoder = new TextEncoder();
-            let buffer = "", answerText = "", finished = false, closed = false;
-            const inspectLine = line => {
-              if (!line.startsWith("data:")) return false;
-              const raw = line.slice(5).trim();
-              if (!raw) return false;
-              if (raw === "[DONE]") return true;
-              try {
-                const event = JSON.parse(raw);
-                const choice = event?.choices?.[0];
-                const delta = choice?.delta?.content ?? event?.response ?? event?.delta ?? "";
-                if (typeof delta === "string") answerText += delta;
-                // GPT-OSS / OpenAI-compatible streams may signal completion in
-                // finish_reason before the underlying reader closes.
-                return choice?.finish_reason != null || event?.done === true ||
-                  event?.type === "message_stop" || event?.type === "response.completed";
-              } catch { return false; }
-            };
-            try {
-              while (!finished) {
-                const chunk = await reader.read();
-                if (chunk.done) break;
-                // Forward bytes unchanged so the browser can render tokens immediately.
-                controller.enqueue(chunk.value);
-                buffer += decoder.decode(chunk.value, { stream: true });
-                const lines = buffer.split(/\r?\n/);
-                buffer = lines.pop() || "";
-                for (const line of lines) {
-                  if (inspectLine(line)) { finished = true; break; }
-                }
-              }
-              buffer += decoder.decode();
-              if (buffer.trim() && inspectLine(buffer.trim())) finished = true;
-              // Always send our own terminal frame. This makes the browser finish
-              // even when Workers AI leaves the upstream transport open after finish_reason.
-              if (!closed) {
-                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-                controller.close();
-                closed = true;
-              }
-              if (finished) { try { await reader.cancel(); } catch {} }
-              if (answerText.trim()) {
-                try {
-                  await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
-                    .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answerText.slice(0,16000)).run();
-                } catch (logError) {
-                  console.error("AI_STREAM_LOG_ERROR", logError?.stack || logError);
-                }
-              }
-            } catch (error) {
-              console.error("AI_STREAM_ERROR", error?.stack || error);
-              // Keep the HTTP/SSE connection readable and provide a structured error.
-              try {
-                if (!closed) {
-                  controller.enqueue(encoder.encode("data: " + JSON.stringify({
-                    error: "ارتباط با مدل هنگام تولید پاسخ قطع شد؛ دوباره تلاش کن."
-                  }) + "\n\n"));
-                  controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-                  controller.close();
-                  closed = true;
-                }
-              } catch {}
-            } finally {
-              try { reader.releaseLock(); } catch {}
-            }
-          }
-        });
-        return new Response(stream, { status: 200, headers: {
-          "content-type": "text/event-stream; charset=utf-8",
-          "cache-control": "no-cache, no-transform",
-          "x-accel-buffering": "no",
-          "connection": "keep-alive"
-        }});
-      }
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
       const rawAnswer = result?.response ?? result?.result?.response ?? choice?.message?.content ?? choice?.text ?? result?.output_text ?? result?.result?.output_text ?? result?.text ?? result?.content ?? result?.output?.[0]?.content?.[0]?.text ?? result?.result?.output?.[0]?.content?.[0]?.text ?? (typeof result === "string" ? result : "");
       const answer = Array.isArray(rawAnswer) ? rawAnswer.map(part => typeof part === "string" ? part : part?.text || "").join("\\n").trim() : typeof rawAnswer === "string" ? rawAnswer.trim() : "";
