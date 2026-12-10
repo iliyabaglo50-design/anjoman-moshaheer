@@ -666,7 +666,7 @@ async function handleApi(request, env, path) {
       try { personLookup = await lookupPersonSources(mode === "speech" ? topicTitle : question); }
       catch (lookupError) { console.error("PERSON_SOURCE_LOOKUP_ERROR", lookupError?.message || lookupError); personLookup = { error: "بررسی منبع برای این شخص به‌دلیل خطای اتصال انجام نشد" }; }
       if (personLookup?.ambiguous) {
-        return json({ error: "چند نتیجه با این نام پیدا شد؛ لطفاً نام کامل‌تر یا زمینه فعالیت شخص را مشخص کن.", candidates: personLookup.ambiguous }, 409);
+        return json({ error: "عنوان دقیق شخص با منبع تطبیق نکرد؛ لطفاً نام کامل‌تر یا زمینه فعالیت او را مشخص کن.", candidates: personLookup.ambiguous }, 409);
       }
       if (personLookup && !personLookup.source) {
         return json({ error: "برای جلوگیری از اشتباه هویتی، منبعی با عنوان دقیق این نام پیدا نشد. لطفاً نام کامل یا املای دقیق‌تر را وارد کن.", candidates: personLookup.ambiguous || [] }, 422);
