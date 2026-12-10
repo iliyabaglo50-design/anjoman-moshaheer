@@ -828,6 +828,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
     <div class="form-actions"><label class="btn secondary" for="excelImportFile">انتخاب فایل Excel</label><input id="excelImportFile" type="file" accept=".xlsx,.xls" style="display:none" onchange="importExcelWorkbook(event)"><span id="excelImportStatus" class="muted">هنوز فایلی انتخاب نشده است</span></div>
    </div>
    <div class="panel"><div class="panel-head"><h3>🗓 مدیریت تقویم سخنرانی‌ها</h3><span class="muted">افزودن و حذف برنامه‌های اجرا</span></div>
+    <div class="panel" style="background:var(--surface-2);margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center"><div><b>🕒 زمان‌بندی هوشمند تا پایان خرداد ۱۴۰۶</b><div id="scheduleClock" class="muted" style="margin-top:6px">در حال خواندن ساعت رسمی تهران…</div><small class="muted">برنامه بر پایه هفته‌های فرد و زوج و جدول اعضای آیین‌نامه ساخته می‌شود.</small></div><button class="btn" onclick="generateAutoSchedule(true)">ساخت / به‌روزرسانی خودکار برنامه‌ها</button></div><div id="autoScheduleStatus" class="muted" style="margin-top:10px"></div></div>
     <div class="form-grid"><label>زمان دقیق اجرا<input class="field" id="adminCalDate" type="datetime-local"></label><label>سخنران<select class="field" id="adminCalSpeaker"></select></label><label style="grid-column:1/-1">موضوع<input class="field" id="adminCalTopic"></label><label>دسته / حوزه<input class="field" id="adminCalCategory"></label><label>وضعیت<select class="field" id="adminCalStatus"><option>زمان‌بندی‌شده</option><option>در حال آماده‌سازی</option><option>انجام‌شده</option><option>لغوشده</option></select></label><label>میزان آمادگی<input class="field" id="adminCalReadiness" placeholder="۰٪"></label><label>مسئول هماهنگی<input class="field" id="adminCalCoordinator" value="مدیریت انجمن"></label><label style="grid-column:1/-1">توضیحات<textarea class="field" id="adminCalNotes"></textarea></label></div>
     <div class="form-actions"><button class="btn" onclick="addCalendarEntry()">افزودن برنامه به تقویم</button></div><div class="table-wrap" id="adminCalendarTable"></div>
    </div>
@@ -1196,6 +1197,51 @@ function ranking(){return [...state.members].sort((a,b)=>avg(b)-avg(a))}
 function showView(id){document.querySelectorAll(".view").forEach(x=>x.classList.toggle("active",x.id===id));document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===id));if(id==="announcements")loadCommunity();if(id==="ai"){renderMemberAITopics();renderAIChat()}let titles={announcements:"اطلاع‌رسانی",questions:"پرسش و پاسخ",chat:"گفت‌وگوی اعضا",ai:"مرکز هوش مصنوعی",dashboard:"داشبورد مدیریتی",members:"اعضای انجمن",gradebook:"کارنامه اعضا",leaderboard:"لیگ برترین‌ها",speeches:"دفتر سخنرانی",discipline:"مرکز انضباط",calendar:"تقویم برنامه‌ها",topics:"بانک موضوعات",admin:"مدیریت سامانه"};document.getElementById("pageTitle").textContent=titles[id]||"سامانه";if(id==="admin"){document.getElementById("adminLogin").style.display=admin?"none":"block";document.getElementById("adminPanel").style.display=admin?"block":"none";if(admin)renderAdmin()}}
 document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
 function stat(label,value,icon,sub){return `<div class="stat"><div class="stat-top"><span>${label}</span><span class="stat-icon">${icon}</span></div><strong>${value}</strong><small>${sub||""}</small></div>`}
+function tehranNowParts(){
+ const p=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+ const o={};p.forEach(x=>{if(x.type!=="literal")o[x.type]=x.value});return {year:+o.year,month:+o.month,day:+o.day,hour:+o.hour,minute:+o.minute};
+}
+function updateScheduleClock(){
+ const el=document.getElementById("scheduleClock");if(!el)return;
+ el.textContent=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())+" · منطقه زمانی تهران";
+}
+function isoWeekNumber(date){
+ const d=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
+ const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));return Math.ceil((((d-yearStart)/86400000)+1)/7);
+}
+function khordad1406End(){
+ const f=new Intl.DateTimeFormat("en-u-ca-persian-nu-latn",{timeZone:"Asia/Tehran",year:"numeric",month:"numeric",day:"numeric"});
+ const now=tehranNowParts();let d=new Date(Date.UTC(now.year,now.month-1,now.day));
+ for(let i=0;i<260;i++){const parts={};f.formatToParts(d).forEach(x=>{if(x.type!=="literal")parts[x.type]=x.value});if(+parts.year===1406&&+parts.month===3&&+parts.day===31)return d;d.setUTCDate(d.getUTCDate()+1);}
+ return d;
+}
+function generateAutoSchedule(showToast=false){
+ if(!admin)return false;if(!Array.isArray(state.calendar))state.calendar=[];
+ const topics=Array.isArray(state.topics)?state.topics:[];
+ if(!topics.length){const msg="بانک موضوعات خالی است؛ ابتدا موضوع‌ها را وارد کنید.";const el=document.getElementById("autoScheduleStatus");if(el)el.textContent=msg;if(showToast)toast(msg);return false;}
+ const now=tehranNowParts(),start=new Date(Date.UTC(now.year,now.month-1,now.day)),end=khordad1406End();
+ const slots=[];let topicIndex=0;
+ for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+1)){
+  const day=d.getUTCDay(),week=isoWeekNumber(d),odd=week%2===1;let speakers=[];
+  if(day===6)speakers=[odd?"ماهان دانش":"امیر مهدی محمدی"];
+  if(day===1)speakers=[odd?"سامیار صفار قزوینی":"محمد کاظمی"];
+  if(day===3){if(odd)speakers=["محمد امین بگلو"];else{speakers=["امیرحسین محمدی"];if(week%4===0)speakers.push("ابوالفضل یوسفی");}}
+  for(const speaker of speakers){
+   const y=d.getUTCFullYear(),m=String(d.getUTCMonth()+1).padStart(2,"0"),dn=String(d.getUTCDate()).padStart(2,"0"),dateKey=y+"-"+m+"-"+dn;
+   const topic=topics[topicIndex%topics.length];topicIndex++;
+   const slug=speaker==="ماهان دانش"?"mahan":speaker==="سامیار صفار قزوینی"?"saf":speaker==="محمد امین بگلو"?"amin":speaker==="امیر مهدی محمدی"?"amir":speaker==="محمد کاظمی"?"kazemi":speaker==="ابوالفضل یوسفی"?"yousefi":"amirhossein";
+   const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));
+   slots.push({id:"AUTO-"+dateKey.replace(/-/g,"")+"-"+slug,autoScheduleKey:dateKey+"|"+speaker,generatedBy:"weekly-rotation-v1",date:new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(at),scheduledAt:at.toISOString(),name:speaker,topic:topic.title,topicId:topic.id||"",category:topic.field||"بانک موضوعات",status:"زمان‌بندی‌شده",readiness:"۰٪",coordinator:"مدیریت انجمن",notes:"تولید خودکار بر اساس جدول هفتگی آیین‌نامه · هفته "+(odd?"فرد":"زوج")+" · ساعت پیشنهادی ۱۸:۰۰ تهران"});
+  }
+ }
+ const existing=new Map(state.calendar.filter(x=>x.autoScheduleKey).map(x=>[x.autoScheduleKey,x]));let added=0,updated=0;
+ for(const item of slots){const old=existing.get(item.autoScheduleKey);if(old){if(!["انجام‌شده","انجام شده","لغوشده","لغو شده"].includes(old.status)){old.topic=item.topic;old.topicId=item.topicId;old.category=item.category;old.scheduledAt=item.scheduledAt;old.date=item.date;updated++;}continue;}
+  if(state.calendar.some(x=>!x.generatedBy&&x.scheduledAt&&new Date(x.scheduledAt).toISOString().slice(0,10)===item.scheduledAt.slice(0,10)&&x.name===item.name))continue;state.calendar.push(item);added++;
+ }
+ state.calendar.sort((a,b)=>Date.parse(a.scheduledAt||"")-Date.parse(b.scheduledAt||""));
+ const msg="تا پایان خرداد ۱۴۰۶ بررسی شد · "+added+" برنامه جدید · "+updated+" برنامه به‌روزرسانی‌شده · "+slots.length+" نوبت طبق جدول هفتگی";const el=document.getElementById("autoScheduleStatus");if(el)el.textContent=msg;
+ if(added||updated){renderAll();save().catch(e=>toast("ذخیره برنامه خودکار ناموفق بود: "+e.message));}if(showToast)toast(msg);return added>0||updated>0;
+}
 function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
 const raceMembers=[...state.members].sort((a,b)=>discipline(b).total-discipline(a).total);
 const cars=["🏎️","🚗","🚙","🚕","🏁"];
@@ -1208,7 +1254,7 @@ document.getElementById("topBars").innerHTML=raceMembers.slice(0,5).map((m,i)=>{
  <div class="race-track"><span class="race-start">START</span><span class="race-finish">🏁</span><div class="race-road"><span class="race-lane"></span><span class="race-car">${cars[i]||"🏎️"}</span><span class="race-speed">${Math.round(progress)}%</span></div></div>
  <div class="race-hint">${finished?"🏆 به خط پایان رسید!":"برای حرکت خودرو، نشانگر را روی مسیر ببرید یا با صفحه‌کلید انتخاب کنید"}</div></div>`;
 }).join("")||'<div class="empty">هنوز امتیازی برای رتبه‌بندی ثبت نشده است</div>';
-document.getElementById("upcoming").innerHTML=state.calendar.slice(0,5).map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:12px">${esc(x.topic)}</b><div class="muted">${esc(x.name)} · ${esc(x.category)}</div></div><span class="tag">${esc(x.date)}</span></div>`).join("")||'<div class="empty">برنامه‌ای ثبت نشده است</div>'}
+document.getElementById("upcoming").innerHTML=(state.calendar||[]).filter(x=>!x.scheduledAt||Date.parse(x.scheduledAt)>Date.now()).sort((a,b)=>Date.parse(a.scheduledAt||'9999-12-31')-Date.parse(b.scheduledAt||'9999-12-31')).slice(0,5).map(x=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)"><div><b style="font-size:12px">${esc(x.topic)}</b><div class="muted">${esc(x.name)} · ${esc(x.category)}</div></div><span class="tag">${esc(x.date)}</span></div>`).join("")||'<div class="empty">برنامه‌ای ثبت نشده است</div>'}
 function renderMembers(){let q=(document.getElementById("memberSearch")?.value||"").trim();let f=document.getElementById("memberFilter")?.value||"";let arr=state.members.filter(m=>(m.name+m.role).includes(q)&&(!f||m.status===f));document.getElementById("memberGrid").innerHTML=arr.map(m=>{let d=discipline(m);return `<div class="member-card"><div class="member-head"><div class="avatar">${esc(m.name.slice(0,1))}</div><div><b>${esc(m.name)}</b><small>${esc(m.role)} · ${esc(m.status)}</small>${m.phone?'<small>شماره تماس: '+esc(m.phone)+'</small>':''}</div></div><div class="member-numbers"><div><strong>${avg(m).toFixed(1)}</strong><small>میانگین سخنرانی</small></div><div><strong>${count(m)}</strong><small>تعداد اجرا</small></div><div><strong>${d.exact.toFixed(2)}</strong><small>نمره انضباط</small></div></div><div class="progress"><i style="width:${Math.min(100,d.remain/25*100)}%"></i></div><div class="muted" style="margin-top:8px">امتیاز انضباط: ${d.total} · ${d.full} نمره کامل و ${d.remain} امتیاز باقی‌مانده</div><div style="margin-top:12px"><button class="btn secondary small" onclick="openGradebook('${esc(m.id)}')">مشاهده کارنامه ←</button></div></div>`}).join("")||'<div class="empty">عضوی با این مشخصات پیدا نشد</div>'}
 
 function memberById(id){return state.members.find(m=>m.id===id)}
@@ -1308,7 +1354,7 @@ function renderTopics(){let q=(document.getElementById("topicSearch")?.value||""
 function renderAll(){renderDashboard();renderMembers();renderGradebook();renderLeaderboard();renderSpeeches();renderDiscipline();renderCalendar();renderTopics();if(admin)renderAdmin()}
 async function loginAdmin(){
  const input=document.getElementById("adminPass"),error=document.getElementById("loginError");
- try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
+ try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";const scheduleChanged=generateAutoSchedule(false);document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();updateScheduleClock();if(!window.scheduleClockTimer)window.scheduleClockTimer=setInterval(updateScheduleClock,1000);if(scheduleChanged)save().catch(e=>toast("ذخیره برنامه خودکار ناموفق بود: "+e.message));loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
