@@ -971,12 +971,11 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
     const handleLine=line=>{
      if(!line.startsWith("data:"))return;
      const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")return;
-     try{
-      const item=JSON.parse(raw);
-      if(item.error)throw new Error(String(item.error));
-      const piece=item.response??item.choices?.[0]?.delta?.content??item.result?.response??"";
-      if(typeof piece==="string"&&piece){received+=piece;pending.content=received;renderAIChat()}
-     }catch{}
+     let item;
+     try{item=JSON.parse(raw)}catch{return}
+     if(item.error)throw new Error(String(item.error));
+     const piece=item.response??item.choices?.[0]?.delta?.content??item.result?.response??item.choices?.[0]?.message?.content??"";
+     if(typeof piece==="string"&&piece){received+=piece;pending.content=received;renderAIChat()}
     };
     while(true){
      let timer;
