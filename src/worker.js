@@ -612,30 +612,47 @@ async function handleApi(request, env, path) {
           async start(controller) {
             const reader = result.getReader();
             const decoder = new TextDecoder();
-            let buffer = "", answerText = "";
-            const capture = line => {
-              if (!line.startsWith("data:")) return;
+            const encoder = new TextEncoder();
+            let buffer = "", answerText = "", finished = false, closed = false;
+            const inspectLine = line => {
+              if (!line.startsWith("data:")) return false;
               const raw = line.slice(5).trim();
-              if (!raw || raw === "[DONE]") return;
+              if (!raw) return false;
+              if (raw === "[DONE]") return true;
               try {
                 const event = JSON.parse(raw);
-                const delta = event?.choices?.[0]?.delta?.content ?? event?.response ?? event?.delta ?? "";
+                const choice = event?.choices?.[0];
+                const delta = choice?.delta?.content ?? event?.response ?? event?.delta ?? "";
                 if (typeof delta === "string") answerText += delta;
-              } catch {}
+                // GPT-OSS / OpenAI-compatible streams may signal completion in
+                // finish_reason before the underlying reader closes.
+                return choice?.finish_reason != null || event?.done === true ||
+                  event?.type === "message_stop" || event?.type === "response.completed";
+              } catch { return false; }
             };
             try {
-              while (true) {
+              while (!finished) {
                 const chunk = await reader.read();
                 if (chunk.done) break;
+                // Forward bytes unchanged so the browser can render tokens immediately.
                 controller.enqueue(chunk.value);
                 buffer += decoder.decode(chunk.value, { stream: true });
-                const lines = buffer.split(/\r?\n/); buffer = lines.pop() || "";
-                lines.forEach(capture);
+                const lines = buffer.split(/\r?\n/);
+                buffer = lines.pop() || "";
+                for (const line of lines) {
+                  if (inspectLine(line)) { finished = true; break; }
+                }
               }
-              buffer += decoder.decode(); if (buffer.trim()) capture(buffer.trim());
-              // Close the client stream immediately after the model finishes.
-              // Conversation archiving must never keep the browser spinner running.
-              controller.close();
+              buffer += decoder.decode();
+              if (buffer.trim() && inspectLine(buffer.trim())) finished = true;
+              // Always send our own terminal frame. This makes the browser finish
+              // even when Workers AI leaves the upstream transport open after finish_reason.
+              if (!closed) {
+                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+                controller.close();
+                closed = true;
+              }
+              if (finished) { try { await reader.cancel(); } catch {} }
               if (answerText.trim()) {
                 try {
                   await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
@@ -646,15 +663,20 @@ async function handleApi(request, env, path) {
               }
             } catch (error) {
               console.error("AI_STREAM_ERROR", error?.stack || error);
-              // Keep the HTTP/SSE connection readable: report a structured stream error
-              // instead of aborting the response and making fetch() show "network error".
+              // Keep the HTTP/SSE connection readable and provide a structured error.
               try {
-                controller.enqueue(encoder.encode("data: " + JSON.stringify({
-                  error: "ارتباط با مدل هنگام تولید پاسخ قطع شد؛ دوباره تلاش کن."
-                }) + "\n\n"));
-                controller.close();
+                if (!closed) {
+                  controller.enqueue(encoder.encode("data: " + JSON.stringify({
+                    error: "ارتباط با مدل هنگام تولید پاسخ قطع شد؛ دوباره تلاش کن."
+                  }) + "\n\n"));
+                  controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+                  controller.close();
+                  closed = true;
+                }
               } catch {}
-            } finally { try { reader.releaseLock(); } catch {} }
+            } finally {
+              try { reader.releaseLock(); } catch {}
+            }
           }
         });
         return new Response(stream, { status: 200, headers: {
