@@ -677,13 +677,33 @@ async function handleApi(request, env, path) {
         mode TEXT NOT NULL DEFAULT 'chat', question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
-      const result = await env.AI.run("@cf/openai/gpt-oss-20b", {
-        messages,
-        max_tokens: mode === "speech" ? 2000 : 900,
-        temperature: mode === "speech" ? 0.55 : 0.25,
-        reasoning_effort: "low",
-        stream: false
-      });
+      let aiTimer;
+      let result;
+      try {
+        result = await Promise.race([
+          env.AI.run("@cf/openai/gpt-oss-20b", {
+            messages,
+            max_tokens: mode === "speech" ? 1600 : 700,
+            temperature: mode === "speech" ? 0.55 : 0.25,
+            reasoning_effort: "low",
+            stream: true
+          }),
+          new Promise((_, reject) => {
+            aiTimer = setTimeout(() => reject(new Error("مدل در مهلت مقرر پاسخ نداد؛ لطفاً دوباره تلاش کن.")), mode === "speech" ? 75000 : 40000);
+          })
+        ]);
+      } finally {
+        if (aiTimer) clearTimeout(aiTimer);
+      }
+      // Workers AI GPT-OSS supports SSE. Return the stream immediately so the
+      // browser receives tokens instead of waiting for a complete JSON response.
+      if (result && typeof result.getReader === "function") {
+        return new Response(result, { status: 200, headers: {
+          "content-type": "text/event-stream; charset=utf-8",
+          "cache-control": "no-cache, no-transform",
+          "x-accel-buffering": "no"
+        }});
+      }
       const logId = "AI-" + crypto.randomUUID();
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
       const rawAnswer = result?.response ?? result?.result?.response ?? choice?.message?.content ?? choice?.text ?? result?.output_text ?? result?.result?.output_text ?? result?.text ?? result?.content ?? result?.output?.[0]?.content?.[0]?.text ?? result?.result?.output?.[0]?.content?.[0]?.text ?? (typeof result === "string" ? result : "");
