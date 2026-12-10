@@ -199,11 +199,9 @@ function extractPersonLookup(question) {
   let match = null;
   for (const pattern of patterns) { match = q.match(pattern); if (match) break; }
   if (!match) return null;
-  let name = match[1]
-    .replace(/\s+(?:و|در|از|برای|درباره|در\s+ایران)\s+.+$/i, "")
-    .replace(/\b(لطفا|لطفاً|بهم|به\s+من|برام|برایم|بده|بنویس|بگو|ارائه\s+کن|توضیح\s+بده|متن|کامل|مختصر|کن|زندگی|زندگینامه|بیوگرافی|نقش)\b/gi, " ")
-    .replace(/\s+/g, " ").trim();
-  const tokens = name.split(/\s+/).filter(x => normalizePersonText(x).length > 1);
+  let name = match[1].replace(/\s+(?:و|در|از|برای|درباره|در\s+ایران)\s+.+$/i, "").trim();
+  const stopWords = new Set(["لطفا","لطفاً","بهم","به","من","برام","برایم","بده","بنویس","بگو","ارائه","کن","توضیح","متن","کامل","مختصر","اطلاعات","زندگی","زندگینامه","بیوگرافی","نقش"]);
+  const tokens = name.split(/\s+/).filter(token => !stopWords.has(normalizePersonText(token)) && normalizePersonText(token).length > 1);
   if (!tokens.length) return null;
   return { name: tokens.join(" "), tokens };
 }
