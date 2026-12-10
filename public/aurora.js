@@ -53,7 +53,7 @@ function renderWisdomQuote(nextQuote){
   }
   portraitCache.get(key).then(url=>{if(url&&box.querySelector(".wisdom-quote-text")?.textContent==="«"+q.text+"»")avatar.src=url;});
  }
- const portraitLink=box.querySelector(".wisdom-portrait-source");if(portraitLink){portraitLink.href=q.image_page||("https://en.wikipedia.org/wiki/"+encodeURIComponent(q.author_en||q.author));portraitLink.title="مشاهده صفحه و منبع تصویر گوینده";}
+ const portraitLink=box.querySelector(".wisdom-portrait-source");if(portraitLink){portraitLink.href=q.image_page||("https://en.wikipedia.org/wiki/"+encodeURIComponent(q.author_en||q.author));portraitLink.textContent=q.image_credit?("اعتبار تصویر: "+q.image_credit):"منبع پرتره";portraitLink.title="مشاهده منبع، پدیدآورنده و مجوز تصویر";}
  const sourceLink=box.querySelector(".wisdom-quote-source");if(sourceLink){sourceLink.href=q.source_url||"https://github.com/aliaslany/persian-quotes";sourceLink.title="منبع و محل انتشار نقل‌قول";}
  box.querySelector(".wisdom-avatar-name").textContent=q.author;
 }
