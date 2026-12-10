@@ -712,101 +712,71 @@ async function handleApi(request, env, path) {
         mode TEXT NOT NULL DEFAULT 'chat', question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
-      let aiTimer;
-      let result;
-      try {
-        result = await Promise.race([
-          env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
-            messages,
-            max_tokens: mode === "speech" ? 1600 : 700,
-            temperature: mode === "speech" ? 0.55 : 0.25,
-            chat_template_kwargs: { enable_thinking: false },
-            stream: true
-          }),
-          new Promise((_, reject) => {
-            aiTimer = setTimeout(() => reject(new Error("مدل در مهلت مقرر پاسخ نداد؛ لطفاً دوباره تلاش کن.")), mode === "speech" ? 75000 : 40000);
-          })
-        ]);
-      } finally {
-        if (aiTimer) clearTimeout(aiTimer);
+      // Use non-streaming inference for a reliable request/response lifecycle.
+      // Streaming failures in the upstream Workers AI connection surfaced as a
+      // generic "network error" in the browser, even when the Worker was healthy.
+      const modelCandidates = [
+        "@cf/google/gemma-4-26b-a4b-it",
+        "@cf/zai-org/glm-4.7-flash"
+      ];
+      let result = null;
+      let lastModelError = null;
+      for (const modelId of modelCandidates) {
+        let timer;
+        try {
+          result = await Promise.race([
+            env.AI.run(modelId, {
+              messages,
+              max_tokens: mode === "speech" ? 1600 : 700,
+              temperature: mode === "speech" ? 0.45 : 0.2,
+              chat_template_kwargs: { enable_thinking: false }
+            }),
+            new Promise((_, reject) => {
+              timer = setTimeout(
+                () => reject(new Error("مهلت پاسخ مدل تمام شد")),
+                mode === "speech" ? 65000 : 35000
+              );
+            })
+          ]);
+          if (result) break;
+          throw new Error("مدل پاسخ خالی برگرداند");
+        } catch (modelError) {
+          lastModelError = modelError;
+          console.error("ASSISTANT_MODEL_ATTEMPT_FAILED", modelId, modelError?.message || modelError);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
       }
-      // Proxy the model stream with an inactivity timeout, a guaranteed terminal
-      // event, and server-side conversation logging.
-      if (result && typeof result.getReader === "function") {
-        const logId = "AI-" + crypto.randomUUID();
-        const upstream = result.getReader();
-        const decoder = new TextDecoder();
-        let buffered = "", answerText = "", ended = false;
-        const collect = line => {
-          if (!line.startsWith("data:")) return;
-          const raw = line.slice(5).trim();
-          if (!raw || raw === "[DONE]") return;
-          try {
-            const event = JSON.parse(raw);
-            const piece = event?.choices?.[0]?.delta?.content ?? event?.response ?? event?.delta ?? "";
-            if (typeof piece === "string") answerText += piece;
-          } catch {}
-        };
-        const wrapped = new ReadableStream({
-          async pull(controller) {
-            if (ended) return;
-            let timer;
-            try {
-              const part = await Promise.race([
-                upstream.read(),
-                new Promise((_, reject) => {
-                  timer = setTimeout(() => reject(new Error("جریان پاسخ مدل برای مدت طولانی متوقف شد.")), mode === "speech" ? 60000 : 35000);
-                })
-              ]).finally(() => clearTimeout(timer));
-              if (part.done) {
-                buffered += decoder.decode();
-                if (buffered.trim()) collect(buffered.trim());
-                if (answerText.trim()) {
-                  try {
-                    await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
-                      .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answerText.slice(0,16000)).run();
-                  } catch (logError) { console.error("AI_CHAT_LOG_ERROR", logError?.message || logError); }
-                }
-                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
-                ended = true;
-                controller.close();
-                try { upstream.releaseLock(); } catch {}
-                return;
-              }
-              controller.enqueue(part.value);
-              buffered += decoder.decode(part.value, { stream: true });
-              const lines = buffered.split(/\r?\n/);
-              buffered = lines.pop() || "";
-              lines.forEach(collect);
-            } catch (streamError) {
-              console.error("AI_UPSTREAM_STREAM_ERROR", streamError?.message || streamError);
-              const message = String(streamError?.message || "جریان پاسخ مدل متوقف شد").slice(0,180);
-              controller.enqueue(encoder.encode("data: " + JSON.stringify({error: message}) + "\n\ndata: [DONE]\n\n"));
-              ended = true;
-              try { await upstream.cancel(); } catch {}
-              try { upstream.releaseLock(); } catch {}
-              controller.close();
-            }
-          },
-          async cancel(reason) {
-            ended = true;
-            try { await upstream.cancel(reason); } catch {}
-          }
-        });
-        return new Response(wrapped, { status: 200, headers: {
-          "content-type": "text/event-stream; charset=utf-8",
-          "cache-control": "no-cache, no-transform",
-          "x-accel-buffering": "no"
-        }});
+      if (!result) {
+        return json({
+          error: "هر دو موتور هوش مصنوعی موقتاً پاسخ‌گو نبودند؛ چند لحظه بعد دوباره تلاش کن.",
+          diagnostic: String(lastModelError?.message || "AI inference failed").slice(0, 180)
+        }, 502);
       }
-      const logId = "AI-" + crypto.randomUUID();
       const choice = result?.choices?.[0] || result?.result?.choices?.[0];
-      const rawAnswer = result?.response ?? result?.result?.response ?? choice?.message?.content ?? choice?.text ?? result?.output_text ?? result?.result?.output_text ?? result?.text ?? result?.content ?? result?.output?.[0]?.content?.[0]?.text ?? result?.result?.output?.[0]?.content?.[0]?.text ?? (typeof result === "string" ? result : "");
-      const answer = Array.isArray(rawAnswer) ? rawAnswer.map(part => typeof part === "string" ? part : part?.text || "").join("\\n").trim() : typeof rawAnswer === "string" ? rawAnswer.trim() : "";
+      const rawAnswer = result?.response ?? result?.result?.response ??
+        choice?.message?.content ?? choice?.text ??
+        result?.output_text ?? result?.result?.output_text ??
+        result?.text ?? result?.content ??
+        result?.output?.[0]?.content?.[0]?.text ??
+        result?.result?.output?.[0]?.content?.[0]?.text ??
+        (typeof result === "string" ? result : "");
+      const answer = Array.isArray(rawAnswer)
+        ? rawAnswer.map(part => typeof part === "string" ? part : part?.text || "").join("\n").trim()
+        : typeof rawAnswer === "string" ? rawAnswer.trim() : "";
       if (!answer) return json({ error: "مدل پاسخ متنی برنگرداند؛ دوباره تلاش کن." }, 502);
-      await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answer.slice(0,16000)).run();
-      return json({ answer: (answer.slice(0, 11000) + (personLookup?.source ? "\\n\\nمنبع بررسی‌شده: " + personLookup.source.title + " — " + personLookup.source.url : "")).slice(0, 12000) });
+      const logId = "AI-" + crypto.randomUUID();
+      try {
+        await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answer.slice(0,16000)).run();
+      } catch (logError) {
+        console.error("AI_CHAT_LOG_ERROR", logError?.message || logError);
+      }
+      return json({
+        answer: (answer.slice(0, 11000) + (personLookup?.source
+          ? "\n\nمنبع بررسی‌شده: " + personLookup.source.title + " — " + personLookup.source.url
+          : "")).slice(0, 12000)
+      });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
       return json({ error: "اجرای مدل هوش مصنوعی ناموفق بود", diagnostic: String(error?.message || error || "unknown").slice(0, 300) }, 502);
