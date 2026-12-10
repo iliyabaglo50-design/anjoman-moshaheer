@@ -349,6 +349,110 @@ async function handleApi(request, env, path) {
     } catch (error) { return json({ error: error.message === "payload_too_large" ? "درخواست بیش از حد بزرگ است" : "درخواست نامعتبر است" }, error.message === "payload_too_large" ? 413 : 400); }
   }
 
+
+  // Commitment records and prospective membership applications are stored in dedicated
+  // D1 tables so existing app_state JSON and all historical records remain untouched.
+  if (path === "/api/commitment") {
+    if (!memberOK) return json({ error: "ابتدا وارد سامانه شوید" }, 401);
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS commitment_acceptances (member_id TEXT PRIMARY KEY, member_name TEXT NOT NULL, commitment_text TEXT NOT NULL, accepted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+    if (method === "GET") {
+      if (adminOK && new URL(request.url).searchParams.get("all") === "1") {
+        const rows = await env.DB.prepare("SELECT member_id, member_name, commitment_text, accepted_at FROM commitment_acceptances ORDER BY accepted_at DESC").all();
+        return json({ records: rows.results || [] });
+      }
+      const memberId = String(new URL(request.url).searchParams.get("member_id") || "");
+      const current = await readState(env);
+      const member = current?.data?.members?.find(m => String(m.id) === memberId);
+      if (!member) return json({ error: "عضو معتبر نیست" }, 404);
+      if (normalizePersonText(member.name) === normalizePersonText("محمد امین بگلو")) return json({ accepted: true, exempt: true });
+      const row = await env.DB.prepare("SELECT accepted_at FROM commitment_acceptances WHERE member_id = ?").bind(memberId).first();
+      return json({ accepted: Boolean(row), acceptedAt: row?.accepted_at || null });
+    }
+    if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      const memberId = String(body.member_id || "");
+      if (body.acknowledged !== true) return json({ error: "برای ثبت نهایی، ابتدا تأیید مطالعه قوانین را فعال کنید" }, 400);
+      const current = await readState(env);
+      const member = current?.data?.members?.find(m => String(m.id) === memberId);
+      if (!member) return json({ error: "عضو معتبر نیست" }, 404);
+      if (normalizePersonText(member.name) === normalizePersonText("محمد امین بگلو")) return json({ ok: true, exempt: true });
+      const text = String(body.commitment_text || "").slice(0, 12000);
+      if (!text) return json({ error: "متن تعهدنامه ارسال نشده است" }, 400);
+      const result = await env.DB.prepare("INSERT OR IGNORE INTO commitment_acceptances (member_id, member_name, commitment_text) VALUES (?, ?, ?)").bind(memberId, member.name, text).run();
+      const saved = await env.DB.prepare("SELECT accepted_at FROM commitment_acceptances WHERE member_id = ?").bind(memberId).first();
+      if (!saved) return json({ error: "ثبت تعهد در پایگاه داده تأیید نشد" }, 500);
+      return json({ ok: true, alreadyAccepted: result.meta?.changes === 0, acceptedAt: saved.accepted_at });
+    } catch (error) {
+      return json({ error: "ثبت تعهدنامه ناموفق بود", diagnostic: String(error?.message || error).slice(0, 180) }, 500);
+    }
+  }
+
+  if (path === "/api/applications") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS membership_applications (id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL, phone TEXT NOT NULL, commitment_text TEXT NOT NULL, accepted_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', review_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reviewed_at TEXT)").run();
+    if (method === "POST" && !adminOK) {
+      if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+      try {
+        const body = await readBody(request);
+        const firstName = String(body.first_name || "").trim().slice(0, 60);
+        const lastName = String(body.last_name || "").trim().slice(0, 80);
+        const phone = String(body.phone || "").replace(/[^\d+]/g, "").slice(0, 20);
+        if (!firstName || !lastName || !/^(\+?\d{8,15})$/.test(phone)) return json({ error: "نام، نام خانوادگی و شماره تماس معتبر را وارد کنید" }, 400);
+        if (body.acknowledged !== true) return json({ error: "ابتدا باید مطالعه و پذیرش آیین‌نامه را تأیید کنید" }, 400);
+        const commitmentText = String(body.commitment_text || "").slice(0, 12000);
+        if (!commitmentText) return json({ error: "متن تعهدنامه ارسال نشده است" }, 400);
+        const duplicate = await env.DB.prepare("SELECT id FROM membership_applications WHERE phone = ? AND status IN ('pending','approved') LIMIT 1").bind(phone).first();
+        if (duplicate) return json({ error: "برای این شماره قبلاً درخواست ثبت شده یا عضویت تأیید شده است" }, 409);
+        const id = "APP-" + crypto.randomUUID();
+        await env.DB.prepare("INSERT INTO membership_applications (id, first_name, last_name, phone, commitment_text, accepted_at) VALUES (?, ?, ?, ?, ?, ?)").bind(id, firstName, lastName, phone, commitmentText, new Date().toISOString()).run();
+        return json({ ok: true, id, message: "درخواست عضویت و تعهدنامه برای مدیریت ارسال شد." }, 201);
+      } catch (error) {
+        return json({ error: "ثبت درخواست عضویت ناموفق بود", diagnostic: String(error?.message || error).slice(0, 180) }, 500);
+      }
+    }
+    if (!memberOK || !adminOK) return json({ error: "این بخش فقط برای مدیریت مجاز است" }, 403);
+    if (method === "GET") {
+      const rows = await env.DB.prepare("SELECT id, first_name, last_name, phone, commitment_text, accepted_at, status, review_note, created_at, reviewed_at FROM membership_applications ORDER BY created_at DESC LIMIT 300").all();
+      return json({ applications: rows.results || [] });
+    }
+    if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
+    if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
+    try {
+      const body = await readBody(request);
+      const id = String(body.id || "");
+      const app = await env.DB.prepare("SELECT * FROM membership_applications WHERE id = ?").bind(id).first();
+      if (!app) return json({ error: "درخواست عضویت پیدا نشد" }, 404);
+      if (app.status !== "pending") return json({ error: "این درخواست قبلاً بررسی شده است" }, 409);
+      if (body.action === "reject") {
+        await env.DB.prepare("UPDATE membership_applications SET status = 'rejected', review_note = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'").bind(String(body.note || "").slice(0, 500), id).run();
+        return json({ ok: true, status: "rejected" });
+      }
+      if (body.action !== "approve") return json({ error: "عملیات نامعتبر است" }, 400);
+      const fullName = (app.first_name + " " + app.last_name).trim();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const current = await readState(env);
+        if (!current) return json({ error: "اطلاعات سامانه در دسترس نیست" }, 503);
+        if (current.data.members.some(m => normalizePersonText(m.name) === normalizePersonText(fullName))) return json({ error: "عضوی با این نام از قبل در فهرست وجود دارد؛ ابتدا سوابق را بررسی کنید" }, 409);
+        const memberId = "MEM-" + crypto.randomUUID();
+        current.data.members.push({ id: memberId, name: fullName, phone: app.phone, role: String(body.role || "عضو انجمن").slice(0, 80), day: "", status: "فعال", servicePoints: 0, applicationId: id });
+        if (!Array.isArray(current.data.audit)) current.data.audit = [];
+        current.data.audit.unshift({ id: "LOG-" + Date.now(), at: new Date().toISOString(), action: "تأیید درخواست عضویت", detail: fullName + " — " + app.phone, actor: "مدیریت انجمن" });
+        current.data.audit = current.data.audit.slice(0, 250);
+        const result = await env.DB.prepare("UPDATE app_state SET state_json = ?, revision = revision + 1, updated_at = CURRENT_TIMESTAMP WHERE id = 1 AND revision = ?").bind(JSON.stringify(current.data), current.revision).run();
+        if (result.meta?.changes === 1) {
+          await env.DB.prepare("INSERT OR IGNORE INTO commitment_acceptances (member_id, member_name, commitment_text, accepted_at) VALUES (?, ?, ?, ?)").bind(memberId, fullName, app.commitment_text, app.accepted_at).run();
+          await env.DB.prepare("UPDATE membership_applications SET status = 'approved', review_note = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'").bind(String(body.note || "تأیید شد").slice(0, 500), id).run();
+          return json({ ok: true, status: "approved", member: { id: memberId, name: fullName, phone: app.phone } });
+        }
+      }
+      return json({ error: "اطلاعات هم‌زمان تغییر کرد؛ دوباره تلاش کنید" }, 409);
+    } catch (error) {
+      console.error("MEMBERSHIP_APPLICATION_ERROR", error?.stack || error);
+      return json({ error: "بررسی درخواست عضویت ناموفق بود", diagnostic: String(error?.message || error).slice(0, 180) }, 500);
+    }
+  }
+
   // Focused score update: avoids sending the entire association state from the browser.
   if (path === "/api/speech-score") {
     if (method !== "POST") return json({ error: "method_not_allowed" }, 405);
