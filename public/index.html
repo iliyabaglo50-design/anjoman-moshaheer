@@ -972,7 +972,9 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      if(!line.startsWith("data:"))return;
      const raw=line.slice(5).trim();if(!raw||raw==="[DONE]")return;
      try{
-      const item=JSON.parse(raw),piece=item.response??item.choices?.[0]?.delta?.content??item.result?.response??"";
+      const item=JSON.parse(raw);
+      if(item.error)throw new Error(String(item.error));
+      const piece=item.response??item.choices?.[0]?.delta?.content??item.result?.response??"";
       if(typeof piece==="string"&&piece){received+=piece;pending.content=received;renderAIChat()}
      }catch{}
     };
@@ -980,7 +982,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      let timer;
      const part=await Promise.race([
       reader.read(),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل بیش از ۱۰ ثانیه متوقف شد؛ دوباره تلاش کن.")),10000)})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل بیش از ۲۰ ثانیه متوقف شد؛ دوباره تلاش کن.")),20000)})
      ]).finally(()=>clearTimeout(timer));
      if(part.done)break;
      buffer+=decoder.decode(part.value,{stream:true});
