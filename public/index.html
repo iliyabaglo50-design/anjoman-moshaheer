@@ -976,7 +976,17 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
       if(typeof piece==="string"&&piece){received+=piece;pending.content=received;renderAIChat()}
      }catch{}
     };
-    while(true){const part=await reader.read();if(part.done)break;buffer+=decoder.decode(part.value,{stream:true});const lines=buffer.split("\n");buffer=lines.pop()||"";for(const line of lines)handleLine(line.replace(/\r$/,""))}
+    while(true){
+     let timer;
+     const part=await Promise.race([
+      reader.read(),
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل بیش از ۹۰ ثانیه متوقف شد؛ دوباره تلاش کن.")),90000)})
+     ]).finally(()=>clearTimeout(timer));
+     if(part.done)break;
+     buffer+=decoder.decode(part.value,{stream:true});
+     const lines=buffer.split("\n");buffer=lines.pop()||"";
+     for(const line of lines)handleLine(line.replace(/\r$/,""));
+    }
     buffer+=decoder.decode();if(buffer.trim())handleLine(buffer.replace(/\r$/,""));
     if(!received)throw new Error("پاسخی از مدل دریافت نشد؛ دوباره تلاش کن.");
     pending.content=received;pending.pending=false;
