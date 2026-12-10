@@ -960,7 +960,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
   if(speechMode&&!topic){toast("ابتدا یکی از موضوعات اختصاصی خودت را انتخاب کن");return}
   if(!speechMode&&!typed){toast("پیامت را بنویس");field?.focus();return}
   const question=speechMode?(typed||"برای این موضوع یک متن سخنرانی کامل و جذاب آماده کن."):typed;
-  const history=aiMessages.slice(-10).map(m=>({role:m.role,content:m.content}));aiMessages.push({role:"user",content:speechMode?"🎤 تولید متن سخنرانی: "+topic:question});
+  const history=aiMessages.slice(-6).map(m=>({role:m.role,content:m.content}));aiMessages.push({role:"user",content:speechMode?"🎤 تولید متن سخنرانی: "+topic:question});
   const pending={role:"assistant",content:"در حال فکر کردن و آماده‌سازی پاسخ…",pending:true};aiMessages.push(pending);renderAIChat();if(field)field.value="";
   const buttons=document.querySelectorAll(".ai-send-btn,.ai-generate-btn");buttons.forEach(b=>b.disabled=true);
   try{
@@ -981,7 +981,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      let timer;
      const part=await Promise.race([
       reader.read(),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل بیش از ۲۰ ثانیه متوقف شد؛ دوباره تلاش کن.")),20000)})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل پس از " + (speechMode ? "۹۰" : "۴۵") + " ثانیه بدون داده متوقف شد؛ دوباره تلاش کن.")),speechMode?90000:45000)})
      ]).finally(()=>clearTimeout(timer));
      if(part.done)break;
      buffer+=decoder.decode(part.value,{stream:true});
