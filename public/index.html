@@ -590,6 +590,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 
 
 /* Membership commitment and application workflow */
+#siteGate{max-width:860px;text-align:right}#siteGate>.logo{margin:0 auto 14px}#siteGate>.eyebrow,#siteGate>h2,#siteGate>p:not(#siteLoginError){text-align:center}
 .commitment-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:#050b16ed;backdrop-filter:blur(8px);overflow:auto}
 .commitment-card{width:min(900px,100%);max-height:92vh;overflow:auto;background:#111d30;border:1px solid #53627a;border-radius:20px;padding:22px;box-shadow:0 25px 90px #000b}
 .commitment-card h2{margin:0 0 8px;color:#f4d58c}.commitment-document{white-space:pre-wrap;line-height:2.1;color:#e3eaf5;background:#0b1525;border:1px solid #30435d;border-radius:13px;padding:18px;max-height:48vh;overflow:auto;font-size:12px}
@@ -776,7 +777,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
     <p class="muted">برای هر عضو، متن کامل تعهدنامه‌ای که هنگام ثبت نهایی پذیرفته شده است، در این قسمت قابل مشاهده است.</p>
     <div id="commitmentAcceptanceAdmin" class="muted">در حال دریافت سوابق…</div>
    </div>
-   <div class="panel">
+   <div class="panel" id="assignedTopicPanel">
     <div class="panel-head"><h3>🎯 اختصاص موضوع به عضو تأییدشده</h3><span class="tag">مدیریت موضوعات</span></div>
     <div class="form-grid">
      <label>عضو<select class="field" id="assignedTopicMember"></select></label>
@@ -962,7 +963,7 @@ async function reviewMembershipApplication(id,action){
  try{
   const r=await fetch("/api/applications",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,action,note,role})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||"بررسی درخواست ناموفق بود");
-  if(action==="approve"){const stateResponse=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(stateResponse.ok){state=await stateResponse.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}}
+  if(action==="approve"){const stateResponse=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(stateResponse.ok){state=await stateResponse.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();const member=(state.members||[]).find(m=>m.applicationId===id);if(member){const selector=document.getElementById("assignedTopicMember");if(selector)selector.value=member.id;document.getElementById("assignedTopicPanel")?.scrollIntoView({behavior:"smooth",block:"center"});}}}
   toast(action==="approve"?"عضویت تأیید و در فهرست اعضا ثبت شد.":"درخواست رد شد.");
   loadMembershipAdmin();
  }catch(e){toast(e.message||"عملیات انجام نشد");}
