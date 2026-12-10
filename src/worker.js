@@ -390,6 +390,7 @@ async function handleApi(request, env, path) {
   }
 
   if (path === "/api/applications") {
+    await env.DB.prepare("CREATE TABLE IF NOT EXISTS commitment_acceptances (member_id TEXT PRIMARY KEY, member_name TEXT NOT NULL, commitment_text TEXT NOT NULL, accepted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
     await env.DB.prepare("CREATE TABLE IF NOT EXISTS membership_applications (id TEXT PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL, phone TEXT NOT NULL, commitment_text TEXT NOT NULL, accepted_at TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', review_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, reviewed_at TEXT)").run();
     if (method === "POST" && !adminOK) {
       if (!originAllowed(request)) return json({ error: "origin_denied" }, 403);
