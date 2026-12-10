@@ -1443,5 +1443,5 @@ async function enterSite(){
 }
 async function logoutSite(){await fetch('/api/auth',{method:'DELETE'}).catch(()=>{});await fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});state=null;admin=false;currentMember=null;sessionStorage.removeItem("anjoman_member_id");document.getElementById('appShell').style.display='none';document.getElementById('siteGate').style.display='block';document.getElementById('sitePassword').value='';document.getElementById('siteLoginError').textContent=''}
 (async()=>{try{const r=await fetch('/api/auth');const d=await r.json();if(d.authenticated)await unlockSite()}catch{}})();
-</script><script src="/aurora.js?v=11" defer></script>
+</script><script src="/aurora.js?v=12" defer></script>
 </body></html>
