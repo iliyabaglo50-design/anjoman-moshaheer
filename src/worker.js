@@ -654,7 +654,7 @@ async function handleApi(request, env, path) {
       };
       let personLookup = null;
       try { personLookup = await lookupPersonSources(question); }
-      catch (lookupError) { console.error("PERSON_SOURCE_LOOKUP_ERROR", lookupError?.message || lookupError); }
+      catch (lookupError) { console.error("PERSON_SOURCE_LOOKUP_ERROR", lookupError?.message || lookupError); personLookup = { error: "بررسی منبع برای این شخص به‌دلیل خطای اتصال انجام نشد" }; }
       if (personLookup?.ambiguous) {
         return json({ error: "چند نتیجه با این نام پیدا شد؛ لطفاً نام کامل‌تر یا زمینه فعالیت شخص را مشخص کن.", candidates: personLookup.ambiguous }, 409);
       }
