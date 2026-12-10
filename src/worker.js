@@ -181,6 +181,71 @@ async function runRubikaCron(env) {
   try { await sendRubikaReminders(env); } catch (error) { console.error("RUBIKA_CRON_ERROR", error?.stack || error); }
 }
 
+function extractPersonLookup(question) {
+  const q = String(question || "").replace(/[؟?!،,؛;]/g, " ").replace(/\s+/g, " ").trim();
+  const patterns = [
+    /(?:درباره|راجع\s*به|راجب|بیوگرافی|زندگی\s*نامه|زندگینامه|معرفی|اطلاعات\s+(?:درباره|مربوط\s+به))\s+(.+)/i,
+    /(.+?)\s+(?:کیست|کی\s+بود|چه\s+کسی\s+است|چه\s+کسی\s+بود)/i
+  ];
+  let match = null;
+  for (const pattern of patterns) { match = q.match(pattern); if (match) break; }
+  if (!match) return null;
+  let name = match[1]
+    .replace(/\b(لطفا|لطفاً|بهم|به\s+من|برام|برایم|بده|بنویس|بگو|ارائه\s+کن|توضیح\s+بده|متن|کامل|مختصر|کن)\b/gi, " ")
+    .replace(/\s+/g, " ").trim();
+  const stop = new Set(["یک","این","آن","یه","را","رو","از","در","با","و","هم","خود","شخصیت","شخص","فرد"]);
+  const tokens = name.split(/\s+/).filter(x => x.length > 1 && !stop.has(x));
+  if (!tokens.length) return null;
+  return { name: tokens.slice(0, 5).join(" "), tokens: tokens.slice(0, 5) };
+}
+
+async function lookupPersonSources(question) {
+  const lookup = extractPersonLookup(question);
+  if (!lookup) return null;
+  const endpoint = "https://fa.wikipedia.org/w/api.php";
+  const searchUrl = endpoint + "?action=query&list=search&srsearch=" +
+    encodeURIComponent(lookup.name) + "&format=json&utf8=1&srlimit=5";
+  const searchResponse = await fetch(searchUrl, {
+    headers: { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.0 (person fact verification)" },
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!searchResponse.ok) return { lookup, error: "منبع دانشنامه‌ای در دسترس نیست" };
+  const searchData = await searchResponse.json();
+  const hits = Array.isArray(searchData?.query?.search) ? searchData.query.search : [];
+  if (!hits.length) return { lookup, error: "برای این نام صفحه منبعی پیدا نشد" };
+  const pageIds = hits.map(x => Number(x.pageid)).filter(Number.isFinite);
+  const pagesUrl = endpoint + "?action=query&prop=extracts|pageprops|info&explaintext=1&exintro=1&inprop=url&pageids=" +
+    pageIds.join("|") + "&format=json&utf8=1";
+  const pagesResponse = await fetch(pagesUrl, {
+    headers: { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.0 (person fact verification)" },
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!pagesResponse.ok) return { lookup, error: "دریافت اطلاعات منبع ناموفق بود" };
+  const pagesData = await pagesResponse.json();
+  const pages = Object.values(pagesData?.query?.pages || {}).filter(p =>
+    p && !p.missing && !p.pageprops?.disambiguation && String(p.extract || "").trim().length > 100
+  );
+  const normalize = s => String(s || "").toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/[ك]/g,"ک");
+  const scored = pages.map(page => {
+    const title = normalize(page.title);
+    const matched = lookup.tokens.filter(token => title.includes(normalize(token))).length;
+    return { page, score: matched / lookup.tokens.length };
+  }).sort((a,b) => b.score - a.score);
+  if (!scored.length || scored[0].score < 0.5) return { lookup, error: "نتیجه‌ای با تطبیق کافی با نام درخواستی پیدا نشد" };
+  if (scored.length > 1 && scored[1].score === scored[0].score && normalize(scored[1].page.title) !== normalize(scored[0].page.title)) {
+    return { lookup, ambiguous: scored.slice(0,3).map(x => x.page.title) };
+  }
+  const selected = scored[0].page;
+  return {
+    lookup,
+    source: {
+      title: selected.title,
+      url: selected.fullurl || ("https://fa.wikipedia.org/wiki/" + encodeURIComponent(selected.title.replace(/ /g, "_"))),
+      extract: String(selected.extract || "").slice(0, 10000)
+    }
+  };
+}
+
 async function handleApi(request, env, path) {
   const method = request.method.toUpperCase();
 
@@ -587,13 +652,26 @@ async function handleApi(request, env, path) {
         calendar: (current.data.calendar || []).map(x => ({ name: x.name, topic: x.topic, date: x.date, status: x.status })),
         weekly: (current.data.weekly || []).map(x => ({ name:x.name, title:x.title, day:x.day, date:x.date, topic:x.topic, status:x.status })), org: (current.data.org || []).map(x => ({ name:x.name, role:x.role, title:x.title, position:x.position })), extras: (current.data.extras || []).map(x => ({ name:x.name, topic:x.topic, date:x.date, score:x.score, total:x.total, description:x.description }))
       };
+      let personLookup = null;
+      try { personLookup = await lookupPersonSources(question); }
+      catch (lookupError) { console.error("PERSON_SOURCE_LOOKUP_ERROR", lookupError?.message || lookupError); }
+      if (personLookup?.ambiguous) {
+        return json({ error: "چند نتیجه با این نام پیدا شد؛ لطفاً نام کامل‌تر یا زمینه فعالیت شخص را مشخص کن.", candidates: personLookup.ambiguous }, 409);
+      }
+      if (personLookup && !personLookup.source) {
+        return json({ error: "برای جلوگیری از ارائه اطلاعات اشتباه، درباره این شخص بدون منبع قابل تطبیق پاسخ نمی‌دهم. لطفاً نام کامل‌تر یا املای دیگری وارد کن." }, 422);
+      }
+      const personGrounding = personLookup?.source
+        ? "\\nمنبع مشخص برای شخص مورد سؤال: " + personLookup.source.title + "\\nنشانی منبع: " + personLookup.source.url + "\\nمتن منبع: " + personLookup.source.extract +
+          "\\nقانون سخت‌گیرانه: تمام ادعاهای مربوط به شخص فقط باید از همین صفحه مشخص‌شده پشتیبانی شوند. هیچ اطلاعاتی از شخص دیگری یا از حافظه مدل وارد نکن. اگر متن منبع پاسخ را پشتیبانی نمی‌کند، صریح بگو در منبع موجود نیست."
+        : "";
       const context = "زمینه واقعی و به‌روز سامانه (داده‌های عمومی و غیرمحرمانه؛ مرجع اصلی پاسخ درباره انجمن):\\n" +
         JSON.stringify(publicContext).slice(0, 9000) +
         "\\nعضو جاری: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) +
         "؛ موضوعات اختصاصی ثبت‌شده: " + (assignedTitles.slice(0,30).join(" | ") || "موردی ثبت نشده") +
         (topicTitle ? "؛ موضوع فعلی سخنرانی: " + topicTitle : "") +
         "\\nاگر اطلاعاتی در داده‌های بالا نیست، آن را جعل نکن. اطلاعات خصوصی، رمزها، تماس‌ها و گفت‌وگوهای خصوصی دیگران را افشا نکن.";
-      const messages = [{ role: "system", content: systemPrompt + "\\n" + context }, ...history, { role: "user", content: question }];
+      const messages = [{ role: "system", content: systemPrompt + "\\n" + context + personGrounding }, ...history, { role: "user", content: question }];
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS ai_chat_logs (
         id TEXT PRIMARY KEY, member_id TEXT NOT NULL, member_name TEXT NOT NULL,
         mode TEXT NOT NULL DEFAULT 'chat', question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '',
@@ -613,7 +691,7 @@ async function handleApi(request, env, path) {
       if (!answer) return json({ error: "مدل پاسخ متنی برنگرداند؛ دوباره تلاش کن." }, 502);
       await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answer.slice(0,16000)).run();
-      return json({ answer: answer.slice(0, 12000) });
+      return json({ answer: (answer.slice(0, 11000) + (personLookup?.source ? "\\n\\nمنبع بررسی‌شده: " + personLookup.source.title + " — " + personLookup.source.url : "")).slice(0, 12000) });
     } catch (error) {
       console.error("ASSISTANT_API_ERROR", error?.stack || error);
       return json({ error: "اجرای مدل هوش مصنوعی ناموفق بود", diagnostic: String(error?.message || error || "unknown").slice(0, 300) }, 502);
