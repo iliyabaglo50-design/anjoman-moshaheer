@@ -599,12 +599,12 @@ async function handleApi(request, env, path) {
         mode TEXT NOT NULL DEFAULT 'chat', question TEXT NOT NULL, answer TEXT NOT NULL DEFAULT '',
         created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
       )`).run();
-      const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
+      const result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
         messages,
-        max_tokens: mode === "speech" ? 2200 : 1000,
+        max_tokens: mode === "speech" ? 2600 : 1400,
         temperature: mode === "speech" ? 0.55 : 0.25,
-        stream: true,
-        chat_template_kwargs: { enable_thinking: false }
+        reasoning_effort: "low",
+        stream: true
       });
       const logId = "AI-" + crypto.randomUUID();
       if (result && typeof result.getReader === "function") {
