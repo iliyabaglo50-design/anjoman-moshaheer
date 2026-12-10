@@ -1219,7 +1219,7 @@ function generateAutoSchedule(showToast=false){
  if(!admin)return false;if(!Array.isArray(state.calendar))state.calendar=[];
  const topics=Array.isArray(state.topics)?state.topics:[];
  if(!topics.length){const msg="بانک موضوعات خالی است؛ ابتدا موضوع‌ها را وارد کنید.";const el=document.getElementById("autoScheduleStatus");if(el)el.textContent=msg;if(showToast)toast(msg);return false;}
- const now=tehranNowParts(),start=new Date(Date.UTC(now.year,now.month-1,now.day)),end=khordad1406End();
+ const start=new Date(Date.UTC(2026,2,21)),end=khordad1406End();
  const slots=[];let topicIndex=0;
  for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+1)){
   const day=d.getUTCDay(),week=isoWeekNumber(d),odd=week%2===1;let speakers=[];
@@ -1229,7 +1229,7 @@ function generateAutoSchedule(showToast=false){
   for(const speaker of speakers){
    const y=d.getUTCFullYear(),m=String(d.getUTCMonth()+1).padStart(2,"0"),dn=String(d.getUTCDate()).padStart(2,"0"),dateKey=y+"-"+m+"-"+dn;
    const slug=speaker==="ماهان دانش"?"mahan":speaker==="سامیار صفار قزوینی"?"saf":speaker==="محمد امین بگلو"?"amin":speaker==="امیر مهدی محمدی"?"amir":speaker==="محمد کاظمی"?"kazemi":speaker==="ابوالفضل یوسفی"?"yousefi":"amirhossein";
-   const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));if(at.getTime()<=Date.now())continue;const topic=topics[topicIndex%topics.length];topicIndex++;
+   const topic=topics[topicIndex%topics.length];topicIndex++;const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));if(at.getTime()<=Date.now())continue;
    slots.push({id:"AUTO-"+dateKey.replace(/-/g,"")+"-"+slug,autoScheduleKey:dateKey+"|"+speaker,generatedBy:"weekly-rotation-v1",date:new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(at),scheduledAt:at.toISOString(),name:speaker,topic:topic.title,topicId:topic.id||"",category:topic.field||"بانک موضوعات",status:"زمان‌بندی‌شده",readiness:"۰٪",coordinator:"مدیریت انجمن",notes:"تولید خودکار بر اساس جدول هفتگی آیین‌نامه · هفته "+(odd?"فرد":"زوج")+" · ساعت پیشنهادی ۱۸:۰۰ تهران"});
   }
  }
