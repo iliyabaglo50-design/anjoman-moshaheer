@@ -54,7 +54,7 @@ function renderWisdomQuote(nextQuote){
   portraitCache.get(key).then(url=>{if(url&&box.querySelector(".wisdom-quote-text")?.textContent==="«"+q.text+"»")avatar.src=url;});
  }
  const portraitLink=box.querySelector(".wisdom-portrait-source");if(portraitLink){portraitLink.href=q.image_page||("https://en.wikipedia.org/wiki/"+encodeURIComponent(q.author_en||q.author));portraitLink.title="مشاهده صفحه و منبع تصویر گوینده";}
- const sourceLink=box.querySelector(".wisdom-quote-source");if(sourceLink){sourceLink.href=q.source_url||"https://github.com/aliaslany/persian-quotes";sourceLink.title="منبع مجموعه اشعار";}
+ const sourceLink=box.querySelector(".wisdom-quote-source");if(sourceLink){sourceLink.href=q.source_url||"https://github.com/aliaslany/persian-quotes";sourceLink.title="منبع و محل انتشار نقل‌قول";}
  box.querySelector(".wisdom-avatar-name").textContent=q.author;
 }
 function addDashboard(){
@@ -68,9 +68,9 @@ function addDashboard(){
  const original=document.querySelector("#dashboard .hero:not(.aurora-dashboard) p");
  if(original&&!$("#wisdomQuote")){
   const quote=document.createElement("div");quote.id="wisdomQuote";quote.className="wisdom-quote";
-  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div><div class="wisdom-quote-links"><a class="wisdom-quote-source" target="_blank" rel="noopener">منبع اشعار</a><a class="wisdom-portrait-source" target="_blank" rel="noopener">منبع پرتره</a></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
+  quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div><div class="wisdom-quote-links"><a class="wisdom-quote-source" target="_blank" rel="noopener">منبع نقل‌قول</a><a class="wisdom-portrait-source" target="_blank" rel="noopener">منبع پرتره</a></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
   original.replaceWith(quote);renderWisdomQuote();
-  fetch("/data/wisdom-quotes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=300){wisdomQuotes=data;wisdomDeck=[];renderWisdomQuote(nextWisdomQuote());}}).catch(err=>console.warn("Wisdom library fallback:",err));
+  fetch("/data/wisdom-quotes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=25){wisdomQuotes=data;wisdomDeck=[];renderWisdomQuote(nextWisdomQuote());}}).catch(err=>console.warn("Wisdom library fallback:",err));
   if(window.__wisdomRotationTimer)clearInterval(window.__wisdomRotationTimer);
   window.__wisdomRotationTimer=setInterval(()=>renderWisdomQuote(nextWisdomQuote()),8500);
  }
