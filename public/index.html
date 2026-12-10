@@ -966,7 +966,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
   let requestTimeout=null;
   try{
    const requestController=new AbortController();
-   requestTimeout=setTimeout(()=>requestController.abort(),speechMode?90000:45000);
+   requestTimeout=setTimeout(()=>requestController.abort(),speechMode?180000:90000);
    const r=await fetch("/api/assistant",{method:"POST",credentials:"same-origin",signal:requestController.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({question,member_id:currentMember.id,topic_title:topic,mode:speechMode?"speech":"chat",history})});
    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error([d.error,d.diagnostic].filter(Boolean).join(" — ")||("دستیار فعلاً در دسترس نیست ("+r.status+")"))}
    if(r.body&&r.headers.get("content-type")?.includes("text/event-stream")){
@@ -983,9 +983,9 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      if(typeof piece==="string"&&piece){received+=piece;pending.content=received;renderAIChat()}
      // Some Workers AI streams send finish_reason but keep the transport open.
      // Treat the model's terminal event as authoritative and release the reader.
-     if(choice?.finish_reason!=null||item.done===true||item.type==="message_stop")streamFinished=true;
+     
     };
-    while(!streamFinished){
+    while(true){
      let timer;
      const part=await Promise.race([
       reader.read(),
@@ -997,7 +997,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      for(const line of lines)handleLine(line.replace(/\r$/,""));
     }
     buffer+=decoder.decode();if(buffer.trim())handleLine(buffer.replace(/\r$/,""));
-    if(streamFinished){try{await reader.cancel()}catch{}}
+    
     if(!received)throw new Error("پاسخی از مدل دریافت نشد؛ دوباره تلاش کن.");
     pending.content=received;pending.pending=false;
    }else{

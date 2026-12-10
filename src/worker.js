@@ -181,22 +181,31 @@ async function runRubikaCron(env) {
   try { await sendRubikaReminders(env); } catch (error) { console.error("RUBIKA_CRON_ERROR", error?.stack || error); }
 }
 
+function normalizePersonText(value) {
+  return String(value || "").normalize("NFKC")
+    .replace(/[\u200c\u200f\u0640]/g, "")
+    .replace(/[يى]/g, "ی").replace(/ك/g, "ک")
+    .replace(/[\u064b-\u065f]/g, "")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ").trim().toLocaleLowerCase("fa");
+}
+
 function extractPersonLookup(question) {
   const q = String(question || "").replace(/[؟?!،,؛;]/g, " ").replace(/\s+/g, " ").trim();
   const patterns = [
-    /(?:درباره|راجع\s*به|راجب|بیوگرافی|زندگی\s*نامه|زندگینامه|معرفی|اطلاعات\s+(?:درباره|مربوط\s+به))\s+(.+)/i,
+    /(?:درباره|راجع\s*به|راجب|بیوگرافی|زندگی\s*نامه|زندگینامه|زندگی|سرگذشت|معرفی|اطلاعات\s+(?:درباره|مربوط\s+به)|نقش)\s+(.+)/i,
     /(.+?)\s+(?:کیست|کی\s+بود|چه\s+کسی\s+است|چه\s+کسی\s+بود)/i
   ];
   let match = null;
   for (const pattern of patterns) { match = q.match(pattern); if (match) break; }
   if (!match) return null;
   let name = match[1]
-    .replace(/\b(لطفا|لطفاً|بهم|به\s+من|برام|برایم|بده|بنویس|بگو|ارائه\s+کن|توضیح\s+بده|متن|کامل|مختصر|کن)\b/gi, " ")
+    .replace(/\s+(?:و|در|از|برای|درباره|در\s+ایران)\s+.+$/i, "")
+    .replace(/\b(لطفا|لطفاً|بهم|به\s+من|برام|برایم|بده|بنویس|بگو|ارائه\s+کن|توضیح\s+بده|متن|کامل|مختصر|کن|زندگی|زندگینامه|بیوگرافی|نقش)\b/gi, " ")
     .replace(/\s+/g, " ").trim();
-  const stop = new Set(["یک","این","آن","یه","را","رو","از","در","با","و","هم","خود","شخصیت","شخص","فرد"]);
-  const tokens = name.split(/\s+/).filter(x => x.length > 1 && !stop.has(x));
+  const tokens = name.split(/\s+/).filter(x => normalizePersonText(x).length > 1);
   if (!tokens.length) return null;
-  return { name: tokens.slice(0, 5).join(" "), tokens: tokens.slice(0, 5) };
+  return { name: tokens.join(" "), tokens };
 }
 
 async function lookupPersonSources(question) {
@@ -204,10 +213,10 @@ async function lookupPersonSources(question) {
   if (!lookup) return null;
   const endpoint = "https://fa.wikipedia.org/w/api.php";
   const searchUrl = endpoint + "?action=query&list=search&srsearch=" +
-    encodeURIComponent(lookup.name) + "&format=json&utf8=1&srlimit=5";
+    encodeURIComponent(lookup.name) + "&format=json&utf8=1&srlimit=8";
   const searchResponse = await fetch(searchUrl, {
     headers: { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.0 (person fact verification)" },
-    signal: AbortSignal.timeout(7000)
+    signal: AbortSignal.timeout(6500)
   });
   if (!searchResponse.ok) return { lookup, error: "منبع دانشنامه‌ای در دسترس نیست" };
   const searchData = await searchResponse.json();
@@ -218,30 +227,31 @@ async function lookupPersonSources(question) {
     pageIds.join("|") + "&format=json&utf8=1";
   const pagesResponse = await fetch(pagesUrl, {
     headers: { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.0 (person fact verification)" },
-    signal: AbortSignal.timeout(7000)
+    signal: AbortSignal.timeout(6500)
   });
   if (!pagesResponse.ok) return { lookup, error: "دریافت اطلاعات منبع ناموفق بود" };
   const pagesData = await pagesResponse.json();
   const pages = Object.values(pagesData?.query?.pages || {}).filter(p =>
     p && !p.missing && !p.pageprops?.disambiguation && String(p.extract || "").trim().length > 100
   );
-  const normalize = s => String(s || "").toLocaleLowerCase("fa").replace(/[يى]/g,"ی").replace(/[ك]/g,"ک");
-  const scored = pages.map(page => {
-    const title = normalize(page.title);
-    const matched = lookup.tokens.filter(token => title.includes(normalize(token))).length;
-    return { page, score: matched / lookup.tokens.length };
-  }).sort((a,b) => b.score - a.score);
-  if (!scored.length || scored[0].score < 0.5) return { lookup, error: "نتیجه‌ای با تطبیق کافی با نام درخواستی پیدا نشد" };
-  if (scored.length > 1 && scored[1].score === scored[0].score && normalize(scored[1].page.title) !== normalize(scored[0].page.title)) {
-    return { lookup, ambiguous: scored.slice(0,3).map(x => x.page.title) };
+  const requested = normalizePersonText(lookup.name);
+  // Never pick a page merely because one token overlaps. A biography is used only
+  // when the canonical encyclopedia title exactly matches the complete requested name.
+  const exact = pages.filter(page => normalizePersonText(page.title) === requested);
+  if (exact.length !== 1) {
+    return {
+      lookup,
+      error: exact.length > 1 ? "چند صفحه با عنوان یکسان پیدا شد" : "عنوان منبع دقیقاً با نام درخواستی تطبیق ندارد",
+      ambiguous: pages.slice(0, 5).map(page => page.title)
+    };
   }
-  const selected = scored[0].page;
+  const selected = exact[0];
   return {
     lookup,
     source: {
       title: selected.title,
       url: selected.fullurl || ("https://fa.wikipedia.org/wiki/" + encodeURIComponent(selected.title.replace(/ /g, "_"))),
-      extract: String(selected.extract || "").slice(0, 10000)
+      extract: String(selected.extract || "").slice(0, 9000)
     }
   };
 }
@@ -653,13 +663,13 @@ async function handleApi(request, env, path) {
         weekly: (current.data.weekly || []).map(x => ({ name:x.name, title:x.title, day:x.day, date:x.date, topic:x.topic, status:x.status })), org: (current.data.org || []).map(x => ({ name:x.name, role:x.role, title:x.title, position:x.position })), extras: (current.data.extras || []).map(x => ({ name:x.name, topic:x.topic, date:x.date, score:x.score, total:x.total, description:x.description }))
       };
       let personLookup = null;
-      try { personLookup = await lookupPersonSources(question); }
+      try { personLookup = await lookupPersonSources(mode === "speech" ? topicTitle : question); }
       catch (lookupError) { console.error("PERSON_SOURCE_LOOKUP_ERROR", lookupError?.message || lookupError); personLookup = { error: "بررسی منبع برای این شخص به‌دلیل خطای اتصال انجام نشد" }; }
       if (personLookup?.ambiguous) {
-        return json({ error: "چند نتیجه با این نام پیدا شد؛ لطفاً نام کامل‌تر یا زمینه فعالیت شخص را مشخص کن.", candidates: personLookup.ambiguous }, 409);
+        return json({ error: "عنوان دقیق شخص با منبع تطبیق نکرد؛ لطفاً نام کامل‌تر یا زمینه فعالیت او را مشخص کن.", candidates: personLookup.ambiguous }, 409);
       }
       if (personLookup && !personLookup.source) {
-        return json({ error: "برای جلوگیری از ارائه اطلاعات اشتباه، درباره این شخص بدون منبع قابل تطبیق پاسخ نمی‌دهم. لطفاً نام کامل‌تر یا املای دیگری وارد کن." }, 422);
+        return json({ error: "برای جلوگیری از اشتباه هویتی، منبعی با عنوان دقیق این نام پیدا نشد. لطفاً نام کامل یا املای دقیق‌تر را وارد کن.", candidates: personLookup.ambiguous || [] }, 422);
       }
       const personGrounding = personLookup?.source
         ? "\\nمنبع مشخص برای شخص مورد سؤال: " + personLookup.source.title + "\\nنشانی منبع: " + personLookup.source.url + "\\nمتن منبع: " + personLookup.source.extract +
@@ -681,11 +691,11 @@ async function handleApi(request, env, path) {
       let result;
       try {
         result = await Promise.race([
-          env.AI.run("@cf/openai/gpt-oss-20b", {
+          env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
             messages,
             max_tokens: mode === "speech" ? 1600 : 700,
             temperature: mode === "speech" ? 0.55 : 0.25,
-            reasoning_effort: "low",
+            chat_template_kwargs: { enable_thinking: false },
             stream: true
           }),
           new Promise((_, reject) => {
@@ -695,10 +705,70 @@ async function handleApi(request, env, path) {
       } finally {
         if (aiTimer) clearTimeout(aiTimer);
       }
-      // Workers AI GPT-OSS supports SSE. Return the stream immediately so the
-      // browser receives tokens instead of waiting for a complete JSON response.
+      // Proxy the model stream with an inactivity timeout, a guaranteed terminal
+      // event, and server-side conversation logging.
       if (result && typeof result.getReader === "function") {
-        return new Response(result, { status: 200, headers: {
+        const logId = "AI-" + crypto.randomUUID();
+        const upstream = result.getReader();
+        const decoder = new TextDecoder();
+        let buffered = "", answerText = "", ended = false;
+        const collect = line => {
+          if (!line.startsWith("data:")) return;
+          const raw = line.slice(5).trim();
+          if (!raw || raw === "[DONE]") return;
+          try {
+            const event = JSON.parse(raw);
+            const piece = event?.choices?.[0]?.delta?.content ?? event?.response ?? event?.delta ?? "";
+            if (typeof piece === "string") answerText += piece;
+          } catch {}
+        };
+        const wrapped = new ReadableStream({
+          async pull(controller) {
+            if (ended) return;
+            let timer;
+            try {
+              const part = await Promise.race([
+                upstream.read(),
+                new Promise((_, reject) => {
+                  timer = setTimeout(() => reject(new Error("جریان پاسخ مدل برای مدت طولانی متوقف شد.")), mode === "speech" ? 60000 : 35000);
+                })
+              ]).finally(() => clearTimeout(timer));
+              if (part.done) {
+                buffered += decoder.decode();
+                if (buffered.trim()) collect(buffered.trim());
+                if (answerText.trim()) {
+                  try {
+                    await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
+                      .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answerText.slice(0,16000)).run();
+                  } catch (logError) { console.error("AI_CHAT_LOG_ERROR", logError?.message || logError); }
+                }
+                controller.enqueue(encoder.encode("data: [DONE]\n\n"));
+                ended = true;
+                controller.close();
+                try { upstream.releaseLock(); } catch {}
+                return;
+              }
+              controller.enqueue(part.value);
+              buffered += decoder.decode(part.value, { stream: true });
+              const lines = buffered.split(/\r?\n/);
+              buffered = lines.pop() || "";
+              lines.forEach(collect);
+            } catch (streamError) {
+              console.error("AI_UPSTREAM_STREAM_ERROR", streamError?.message || streamError);
+              const message = String(streamError?.message || "جریان پاسخ مدل متوقف شد").slice(0,180);
+              controller.enqueue(encoder.encode("data: " + JSON.stringify({error: message}) + "\n\ndata: [DONE]\n\n"));
+              ended = true;
+              try { await upstream.cancel(); } catch {}
+              try { upstream.releaseLock(); } catch {}
+              controller.close();
+            }
+          },
+          async cancel(reason) {
+            ended = true;
+            try { await upstream.cancel(reason); } catch {}
+          }
+        });
+        return new Response(wrapped, { status: 200, headers: {
           "content-type": "text/event-stream; charset=utf-8",
           "cache-control": "no-cache, no-transform",
           "x-accel-buffering": "no"
