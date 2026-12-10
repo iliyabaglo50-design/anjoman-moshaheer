@@ -466,10 +466,10 @@ async function handleApi(request, env, path) {
       const messagesForAI = [{role:"system",content:system+"\\n\\nوضعیت و اطلاعات فعلی سامانه:\\n"+context},...history,{role:"user",content:question}];
       let result;
       try {
-        result = await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:messagesForAI,max_completion_tokens:1200,temperature:0.15,stream:true});
+        result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:messagesForAI,max_completion_tokens:1200,temperature:0.15,stream:true});
       } catch (primaryError) {
         console.error("ADMIN_ASSISTANT_PRIMARY_MODEL",primaryError?.message||primaryError);
-        result = await env.AI.run("@cf/openai/gpt-oss-20b",{messages:messagesForAI,max_tokens:1200,temperature:0.15,reasoning_effort:"low",stream:true});
+        result = await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:messagesForAI,max_tokens:1200,temperature:0.15,stream:true});
       }
       const id="ADM-AI-"+crypto.randomUUID();
       if(result&&typeof result.getReader==="function"){
@@ -520,7 +520,7 @@ async function handleApi(request, env, path) {
       }
       const report = { action, checked_at: new Date().toISOString(), checks, repairs, safe_scope: "فقط بررسی اتصال‌ها و ساخت جدول/نمایه‌های ازپیش‌تعریف‌شده؛ بدون تغییر محتوای اعضا، رمزها یا کد برنامه." };
       if (env.AI) {
-        try { const result = await env.AI.run("@cf/qwen/qwen3.8-27b", { messages: [{ role: "system", content: "تو دستیار فنی پنل مدیریت انجمن مشاهیر هستی. فقط بر اساس گزارش ساخت‌یافته تحلیل کن. هرگز وانمود نکن کدی را تغییر داده‌ای. خطای قطعی را از هشدار احتمالی جدا کن. اگر مشکل نیازمند تنظیمات Cloudflare یا تغییر کد است، دقیقاً بگو. فارسی و روشن پاسخ بده." }, { role: "user", content: JSON.stringify(report) }], max_tokens: 700, temperature: 0.1, reasoning_effort: "low" }); report.explanation = String(result?.response || result?.choices?.[0]?.message?.content || result?.result?.response || "").slice(0, 5000); }
+        try { const result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", { messages: [{ role: "system", content: "تو دستیار فنی پنل مدیریت انجمن مشاهیر هستی. فقط بر اساس گزارش ساخت‌یافته تحلیل کن. هرگز وانمود نکن کدی را تغییر داده‌ای. خطای قطعی را از هشدار احتمالی جدا کن. اگر مشکل نیازمند تنظیمات Cloudflare یا تغییر کد است، دقیقاً بگو. فارسی و روشن پاسخ بده." }, { role: "user", content: JSON.stringify(report) }], max_tokens: 700, temperature: 0.1 }); report.explanation = String(result?.response || result?.choices?.[0]?.message?.content || result?.result?.response || "").slice(0, 5000); }
         catch (e) { report.explanation = "گزارش فنی آماده است، اما مدل تحلیل‌گر مدیریت در دسترس نبود: " + String(e?.message || e).slice(0, 220); }
       } else report.explanation = "گزارش فنی آماده است. برای تحلیل هوشمند، Binding هوش مصنوعی با نام AI را در Cloudflare Worker فعال کنید.";
       return json(report);
@@ -601,15 +601,15 @@ async function handleApi(request, env, path) {
       )`).run();
       let result;
       try {
-        result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
+        result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it", {
           messages, max_completion_tokens: mode === "speech" ? 2200 : 1000,
-          temperature: mode === "speech" ? 0.55 : 0.25, top_p: 0.85, reasoning_effort: "low", stream: true
+          temperature: mode === "speech" ? 0.55 : 0.25, top_p: 0.85, stream: true
         });
       } catch (primaryError) {
         console.error("PRIMARY_AI_MODEL_FALLBACK", primaryError?.message || primaryError);
-        result = await env.AI.run("@cf/openai/gpt-oss-20b", {
+        result = await env.AI.run("@cf/qwen/qwen3.8-27b", {
           messages, max_completion_tokens: mode === "speech" ? 2200 : 900,
-          temperature: mode === "speech" ? 0.55 : 0.25, reasoning_effort: "low", stream: true
+          temperature: mode === "speech" ? 0.55 : 0.25, stream: true
         });
       }
       const logId = "AI-" + crypto.randomUUID();
