@@ -633,9 +633,17 @@ async function handleApi(request, env, path) {
                 lines.forEach(capture);
               }
               buffer += decoder.decode(); if (buffer.trim()) capture(buffer.trim());
-              if (answerText.trim()) await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
-                .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answerText.slice(0,16000)).run();
+              // Close the client stream immediately after the model finishes.
+              // Conversation archiving must never keep the browser spinner running.
               controller.close();
+              if (answerText.trim()) {
+                try {
+                  await env.DB.prepare("INSERT INTO ai_chat_logs (id, member_id, member_name, mode, question, answer) VALUES (?, ?, ?, ?, ?, ?)")
+                    .bind(logId, memberId, String(member.name).slice(0,120), mode, question, answerText.slice(0,16000)).run();
+                } catch (logError) {
+                  console.error("AI_STREAM_LOG_ERROR", logError?.stack || logError);
+                }
+              }
             } catch (error) {
               console.error("AI_STREAM_ERROR", error?.stack || error);
               try { controller.error(error); } catch {}
