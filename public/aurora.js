@@ -58,46 +58,6 @@ function renderWisdomQuote(nextQuote){
  box.querySelector(".wisdom-avatar-name").textContent=q.author;
 }
 
-function renderWisdomLibrary(){
- const dash=$("#dashboard");if(!dash)return;
- let root=$("#wisdomLibrary");
- if(!root){
-  root=document.createElement("section");root.id="wisdomLibrary";root.className="wisdom-library";
-  root.innerHTML='<div class="wl-head"><div><span class="wl-kicker">ARCHIVE OF THOUGHT</span><h3>کتابخانه جملات قصار</h3><p>گزیده‌ای از ادبیات جهان، سوررئالیسم و اندیشه مدرن؛ همراه با نام اثر و منبع.</p></div><b class="wl-count"></b></div><div class="wl-controls"><input class="wl-search" type="search" placeholder="جست‌وجوی جمله، نویسنده یا اثر…" aria-label="جست‌وجو در جملات قصار"><select class="wl-category" aria-label="دسته‌بندی"><option value="">همه دسته‌ها</option></select></div><div class="wl-grid"></div><div class="wl-more-wrap"><button type="button" class="wl-more">نمایش جملات بیشتر</button></div>';
-  const style=document.createElement("style");style.textContent=`
-  .wisdom-library{margin:22px 0;padding:24px;border:1px solid #30415f;border-radius:22px;background:linear-gradient(145deg,#17243b,#101a2d);box-shadow:0 16px 42px #0003}
-  .wl-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}.wl-kicker{font-size:10px;letter-spacing:2px;color:#8fdce3;font-weight:800}.wl-head h3{margin:6px 0;font-size:20px}.wl-head p{margin:0;color:#9eacc2;font-size:12px;line-height:1.9}.wl-count{border:1px solid #52648a;border-radius:99px;padding:6px 11px;color:#c6bbff;font-size:12px;white-space:nowrap}
-  .wl-controls{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap}.wl-search,.wl-category{min-width:190px;flex:1;background:#0d1729;color:#edf3ff;border:1px solid #344561;border-radius:12px;padding:11px 13px;outline:none}.wl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.wl-card{border:1px solid #2b3c58;border-radius:15px;padding:15px;background:#111e33;display:flex;flex-direction:column;min-height:180px}.wl-card blockquote{margin:0;color:#f1f3fc;font-size:14px;line-height:2;font-weight:600;white-space:pre-line}.wl-author{margin-top:13px;color:#a9b9d1;font-size:12px;font-weight:800}.wl-meta{color:#8798b2;font-size:10px;margin-top:4px;line-height:1.8}.wl-note{color:#d5b978;font-size:10px;line-height:1.7;margin-top:8px}.wl-source{margin-top:auto;padding-top:10px;color:#80dce2;font-size:11px;text-decoration:none}.wl-source:hover{text-decoration:underline}.wl-more-wrap{text-align:center;margin-top:16px}.wl-more{background:#273956;color:#eaf1ff;padding:9px 18px;border-radius:10px}.wl-empty{color:#a6b4c8;text-align:center;padding:25px;grid-column:1/-1}
-  @media(max-width:600px){.wisdom-library{padding:16px}.wl-head h3{font-size:17px}}
-  `;document.head.append(style); 
-  const quote=$("#wisdomQuote");if(quote)quote.after(root);else dash.append(root);
-  const search=root.querySelector(".wl-search"),category=root.querySelector(".wl-category"),more=root.querySelector(".wl-more");
-  search.addEventListener("input",()=>{root.dataset.limit="12";draw()});
-  category.addEventListener("change",()=>{root.dataset.limit="12";draw()});
-  more.addEventListener("click",()=>{root.dataset.limit=String((Number(root.dataset.limit)||12)+12);draw()});
- }
- const categories=[...new Set(wisdomQuotes.map(q=>q.category||"ادبیات جهان"))].sort((a,b)=>a.localeCompare(b,"fa"));
- const select=root.querySelector(".wl-category"),current=select.value;
- if(select.options.length!==categories.length+1){select.innerHTML='<option value="">همه دسته‌ها</option>'+categories.map(x=>'<option></option>').join("");[...select.options].slice(1).forEach((o,i)=>o.value=o.textContent=categories[i]);select.value=current}
- const term=(root.querySelector(".wl-search").value||"").trim().toLocaleLowerCase("fa");
- const cat=select.value;
- const filtered=wisdomQuotes.filter(q=>(!cat||(q.category||"ادبیات جهان")===cat)&&[q.text,q.author,q.source,q.category,q.country].some(v=>String(v||"").toLocaleLowerCase("fa").includes(term)));
- const limit=Number(root.dataset.limit)||12,grid=root.querySelector(".wl-grid");
- root.querySelector(".wl-count").textContent=wisdomQuotes.length.toLocaleString("fa-IR")+" جمله";
- grid.replaceChildren();
- if(!filtered.length){const empty=document.createElement("div");empty.className="wl-empty";empty.textContent="برای این جست‌وجو جمله‌ای پیدا نشد.";grid.append(empty)}
- filtered.slice(0,limit).forEach(q=>{
-  const card=document.createElement("article");card.className="wl-card";
-  const quote=document.createElement("blockquote");quote.textContent="«"+q.text+"»";
-  const author=document.createElement("div");author.className="wl-author";author.textContent=q.author||"بی‌نام";
-  const meta=document.createElement("div");meta.className="wl-meta";meta.textContent=[q.source,q.country,q.category].filter(Boolean).join(" · ");
-  card.append(quote,author,meta);
-  if(q.attribution_note){const note=document.createElement("div");note.className="wl-note";note.textContent=q.attribution_note;card.append(note)}
-  if(q.source_url){const link=document.createElement("a");link.className="wl-source";link.href=q.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="مشاهده منبع ↗";card.append(link)}
-  grid.append(card);
- });
- more.hidden=filtered.length<=limit;
-}
 function addDashboard(){
  const dash=$("#dashboard");if(!dash||dash.querySelector(".aurora-dashboard"))return;
  const hero=document.createElement("section");hero.className="aurora-dashboard";hero.innerHTML='<div class="aurora-dashboard-content"><span class="aurora-dashboard-kicker"><i></i> MOSHAHEER · LIVE OVERVIEW</span><h2>به جهان پویای مشاهیر خوش آمدید</h2><p>مرکز فرماندهی انجمن؛ جایی برای دیدن مسیر رشد، دستاوردها، سخنرانی‌ها و حرکت اعضا به سوی قله‌های تازه.</p></div><div class="aurora-dashboard-orb" aria-hidden="true"></div>';
@@ -110,8 +70,8 @@ function addDashboard(){
  if(original&&!$("#wisdomQuote")){
   const quote=document.createElement("div");quote.id="wisdomQuote";quote.className="wisdom-quote";
   quote.innerHTML='<div class="wisdom-quote-copy"><span class="wisdom-quote-kicker">جرعه‌ای از خرد بزرگان · پیام امروز</span><strong class="wisdom-quote-text"></strong><div class="wisdom-quote-by"><b class="wisdom-quote-author"></b><small class="wisdom-quote-era"></small></div><div class="wisdom-quote-links"><a class="wisdom-quote-source" target="_blank" rel="noopener">منبع نقل‌قول</a><a class="wisdom-portrait-source" target="_blank" rel="noopener">منبع پرتره</a></div></div><div class="wisdom-portrait-wrap"><div class="wisdom-flight-orbit"></div><img class="wisdom-avatar" src="" alt="" loading="lazy" referrerpolicy="no-referrer"><small class="wisdom-avatar-name"></small></div><span class="wisdom-quote-spark">✦</span>';
-  original.replaceWith(quote);renderWisdomQuote();renderWisdomLibrary();
-  fetch("/data/wisdom-quotes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=25){wisdomQuotes=data;wisdomDeck=[];renderWisdomQuote(nextWisdomQuote());renderWisdomLibrary();}}).catch(err=>console.warn("Wisdom library fallback:",err));
+  original.replaceWith(quote);renderWisdomQuote();
+  fetch("/data/wisdom-quotes.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("quotes unavailable");return r.json()}).then(data=>{if(Array.isArray(data)&&data.length>=25){wisdomQuotes=data;wisdomDeck=[];wisdomSeen.clear();renderWisdomQuote(nextWisdomQuote());}}).catch(err=>console.warn("Wisdom library fallback:",err));
   if(window.__wisdomRotationTimer)clearInterval(window.__wisdomRotationTimer);
   window.__wisdomRotationTimer=setInterval(()=>renderWisdomQuote(nextWisdomQuote()),8500);
  }
