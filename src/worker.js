@@ -469,7 +469,7 @@ async function handleApi(request, env, path) {
         result = await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:messagesForAI,max_completion_tokens:1200,temperature:0.15,stream:true});
       } catch (primaryError) {
         console.error("ADMIN_ASSISTANT_PRIMARY_MODEL",primaryError?.message||primaryError);
-        result = await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:messagesForAI,max_tokens:1200,temperature:0.15,stream:true});
+        result = await env.AI.run("@cf/qwen/qwen3.8-27b",{messages:messagesForAI,max_completion_tokens:1000,temperature:0.15,stream:true});
       }
       const id="ADM-AI-"+crypto.randomUUID();
       if(result&&typeof result.getReader==="function"){
