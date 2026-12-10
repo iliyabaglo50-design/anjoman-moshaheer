@@ -227,58 +227,55 @@ function extractPersonLookup(question) {
 async function lookupPersonSources(question) {
   const lookup = extractPersonLookup(question);
   if (!lookup) return null;
-  const endpoint = "https://fa.wikipedia.org/w/api.php";
-  const searchUrl = endpoint + "?action=query&list=search&srsearch=" +
-    encodeURIComponent(lookup.name) + "&format=json&utf8=1&srlimit=8";
-  const searchResponse = await fetch(searchUrl, {
-    headers: { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.0 (person fact verification)" },
-    signal: AbortSignal.timeout(3500)
-  });
-  if (!searchResponse.ok) return { lookup, error: "منبع دانشنامه‌ای در دسترس نیست" };
-  const searchData = await searchResponse.json();
-  const hits = Array.isArray(searchData?.query?.search) ? searchData.query.search : [];
-  if (!hits.length) return { lookup, error: "برای این نام صفحه منبعی پیدا نشد" };
-  const pageIds = hits.map(x => Number(x.pageid)).filter(Number.isFinite);
-  const pagesUrl = endpoint + "?action=query&prop=extracts|pageprops|info&explaintext=1&exintro=1&inprop=url&pageids=" +
-    pageIds.join("|") + "&format=json&utf8=1";
-  const pagesResponse = await fetch(pagesUrl, {
-    headers: { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.0 (person fact verification)" },
-    signal: AbortSignal.timeout(6500)
-  });
-  if (!pagesResponse.ok) return { lookup, error: "دریافت اطلاعات منبع ناموفق بود" };
-  const pagesData = await pagesResponse.json();
-  const pages = Object.values(pagesData?.query?.pages || {}).filter(p =>
-    p && !p.missing && !p.pageprops?.disambiguation && String(p.extract || "").trim().length > 100
-  );
-  const requested = normalizePersonText(lookup.name);
-  // Accept only explicit, well-known honorific aliases; never infer identity from a
-  // shared surname or a single overlapping token.
-  const verifiedAliases = {
-    "شهید بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"],
-    "دکتر بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"],
-    "آیت الله بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"],
-    "آیت الله دکتر بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"]
-  };
-  const acceptedTitles = new Set([requested, ...(verifiedAliases[requested] || []).map(normalizePersonText)]);
-  // Never pick a page merely because one token overlaps. Require the complete
-  // requested title or a deliberately verified alias.
-  const exact = pages.filter(page => acceptedTitles.has(normalizePersonText(page.title)));
-  if (exact.length !== 1) {
-    return {
-      lookup,
-      error: exact.length > 1 ? "چند صفحه با عنوان یکسان پیدا شد" : "عنوان منبع دقیقاً با نام درخواستی تطبیق ندارد",
-      ambiguous: pages.slice(0, 5).map(page => page.title)
-    };
-  }
-  const selected = exact[0];
-  return {
-    lookup,
-    source: {
-      title: selected.title,
-      url: selected.fullurl || ("https://fa.wikipedia.org/wiki/" + encodeURIComponent(selected.title.replace(/ /g, "_"))),
-      extract: String(selected.extract || "").slice(0, 9000)
+  const headers = { "accept": "application/json", "user-agent": "AnjomanMoshaheerAI/1.1 (multi-source historical fact checking)" };
+  const fetchJson = async (url, timeout = 4500) => {
+    try {
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(timeout) });
+      if (!response.ok) return null;
+      return await response.json();
+    } catch (error) {
+      console.error("PERSON_SOURCE_FETCH_FAILED", new URL(url).hostname, error?.message || error);
+      return null;
     }
   };
+  const q = encodeURIComponent(lookup.name);
+  const [faSearch, enSearch, wikidataSearch] = await Promise.all([
+    fetchJson("https://fa.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + q + "&format=json&utf8=1&srlimit=5"),
+    fetchJson("https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + q + "&format=json&utf8=1&srlimit=5"),
+    fetchJson("https://www.wikidata.org/w/api.php?action=wbsearchentities&search=" + q + "&language=fa&uselang=fa&format=json&limit=5")
+  ]);
+  const pageJobs = [];
+  for (const [lang, label, data] of [["fa","ویکی‌پدیای فارسی",faSearch],["en","ویکی‌پدیای انگلیسی",enSearch]]) {
+    const ids = (data?.query?.search || []).map(x => Number(x.pageid)).filter(Number.isFinite);
+    if (!ids.length) continue;
+    pageJobs.push((async () => {
+      const details = await fetchJson("https://" + lang + ".wikipedia.org/w/api.php?action=query&prop=extracts|info&explaintext=1&exintro=1&inprop=url&pageids=" + ids.join("|") + "&format=json&utf8=1", 5500);
+      return Object.values(details?.query?.pages || {}).filter(p => p && !p.missing && String(p.extract || "").trim().length > 100)
+        .map(p => ({ title:p.title, url:p.fullurl || ("https://" + lang + ".wikipedia.org/wiki/" + encodeURIComponent(p.title.replace(/ /g,"_"))), extract:String(p.extract).slice(0,3500), label }));
+    })());
+  }
+  const pageGroups = await Promise.all(pageJobs);
+  const pages = pageGroups.flat();
+  const entities = (wikidataSearch?.search || []).slice(0,5).map(x => ({
+    title:x.label || "", description:x.description || "", url:x.concepturi || ("https://www.wikidata.org/wiki/" + x.id), label:"ویکی‌داده"
+  }));
+  const requested = normalizePersonText(lookup.name);
+  const score = title => {
+    const normalized = normalizePersonText(title);
+    if (normalized === requested) return 100;
+    const a = new Set(requested.split(" ")), b = new Set(normalized.split(" "));
+    const overlap = [...a].filter(x => b.has(x)).length;
+    return overlap / Math.max(a.size,b.size) * 70;
+  };
+  pages.sort((a,b)=>score(b.title)-score(a.title));
+  const selectedPages = pages.filter(x=>score(x.title)>=45).slice(0,4);
+  const selectedEntities = entities.filter(x=>score(x.title)>=35).slice(0,3);
+  const sources = [
+    ...selectedPages.map(x=>({title:x.title,url:x.url,publisher:x.label,extract:x.extract})),
+    ...selectedEntities.map(x=>({title:x.title,url:x.url,publisher:x.label,extract:x.description}))
+  ];
+  if (!sources.length) return { lookup, error:"در منابع فارسی، انگلیسی و ویکی‌داده نتیجه منطبق کافی پیدا نشد", candidates:[...pages.slice(0,3).map(x=>x.title),...entities.slice(0,3).map(x=>x.title)] };
+  return { lookup, sources, source:sources[0] };
 }
 
 async function handleApi(request, env, path) {
@@ -795,16 +792,11 @@ async function handleApi(request, env, path) {
       let personLookup = null;
       try { personLookup = await lookupPersonSources(mode === "speech" ? topicTitle : question); }
       catch (lookupError) { console.error("PERSON_SOURCE_LOOKUP_ERROR", lookupError?.message || lookupError); personLookup = { error: "بررسی منبع برای این شخص به‌دلیل خطای اتصال انجام نشد" }; }
-      if (personLookup?.ambiguous) {
-        return json({ error: "عنوان دقیق شخص با منبع تطبیق نکرد؛ لطفاً نام کامل‌تر یا زمینه فعالیت او را مشخص کن.", candidates: personLookup.ambiguous }, 409);
-      }
-      if (personLookup && !personLookup.source && !["منبع دانشنامه‌ای در دسترس نیست", "دریافت اطلاعات منبع ناموفق بود"].includes(personLookup.error)) {
-        return json({ error: "برای جلوگیری از اشتباه هویتی، منبعی با عنوان دقیق این نام پیدا نشد. لطفاً نام کامل یا املای دقیق‌تر را وارد کن.", candidates: personLookup.ambiguous || [] }, 422);
-      }
-      const personGrounding = personLookup?.source
-        ? "\\nمنبع مشخص برای شخص مورد سؤال: " + personLookup.source.title + "\\nنشانی منبع: " + personLookup.source.url + "\\nمتن منبع: " + personLookup.source.extract +
-          "\\nقانون سخت‌گیرانه: تمام ادعاهای مربوط به شخص فقط باید از همین صفحه مشخص‌شده پشتیبانی شوند. هیچ اطلاعاتی از شخص دیگری یا از حافظه مدل وارد نکن. اگر متن منبع پاسخ را پشتیبانی نمی‌کند، صریح بگو در منبع موجود نیست."
-        : (personLookup?.error ? "\\nمنبع بیرونی موقتاً در دسترس نیست؛ درباره هویت یا جزئیات شخص حدس نزن و محدودیت منبع را شفاف بیان کن." : "");
+      const personGrounding = personLookup?.sources?.length
+        ? "\\nمنابع بیرونی بررسی‌شده (ممکن است برخی منابع درباره موضوعات هم‌نام باشند؛ هویت را با شرح و زمینه تطبیق بده):\\n" +
+          personLookup.sources.map((s,i) => (i+1) + ". " + s.publisher + " — " + s.title + "\\nنشانی: " + s.url + "\\nمحتوا: " + s.extract).join("\\n\\n") +
+          "\\nقانون صحت: ادعاهای تاریخی و زندگی‌نامه‌ای را با توجه به شواهد همین منابع بیان کن؛ اگر منابع اختلاف دارند یا هویت دقیق روشن نیست، ابهام را توضیح بده و چیزی نساز. در پایان منابع استفاده‌شده را لینک کن."
+        : (personLookup?.error ? "\\nجست‌وجوی چندمنبعی انجام شد اما منبع قابل اتکای منطبق پیدا نشد. از ساختن جزئیات تاریخی یا زندگی‌نامه‌ای خودداری کن و از کاربر زمینه دقیق‌تر بخواه. نامزدهای احتمالی: " + (personLookup.candidates || []).join("، ") : "");
       const context = "زمینه واقعی و به‌روز سامانه (داده‌های عمومی و غیرمحرمانه؛ مرجع اصلی پاسخ درباره انجمن):\\n" +
         JSON.stringify(publicContext).slice(0, 9000) +
         "\\nعضو جاری: " + String(member.name).slice(0,100) + "؛ سمت: " + String(member.role || "عضو").slice(0,80) +
