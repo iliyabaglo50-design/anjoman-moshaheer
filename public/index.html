@@ -588,6 +588,20 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
 @media(max-width:560px){.view#ai{padding:0;border-radius:0;margin:0 -1px}.view#ai .ai-page-hero{min-height:0;padding:24px 19px;border-radius:0 0 22px 22px;gap:8px}.view#ai .ai-page-orb-wrap{flex-basis:68px;width:68px;height:68px;margin:0}.view#ai .ai-page-orb{width:49px;height:49px;border-radius:16px;font-size:28px}.view#ai .ai-page-copy h2{font-size:23px}.view#ai .ai-page-copy p{font-size:10px}.view#ai .ai-page-tags{gap:5px}.view#ai .ai-page-tags span{font-size:8px;padding:6px 8px}.view#ai .ai-member-strip{margin:12px 10px;padding:11px}.view#ai .ai-studio-grid{padding:0 10px 16px}.view#ai .ai-chat-panel{height:auto;min-height:650px}.view#ai .ai-messages{min-height:440px;max-height:none;padding:13px}.view#ai .ai-message{max-width:96%;font-size:11px}.view#ai .ai-chat-tools{gap:5px;padding:9px}.view#ai .ai-chat-tools button{font-size:8px;padding:7px}.view#ai .ai-topic-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.view#ai .ai-page-orb,.view#ai .ai-page-orb-ring,.view#ai .ai-page-hero:after{animation:none}}
 
+
+/* Membership commitment and application workflow */
+.commitment-overlay{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:16px;background:#050b16ed;backdrop-filter:blur(8px);overflow:auto}
+.commitment-card{width:min(900px,100%);max-height:92vh;overflow:auto;background:#111d30;border:1px solid #53627a;border-radius:20px;padding:22px;box-shadow:0 25px 90px #000b}
+.commitment-card h2{margin:0 0 8px;color:#f4d58c}.commitment-document{white-space:pre-wrap;line-height:2.1;color:#e3eaf5;background:#0b1525;border:1px solid #30435d;border-radius:13px;padding:18px;max-height:48vh;overflow:auto;font-size:12px}
+.commitment-check{display:flex;align-items:flex-start;gap:10px;margin:16px 0;color:#f3e5c4;font-size:13px;line-height:2}.commitment-check input{width:19px;height:19px;flex:0 0 19px;margin-top:5px;accent-color:#e4bd6d}
+.application-box{margin-top:22px;text-align:right}.application-box .commitment-document{max-height:260px}
+.application-box .panel-head{margin-bottom:10px}
+.application-box .form-grid{margin-top:12px}
+.commitment-admin-record{border:1px solid #344862;border-radius:12px;padding:12px;margin:10px 0;background:#0d192a}
+.commitment-admin-record summary{cursor:pointer;color:#f0d18a;font-size:12px;font-weight:700}
+.commitment-admin-record pre{white-space:pre-wrap;line-height:2;color:#d9e3f2;font:11px Vazirmatn,Tahoma,sans-serif;max-height:320px;overflow:auto}
+@media(max-width:600px){.commitment-card{padding:14px}.commitment-document{font-size:11px;padding:12px}.commitment-card .form-actions{flex-wrap:wrap}}
+
 </style><link rel="stylesheet" href="/aurora.css?v=10">
 </head>
 <body>
@@ -597,10 +611,39 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
  <input class="field" id="sitePassword" type="password" placeholder="رمز ورود سامانه" autocomplete="current-password" onkeydown="if(event.key==='Enter')enterSite()">
  <button class="btn" style="width:100%" onclick="enterSite()">ورود به سامانه</button>
  <p id="siteLoginError" style="color:#ff8792;min-height:20px"></p>
+
+ <div class="application-box panel" id="membershipApplicationBox">
+  <div class="panel-head"><h3>درخواست عضویت در انجمن مشاهیر</h3><span class="tag">ویژه متقاضیان</span></div>
+  <p class="muted">اطلاعات و تعهدنامه برای بررسی به مدیریت ارسال می‌شود. عضویت فقط پس از تأیید مدیر نهایی خواهد شد.</p>
+  <div class="form-grid">
+   <label>نام<input class="field" id="applicationFirstName" maxlength="60" autocomplete="given-name" placeholder="نام"></label>
+   <label>نام خانوادگی<input class="field" id="applicationLastName" maxlength="80" autocomplete="family-name" placeholder="نام خانوادگی"></label>
+   <label style="grid-column:1/-1">شماره تماس<input class="field" id="applicationPhone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="شماره تلفن همراه"></label>
+  </div>
+  <h4 style="color:#f4d58c;margin:18px 0 8px">تعهدنامه و آیین‌نامه اجرایی انجمن</h4>
+  <div class="commitment-document" id="applicationCommitmentText"></div>
+  <label class="commitment-check"><input type="checkbox" id="applicationCommitmentAck"><span>قوانین را خواندم و از شرایط و ضوابط آگاهم.</span></label>
+  <button class="btn" type="button" onclick="submitMembershipApplication()">ارسال درخواست عضویت و تعهدنامه</button>
+  <p id="applicationMessage" class="muted" aria-live="polite"></p>
+ </div>
+
 </div>
 <div class="member-chooser" id="memberChooser" role="dialog" aria-modal="true" aria-labelledby="memberChooserTitle">
  <div class="member-chooser-card"><div class="eyebrow">IDENTIFY YOURSELF</div><h2 id="memberChooserTitle">نام خودت را انتخاب کن</h2><p class="muted" style="line-height:2">برای نمایش نام و سمتت کنار پیام‌ها، از فهرست اعضای انجمن خودت را انتخاب کن.</p><div class="member-choice-grid" id="memberChoiceGrid"></div><p class="muted" style="font-size:10px;line-height:1.9;margin-top:14px">توجه: چون ورود جداگانه با رمز نداریم، انتخاب نام به‌تنهایی هویت واقعی فرد را تأیید نمی‌کند.</p></div>
 </div>
+
+<div class="commitment-overlay" id="commitmentOverlay" role="dialog" aria-modal="true" aria-labelledby="commitmentTitle">
+ <div class="commitment-card">
+  <div class="eyebrow">MEMBERSHIP COMMITMENT</div>
+  <h2 id="commitmentTitle">تعهدنامه اعضای انجمن مشاهیر مدرسه نوروزیان</h2>
+  <p class="muted">برای ادامه ورود، متن کامل را مطالعه و یک‌بار تأیید کنید. ثبت در پایگاه داده دائمی است.</p>
+  <div class="commitment-document" id="memberCommitmentText"></div>
+  <label class="commitment-check"><input type="checkbox" id="memberCommitmentAck"><span>قوانین را خواندم و از شرایط و ضوابط آگاهم.</span></label>
+  <p id="memberCommitmentError" class="muted" aria-live="polite"></p>
+  <div class="form-actions"><button class="btn" type="button" onclick="submitMemberCommitment()">ثبت نهایی تعهدنامه</button><button class="btn secondary" type="button" onclick="logoutSite()">خروج از سامانه</button></div>
+ </div>
+</div>
+
 <div class="shell" id="appShell" style="display:none">
 <aside class="sidebar">
  <div class="brand"><div class="logo">✦</div><div><b>انجمن مشاهیر</b><small>سامانه مدیریت و ارزیابی</small></div></div>
@@ -724,6 +767,28 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
    <div class="notice">اطلاعات در فضای خصوصی سرور ذخیره می‌شود و بین دستگاه‌های واردشده همگام است. ویرایش و ثبت تغییرات فقط پس از احراز هویت مدیریت انجام می‌شود.</div>
    <div class="grid" id="adminStats"></div>
 
+   <div class="panel">
+    <div class="panel-head"><h3>📨 درخواست‌های عضویت و بررسی تعهدنامه‌ها</h3><button class="btn secondary small" type="button" onclick="loadMembershipAdmin()">به‌روزرسانی</button></div>
+    <div id="membershipApplicationsAdmin" class="muted">در حال دریافت درخواست‌ها…</div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>📜 سوابق تعهد اعضا</h3><span class="tag">متن کامل و زمان پذیرش</span></div>
+    <p class="muted">برای هر عضو، متن کامل تعهدنامه‌ای که هنگام ثبت نهایی پذیرفته شده است، در این قسمت قابل مشاهده است.</p>
+    <div id="commitmentAcceptanceAdmin" class="muted">در حال دریافت سوابق…</div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>🎯 اختصاص موضوع به عضو تأییدشده</h3><span class="tag">مدیریت موضوعات</span></div>
+    <div class="form-grid">
+     <label>عضو<select class="field" id="assignedTopicMember"></select></label>
+     <label>عنوان موضوع<input class="field" id="assignedTopicTitle" maxlength="180" placeholder="عنوان موضوع اختصاصی"></label>
+     <label>حوزه<select class="field" id="assignedTopicField"><option>ادبیات</option><option>تاریخ</option><option>فلسفه</option><option>علم و فناوری</option><option>هنر</option><option>جامعه و فرهنگ</option><option>آزاد</option></select></label>
+     <label>سطح دشواری<select class="field" id="assignedTopicLevel"><option>متوسط</option><option>مقدماتی</option><option>پیشرفته</option></select></label>
+    </div>
+    <div class="form-actions"><button class="btn" type="button" onclick="assignTopicToMember()">ثبت و اختصاص موضوع</button></div>
+    <div id="assignedTopicAdminList" class="muted"></div>
+   </div>
+
+
    <div class="panel admin-announcement-console">
     <div class="panel-head"><h3>📣 مرکز انتشار اطلاعیه‌ها</h3><span class="tag">ویژه مدیریت</span></div>
     <p class="muted">پیام‌های رسمی را از همین پنل منتشر کن؛ وضعیت خوانده‌شدن هر اطلاعیه برای اعضا جداگانه ذخیره می‌شود.</p>
@@ -826,19 +891,106 @@ async function save(){
  return task;
 }
 
+
+const COMMITMENT_DOCUMENT = "انجمن مشاهیر مدرسه نوروزیان\nفهرست اعضا و آیین‌نامه اجرایی انجمن\nتاریخ سند: ۱۳ آذر ۱۴۰۵\n\nمعرفی و هدف سند\nاین سند با هدف تبیین مسئولیت اعضا، تنظیم برنامه فعالیت‌ها و ایجاد چارچوبی روشن برای همکاری در انجمن مشاهیر مدرسه نوروزیان تدوین شده است. پایبندی به نظم، احترام متقابل، مسئولیت‌پذیری و تعهد به برنامه‌های اعلام‌شده، زمینه‌ساز فعالیتی هماهنگ و مؤثر و پاسداشت اعتبار مجموعه خواهد بود.\n\nفهرست اعضا و مسئولیت‌ها\n۱. ماهان دانش — عضو اصلی — شنبه‌های هفته‌های فرد\n۲. سامیار صفار قزوینی — معاونت — دوشنبه‌های هفته‌های فرد\n۳. محمد امین بگلو — ریاست — چهارشنبه‌های هفته‌های فرد\n۴. امیر مهدی محمدی — عضو اصلی — شنبه‌های هفته‌های زوج\n۵. محمد کاظمی — سرپرست تدارکات — دوشنبه‌های هفته‌های زوج\n۶. ابوالفضل یوسفی — عضو فرضی — چهارشنبه‌های هفته‌های زوج، به‌صورت یکی در میان\n۷. امیرحسین محمدی — عضو فرضی — چهارشنبه‌های هفته‌های زوج، طبق برنامه\n\nبرنامه فعالیت هفتگی\nشنبه‌های هفته‌های فرد: ماهان دانش\nدوشنبه‌های هفته‌های فرد: سامیار صفار قزوینی\nچهارشنبه‌های هفته‌های فرد: محمد امین بگلو\nشنبه‌های هفته‌های زوج: امیر مهدی محمدی\nدوشنبه‌های هفته‌های زوج: محمد کاظمی\nچهارشنبه‌های هفته‌های زوج: ابوالفضل یوسفی و امیرحسین محمدی؛ ابوالفضل یوسفی به‌صورت یکی در میان فعالیت می‌کند و فعالیت امیرحسین محمدی طبق برنامه تعیین‌شده برای ایشان است.\n\nساختار سازمانی انجمن\nریاست: محمد امین بگلو\nمعاونت: سامیار صفار قزوینی\nسرپرست تدارکات: محمد کاظمی\nاعضای اصلی: ماهان دانش و امیر مهدی محمدی\nاعضای فرضی: ابوالفضل یوسفی و امیرحسین محمدی\n\nضوابط و مقررات اجرایی انجمن مشاهیر مدرسه نوروزیان\nاین بخشنامه برای پشتیبانی از همکاری منظم، روشن‌بودن انتظارات و حفظ فضای محترمانه در فعالیت‌های انجمن تنظیم شده است. رعایت مفاد آن برای تمامی اعضا مورد انتظار است.\n\nماده ۱ ـ اصل احترام متقابل\nاحترام متقابل، اساس فعالیت و همکاری در انجمن مشاهیر مدرسه نوروزیان است. تمامی اعضا موظف‌اند در گفتار، رفتار و تعاملات خود احترام سایر اعضا را رعایت کنند. بدیهی است احترام، حقی دوطرفه بوده و انتظار می‌رود همه اعضا در فضایی مبتنی بر ادب، متانت و همکاری فعالیت کنند.\n\nماده ۲ ـ رعایت مقررات و مسئولیت‌پذیری\nتمامی اعضا موظف به رعایت ضوابط، دستورالعمل‌ها، برنامه‌های ابلاغ‌شده و مسئولیت‌های محوله هستند. در صورت تخطی از مقررات، بی‌انضباطی یا عدم انجام وظایف، با توجه به نوع و میزان تخلف، امکان کسر حداکثر سه نمره از امتیاز ارزیابی عضو وجود خواهد داشت.\n\nماده ۳ ـ همکاری و مشارکت\nانتظار می‌رود تمامی اعضا نهایت همکاری و مشارکت خود را در پیشبرد اهداف انجمن به عمل آورند. حضور مؤثر، انجام به‌موقع وظایف، هماهنگی با سایر اعضا و مسئولیت‌پذیری از اصول اساسی عضویت در این مجموعه است.\n\nماده ۴ ـ تشویق و قدردانی از اعضای فعال\nبه‌منظور تقویت انگیزه و حمایت از اعضای مسئولیت‌پذیر، افرادی که در انجام وظایف، همکاری گروهی، نظم و مشارکت عملکرد شایسته‌ای داشته باشند، مشمول تقدیر و دریافت جوایز ارزنده خواهند شد.\n\nماده ۵ ـ تعهد به برنامه‌های اعلام‌شده\nهر یک از اعضا موظف‌اند برنامه زمانی تعیین‌شده برای فعالیت خود را رعایت کنند. هرگونه تغییر در زمان فعالیت باید با هماهنگی و تأیید مسئول مربوطه صورت گیرد.\n\nماده ۶ ـ حفظ نظم و اعتبار مجموعه\nاعضا موظف‌اند در تمام فعالیت‌ها، اعتبار، نظم و شأن انجمن مشاهیر مدرسه نوروزیان را حفظ کنند و در راستای اهداف مجموعه گام بردارند.\n\nماده ۷ ـ مقررات اجرایی\nتمامی اعضا موظف‌اند مفاد این بخشنامه را مطالعه کرده و نسبت به اجرای آن متعهد باشند. رعایت این مقررات لازمه استمرار فعالیت منظم و مؤثر انجمن خواهد بود.\n\nابالغ و تأیید\nاین سند برای اطلاع اعضا و اجرای مفاد آن در انجمن مشاهیر مدرسه نوروزیان تنظیم شده است. اعضا با امضای زیر، دریافت و مطالعه مفاد سند را تأیید می‌کنند.\n\nبا تشکر\nتنظیم شده توسط محمد امین بگلو";
+function renderCommitmentDocuments(){
+ const memberText=document.getElementById("memberCommitmentText"),appText=document.getElementById("applicationCommitmentText");
+ if(memberText)memberText.textContent=COMMITMENT_DOCUMENT;
+ if(appText)appText.textContent=COMMITMENT_DOCUMENT;
+}
+async function submitMembershipApplication(){
+ const first_name=document.getElementById("applicationFirstName").value.trim();
+ const last_name=document.getElementById("applicationLastName").value.trim();
+ const phone=document.getElementById("applicationPhone").value.trim();
+ const acknowledged=document.getElementById("applicationCommitmentAck").checked;
+ const msg=document.getElementById("applicationMessage");msg.textContent="";
+ if(!first_name||!last_name||!phone){msg.textContent="نام، نام خانوادگی و شماره تماس را کامل کنید.";return;}
+ if(!acknowledged){msg.textContent="ابتدا گزینه مطالعه و آگاهی از ضوابط را فعال کنید.";return;}
+ try{
+  const r=await fetch("/api/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({first_name,last_name,phone,acknowledged,commitment_text:COMMITMENT_DOCUMENT})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||"ارسال درخواست ناموفق بود");
+  msg.textContent="درخواست و تعهدنامه با موفقیت برای مدیریت ارسال شد. پس از بررسی مدیر، نتیجه اعلام می‌شود.";
+  ["applicationFirstName","applicationLastName","applicationPhone"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("applicationCommitmentAck").checked=false;
+ }catch(e){msg.textContent=e.message||"ارتباط با سرور برقرار نشد.";}
+}
+async function showCommitmentForMember(){
+ if(!currentMember)return;
+ if(currentMember.name==="محمد امین بگلو"){document.getElementById("commitmentOverlay").style.display="none";return;}
+ try{
+  const r=await fetch("/api/commitment?member_id="+encodeURIComponent(currentMember.id),{cache:"no-store",credentials:"same-origin"});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||"بررسی وضعیت تعهد ممکن نشد");
+  if(d.accepted){document.getElementById("commitmentOverlay").style.display="none";return;}
+  document.getElementById("memberCommitmentAck").checked=false;
+  document.getElementById("memberCommitmentError").textContent="";
+  document.getElementById("commitmentOverlay").style.display="flex";
+ }catch(e){document.getElementById("commitmentOverlay").style.display="flex";document.getElementById("memberCommitmentError").textContent=e.message;}
+}
+async function submitMemberCommitment(){
+ const error=document.getElementById("memberCommitmentError");
+ if(!currentMember)return;
+ if(!document.getElementById("memberCommitmentAck").checked){error.textContent="برای ثبت نهایی، ابتدا گزینه «قوانین را خواندم...» را فعال کنید.";return;}
+ try{
+  const r=await fetch("/api/commitment",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({member_id:currentMember.id,acknowledged:true,commitment_text:COMMITMENT_DOCUMENT})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||"ثبت تعهدنامه ناموفق بود");
+  document.getElementById("commitmentOverlay").style.display="none";
+  toast("تعهدنامه شما در پایگاه داده ثبت شد.");
+ }catch(e){error.textContent=e.message||"ثبت تعهدنامه ناموفق بود.";}
+}
+async function loadMembershipAdmin(){
+ if(!admin)return;
+ const appsBox=document.getElementById("membershipApplicationsAdmin"),recordsBox=document.getElementById("commitmentAcceptanceAdmin");
+ try{
+  const [a,c]=await Promise.all([
+   fetch("/api/applications",{cache:"no-store",credentials:"same-origin"}),
+   fetch("/api/commitment?all=1",{cache:"no-store",credentials:"same-origin"})
+  ]);
+  const ad=await a.json(),cd=await c.json();if(!a.ok)throw new Error(ad.error||"دریافت درخواست‌ها ناموفق بود");if(!c.ok)throw new Error(cd.error||"دریافت سوابق تعهد ناموفق بود");
+  const apps=ad.applications||[];
+  appsBox.innerHTML=apps.length?apps.map(x=>'<div class="commitment-admin-record"><b>'+esc(x.first_name+" "+x.last_name)+'</b> · '+esc(x.phone)+' · <span class="tag">'+esc(x.status)+'</span><p class="muted">زمان درخواست: '+esc(new Date(x.created_at).toLocaleString("fa-IR"))+'</p><details><summary>مشاهده متن کامل تعهدنامه متقاضی</summary><pre>'+esc(x.commitment_text)+'</pre></details>'+(x.status==="pending"?'<div class="form-actions"><button class="btn small" onclick="reviewMembershipApplication(\''+esc(x.id)+'\',\'approve\')">تأیید و عضویت</button><button class="btn danger small" onclick="reviewMembershipApplication(\''+esc(x.id)+'\',\'reject\')">رد درخواست</button></div>':'')+'</div>').join(""):'<div class="empty">درخواستی ثبت نشده است.</div>';
+  const records=cd.records||[];
+  recordsBox.innerHTML=records.length?records.map(x=>'<details class="commitment-admin-record"><summary>'+esc(x.member_name)+' · '+esc(new Date(x.accepted_at).toLocaleString("fa-IR"))+'</summary><pre>'+esc(x.commitment_text)+'</pre></details>').join(""):'<div class="empty">هنوز تعهدنامه‌ای ثبت نشده است.</div>';
+  const sel=document.getElementById("assignedTopicMember");
+  if(sel){const keep=sel.value;sel.innerHTML=(state.members||[]).map(m=>'<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>').join("");if((state.members||[]).some(m=>m.id===keep))sel.value=keep;}
+  const assigned=(state.topics||[]).filter(t=>t.assignedMemberId);
+  document.getElementById("assignedTopicAdminList").innerHTML=assigned.length?'<div class="table-wrap"><table><thead><tr><th>موضوع</th><th>عضو</th><th>حوزه</th></tr></thead><tbody>'+assigned.map(t=>'<tr><td>'+esc(t.title)+'</td><td>'+esc(t.speaker)+'</td><td>'+esc(t.field)+'</td></tr>').join("")+'</tbody></table></div>':'<div class="empty">هنوز موضوع اختصاصی ثبت نشده است.</div>';
+ }catch(e){appsBox.textContent=e.message;recordsBox.textContent=e.message;}
+}
+async function reviewMembershipApplication(id,action){
+ const note=action==="reject"?(prompt("علت رد درخواست (اختیاری):")||""):"تأیید شد";
+ const role=action==="approve"?(prompt("سمت عضو جدید را وارد کنید:","عضو انجمن")||"عضو انجمن"):"";
+ try{
+  const r=await fetch("/api/applications",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,action,note,role})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error||"بررسی درخواست ناموفق بود");
+  if(action==="approve"){const stateResponse=await fetch("/api/state",{cache:"no-store",credentials:"same-origin"});if(stateResponse.ok){state=await stateResponse.json();if(!Array.isArray(state.audit))state.audit=[];renderAll();}}
+  toast(action==="approve"?"عضویت تأیید و در فهرست اعضا ثبت شد.":"درخواست رد شد.");
+  loadMembershipAdmin();
+ }catch(e){toast(e.message||"عملیات انجام نشد");}
+}
+function assignTopicToMember(){
+ if(!admin)return;
+ const member=(state.members||[]).find(m=>String(m.id)===String(document.getElementById("assignedTopicMember").value));
+ const title=document.getElementById("assignedTopicTitle").value.trim();
+ if(!member||!title){toast("عضو و عنوان موضوع را مشخص کنید");return;}
+ if(!Array.isArray(state.topics))state.topics=[];
+ state.topics.push({id:"TOP-"+Date.now(),title,field:document.getElementById("assignedTopicField").value,level:document.getElementById("assignedTopicLevel").value,speaker:member.name,assignedMemberId:member.id,status:"اختصاص‌یافته",createdAt:new Date().toISOString()});
+ document.getElementById("assignedTopicTitle").value="";
+ save().then(ok=>{if(ok){renderAdmin();loadMembershipAdmin();toast("موضوع برای عضو اختصاص یافت و در بانک موضوعات ثبت شد.");}});
+}
+
 function renderMemberChooser(){
  const grid=document.getElementById("memberChoiceGrid");if(!grid||!state)return;
  const members=(state.members||[]).filter(m=>m.status!=="غیرفعال").slice().sort((a,b)=>a.name.localeCompare(b.name,"fa"));
  grid.innerHTML=members.map(m=>'<button class="member-choice" onclick="chooseCurrentMember(\''+esc(m.id)+'\')"><b>'+esc(m.name)+'</b><small>'+esc(m.role||"عضو انجمن")+'</small></button>').join("")||'<div class="community-empty">عضوی برای انتخاب وجود ندارد.</div>';
 }
-function chooseCurrentMember(id){
+async function chooseCurrentMember(id){
   const m=(state?.members||[]).find(x=>String(x.id)===String(id));if(!m)return;
   const changed=!currentMember||String(currentMember.id)!==String(m.id);
   currentMember={id:m.id,name:m.name,role:m.role||"عضو انجمن"};sessionStorage.setItem("anjoman_member_id",String(m.id));
   document.getElementById("memberChooser").style.display="none";
   const pill=document.getElementById("identityPill");if(pill)pill.innerHTML='کاربری: '+esc(m.name)+' <small>· '+esc(m.role||"عضو")+'</small>';
   if(changed){aiMessages=[];aiSelectedTopic="";renderAIChat();}
-  renderMemberAITopics();loadCommunity();toast("خوش آمدی "+m.name);
+  renderMemberAITopics();loadCommunity();toast("خوش آمدی "+m.name);await showCommitmentForMember();
 }
 function showMemberChooser(){renderMemberChooser();document.getElementById("memberChooser").style.display="flex"}
 function updateAnnouncementBadges(count){
@@ -1159,7 +1311,7 @@ async function loginAdmin(){
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
-function renderAdmin(){if(!admin)return;renderAdminTopics();renderSpeechTopicOptions();renderAdminCalendar();
+function renderAdmin(){if(!admin)return;renderAdminTopics();renderSpeechTopicOptions();renderAdminCalendar();loadMembershipAdmin();
  let auditEl=document.getElementById("auditTable");
  if(auditEl){let logs=state.audit||[];auditEl.innerHTML=logs.length?`<table><thead><tr><th>زمان</th><th>رویداد</th><th>جزئیات</th><th>ثبت‌کننده</th></tr></thead><tbody>${logs.slice(0,50).map(x=>`<tr><td>${esc(new Date(x.at).toLocaleString("fa-IR"))}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td><td>${esc(x.actor)}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">هنوز رویدادی ثبت نشده است</div>'}
  document.getElementById("adminStats").innerHTML=stat("تعداد اعضا",state.members.length,"♙","")+stat("تعداد اجراها",state.speeches.length,"▤","")+stat("ثبت‌های تکمیلی",state.extras.length,"✧","")+stat("موضوعات",state.topics.length,"◈","");let opts=state.members.map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");document.getElementById("adminCalSpeaker").innerHTML=state.members.map(m=>`<option value="${esc(m.name)}">${esc(m.name)}</option>`).join("");["editMember","newSpeechMember"].forEach(id=>document.getElementById(id).innerHTML=opts);fillMemberEditor();renderSelectedMemberProfile();document.getElementById("adminMemberTable").innerHTML=`<table><thead><tr><th>عضو</th><th>سمت</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody>${state.members.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.role)}</td><td>${esc(m.status)}</td><td><button class="btn secondary small" onclick="toggleStatus('${m.id}')">تغییر وضعیت</button></td></tr>`).join("")}</tbody></table>`;
@@ -1219,6 +1371,7 @@ function download(blob,name){let a=document.createElement("a");a.href=URL.create
 function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let s=JSON.parse(r.result);if(!s.members||!s.speeches)throw 0;state=s;save();toast("نسخه پشتیبان بازیابی شد")}catch(err){toast("فایل پشتیبان معتبر نیست")}};r.readAsText(f)}
 async function resetData(){if(confirm("تمام تغییرات فعلی حذف و داده‌های اولیه سامانه بازیابی شود؟")){try{const r=await fetch('/api/state',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({reset:true})});if(!r.ok)throw new Error();const fresh=await fetch('/api/state');state=await fresh.json();renderAll();toast("اطلاعات اولیه بازیابی شد")}catch{toast("بازیابی اطلاعات ناموفق بود")}}}
 document.getElementById("today").textContent=new Date().toLocaleDateString("fa-IR");
+renderCommitmentDocuments();
 async function unlockSite(){
  const r=await fetch('/api/state',{cache:'no-store',credentials:'include'});
  if(!r.ok){let d={};try{d=await r.json()}catch{};throw new Error(d.error||'ورود تأیید نشد؛ دوباره رمز را وارد کنید')}
