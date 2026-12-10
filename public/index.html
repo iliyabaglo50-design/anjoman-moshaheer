@@ -1000,7 +1000,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
    }else{
     const d=await r.json().catch(()=>({}));pending.content=d.answer||"پاسخی دریافت نشد.";pending.pending=false;
    }
-  }catch(e){pending.content=e.message||"خطا در ارتباط با دستیار";pending.pending=false;pending.error=true}
+  }catch(e){const message=e?.name==="TypeError"?"ارتباط با سرور هوش مصنوعی برقرار نشد؛ اتصال یا انتشار Worker را بررسی کنید.":(e.message||"خطا در ارتباط با دستیار");pending.content=message;pending.pending=false;pending.error=true}
   finally{buttons.forEach(b=>b.disabled=false);renderAIChat()}
  }
 async function markAnnouncementRead(messageId){
