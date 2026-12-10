@@ -698,7 +698,7 @@ table{border-collapse:separate;border-spacing:0;width:100%;overflow:hidden;borde
   <div class="grid" id="stats"></div>
   <div class="two"><div class="panel"><div class="panel-head"><h3>🏆 پیشتازان انجمن</h3><span class="muted">بر اساس میانگین سخنرانی</span></div><div id="topBars"></div></div>
   <div class="panel"><div class="panel-head"><h3>⚡ دسترسی سریع</h3></div><div style="display:grid;gap:9px"><button class="btn secondary" onclick="showView('members')">مشاهده پرونده اعضا ←</button><button class="btn secondary" onclick="showView('leaderboard')">مشاهده جدول رتبه‌بندی ←</button><button class="btn secondary" onclick="showView('calendar')">برنامه سخنرانی‌های آینده ←</button><button class="btn secondary" onclick="showView('admin')">ورود به مدیریت ←</button></div><p class="muted" style="line-height:2;margin-top:15px">نمره انضباط بر اساس مجموع امتیاز سخنرانی و امتیازهای تکمیلی محاسبه می‌شود: هر ۲۵ امتیاز = ۱ نمره.</p></div></div>
-  <div class="panel"><div class="panel-head"><h3>📌 برنامه‌های نزدیک</h3><button class="btn secondary small" onclick="showView('calendar')">همه برنامه‌ها</button></div><div id="upcoming"></div></div>
+  <div class="panel"><div class="panel-head"><h3>📌 برنامه‌های نزدیک</h3><button class="btn secondary small" onclick="showView('calendar')">همه برنامه‌ها</button></div><div id="siteDateTime" class="muted" style="margin:0 0 8px;text-align:left">در حال دریافت تاریخ و ساعت…</div><div id="upcoming"></div></div>
  </section>
  <section class="view" id="members"><div class="panel-head"><h3>اعضای انجمن</h3><span class="muted">پرونده و شاخص‌های هر عضو</span></div><div class="searchbar"><input class="field" id="memberSearch" placeholder="جست‌وجوی نام یا مسئولیت..." oninput="renderMembers()"><select class="field" id="memberFilter" onchange="renderMembers()"><option value="">همه وضعیت‌ها</option><option>فعال</option><option>فعال - نیازمند پیگیری</option></select></div><div class="member-grid" id="memberGrid"></div></section>
  <section class="view" id="gradebook">
@@ -1202,8 +1202,8 @@ function tehranNowParts(){
  const o={};p.forEach(x=>{if(x.type!=="literal")o[x.type]=x.value});return {year:+o.year,month:+o.month,day:+o.day,hour:+o.hour,minute:+o.minute};
 }
 function updateScheduleClock(){
- const el=document.getElementById("scheduleClock");if(!el)return;
- el.textContent=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())+" · منطقه زمانی تهران";
+ const value=new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}).format(new Date())+" · منطقه زمانی تهران";
+ ["scheduleClock","siteDateTime"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=value;});
 }
 function isoWeekNumber(date){
  const d=new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()));d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
@@ -1230,19 +1230,19 @@ function generateAutoSchedule(showToast=false){
    const y=d.getUTCFullYear(),m=String(d.getUTCMonth()+1).padStart(2,"0"),dn=String(d.getUTCDate()).padStart(2,"0"),dateKey=y+"-"+m+"-"+dn;
    const topic=topics[topicIndex%topics.length];topicIndex++;
    const slug=speaker==="ماهان دانش"?"mahan":speaker==="سامیار صفار قزوینی"?"saf":speaker==="محمد امین بگلو"?"amin":speaker==="امیر مهدی محمدی"?"amir":speaker==="محمد کاظمی"?"kazemi":speaker==="ابوالفضل یوسفی"?"yousefi":"amirhossein";
-   const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));
+   const at=new Date(Date.UTC(y,d.getUTCMonth(),d.getUTCDate(),14,30));if(at.getTime()<=Date.now())continue;
    slots.push({id:"AUTO-"+dateKey.replace(/-/g,"")+"-"+slug,autoScheduleKey:dateKey+"|"+speaker,generatedBy:"weekly-rotation-v1",date:new Intl.DateTimeFormat("fa-IR",{timeZone:"Asia/Tehran",year:"numeric",month:"2-digit",day:"2-digit"}).format(at),scheduledAt:at.toISOString(),name:speaker,topic:topic.title,topicId:topic.id||"",category:topic.field||"بانک موضوعات",status:"زمان‌بندی‌شده",readiness:"۰٪",coordinator:"مدیریت انجمن",notes:"تولید خودکار بر اساس جدول هفتگی آیین‌نامه · هفته "+(odd?"فرد":"زوج")+" · ساعت پیشنهادی ۱۸:۰۰ تهران"});
   }
  }
  const existing=new Map(state.calendar.filter(x=>x.autoScheduleKey).map(x=>[x.autoScheduleKey,x]));let added=0,updated=0;
  for(const item of slots){const old=existing.get(item.autoScheduleKey);if(old){if(!["انجام‌شده","انجام شده","لغوشده","لغو شده"].includes(old.status)){old.topic=item.topic;old.topicId=item.topicId;old.category=item.category;old.scheduledAt=item.scheduledAt;old.date=item.date;updated++;}continue;}
-  if(state.calendar.some(x=>!x.generatedBy&&x.scheduledAt&&new Date(x.scheduledAt).toISOString().slice(0,10)===item.scheduledAt.slice(0,10)&&x.name===item.name))continue;state.calendar.push(item);added++;
+  if(state.calendar.some(x=>!x.generatedBy&&x.scheduledAt&&String(x.scheduledAt).slice(0,10)===item.scheduledAt.slice(0,10)&&x.name===item.name))continue;state.calendar.push(item);added++;
  }
  state.calendar.sort((a,b)=>Date.parse(a.scheduledAt||"")-Date.parse(b.scheduledAt||""));
  const msg="تا پایان خرداد ۱۴۰۶ بررسی شد · "+added+" برنامه جدید · "+updated+" برنامه به‌روزرسانی‌شده · "+slots.length+" نوبت طبق جدول هفتگی";const el=document.getElementById("autoScheduleStatus");if(el)el.textContent=msg;
  if(added||updated){renderAll();save().catch(e=>toast("ذخیره برنامه خودکار ناموفق بود: "+e.message));}if(showToast)toast(msg);return added>0||updated>0;
 }
-function renderDashboard(){let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
+function renderDashboard(){updateScheduleClock();if(!window.scheduleClockTimer)window.scheduleClockTimer=setInterval(updateScheduleClock,1000);let total=state.members.length, sp=state.speeches.length, points=state.members.reduce((s,m)=>s+discipline(m).total,0),leaders=ranking();document.getElementById("stats").innerHTML=stat("اعضای ثبت‌شده",total,"♙","اعضای موجود در فهرست")+stat("سخنرانی‌های ثبت‌شده",sp,"▤","سوابق واردشده از اکسل")+stat("امتیازهای مشمول انضباط",points,"✧","سخنرانی + امتیاز تکمیلی")+stat("میانگین اعضا", (state.members.reduce((s,m)=>s+avg(m),0)/Math.max(1,total)).toFixed(1),"◈","میانگین امتیاز سخنرانی");
 const raceMembers=[...state.members].sort((a,b)=>discipline(b).total-discipline(a).total);
 const cars=["🏎️","🚗","🚙","🚕","🏁"];
 document.getElementById("topBars").innerHTML=raceMembers.slice(0,5).map((m,i)=>{
@@ -1354,7 +1354,7 @@ function renderTopics(){let q=(document.getElementById("topicSearch")?.value||""
 function renderAll(){renderDashboard();renderMembers();renderGradebook();renderLeaderboard();renderSpeeches();renderDiscipline();renderCalendar();renderTopics();if(admin)renderAdmin()}
 async function loginAdmin(){
  const input=document.getElementById("adminPass"),error=document.getElementById("loginError");
- try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";const scheduleChanged=generateAutoSchedule(false);document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();updateScheduleClock();if(!window.scheduleClockTimer)window.scheduleClockTimer=setInterval(updateScheduleClock,1000);if(scheduleChanged)save().catch(e=>toast("ذخیره برنامه خودکار ناموفق بود: "+e.message));loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
+ try{const r=await fetch('/api/admin-auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:input.value})});const d=await r.json();if(!r.ok)throw new Error(d.error||'رمز مدیریت نادرست است');admin=true;error.textContent="";input.value="";const scheduleChanged=generateAutoSchedule(false);document.getElementById("adminLogin").style.display="none";document.getElementById("adminPanel").style.display="block";renderAdmin();updateScheduleClock();if(!window.scheduleClockTimer)window.scheduleClockTimer=setInterval(updateScheduleClock,1000);loadCommunity();loadAdminAIChats();toast("ورود به پنل مدیریت موفق بود");}
  catch(e){error.textContent=e.message;input.value=""}
 }
 function logoutAdmin(){fetch('/api/admin-auth',{method:'DELETE'}).catch(()=>{});admin=false;document.getElementById("adminPanel").style.display="none";document.getElementById("adminLogin").style.display="block";document.getElementById("adminPass").value="";document.getElementById("loginError").textContent="";loadCommunity();toast("از پنل مدیریت خارج شدید") }
