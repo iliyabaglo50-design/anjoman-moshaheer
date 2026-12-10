@@ -646,7 +646,14 @@ async function handleApi(request, env, path) {
               }
             } catch (error) {
               console.error("AI_STREAM_ERROR", error?.stack || error);
-              try { controller.error(error); } catch {}
+              // Keep the HTTP/SSE connection readable: report a structured stream error
+              // instead of aborting the response and making fetch() show "network error".
+              try {
+                controller.enqueue(encoder.encode("data: " + JSON.stringify({
+                  error: "ارتباط با مدل هنگام تولید پاسخ قطع شد؛ دوباره تلاش کن."
+                }) + "\n\n"));
+                controller.close();
+              } catch {}
             } finally { try { reader.releaseLock(); } catch {} }
           }
         });
