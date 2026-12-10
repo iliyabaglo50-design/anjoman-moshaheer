@@ -191,17 +191,35 @@ function normalizePersonText(value) {
 }
 
 function extractPersonLookup(question) {
-  const q = String(question || "").replace(/[؟?!،,؛;]/g, " ").replace(/\s+/g, " ").trim();
+  const q = String(question || "")
+    .replace(/[؟?!،,؛;]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  // Put the compound phrase "زندگی‌نامه" before the shorter "زندگی";
+  // otherwise the old parser captured the word "نامه" as part of the name.
   const patterns = [
-    /(?:درباره|راجع\s*به|راجب|بیوگرافی|زندگی\s*نامه|زندگینامه|زندگی|سرگذشت|معرفی|اطلاعات\s+(?:درباره|مربوط\s+به)|نقش)\s+(.+)/i,
+    /(?:زندگی[\s‌]*نامه|زندگینامه|بیوگرافی|درباره|راجع\s*به|راجب|سرگذشت|معرفی|اطلاعات\s+(?:درباره|مربوط\s+به)|نقش|زندگی)\s+(.+)/i,
     /(.+?)\s+(?:کیست|کی\s+بود|چه\s+کسی\s+است|چه\s+کسی\s+بود)/i
   ];
   let match = null;
-  for (const pattern of patterns) { match = q.match(pattern); if (match) break; }
+  for (const pattern of patterns) {
+    match = q.match(pattern);
+    if (match) break;
+  }
   if (!match) return null;
-  let name = match[1].replace(/\s+(?:و|در|از|برای|درباره|در\s+ایران)\s+.+$/i, "").trim();
-  const stopWords = new Set(["لطفا","لطفاً","بهم","به","من","برام","برایم","بده","بنویس","بگو","ارائه","کن","توضیح","متن","کامل","مختصر","اطلاعات","زندگی","زندگینامه","بیوگرافی","نقش"]);
-  const tokens = name.split(/\s+/).filter(token => !stopWords.has(normalizePersonText(token)) && normalizePersonText(token).length > 1);
+  let name = match[1].trim();
+  // Cut off natural-language instructions after the person's name.
+  name = name.replace(/\s+(?:رو|را|برام|برایم|بهم|به\s+من|لطفا|لطفاً|تبدیل|تهیه|بنویس|بگو|ارائه|توضیح|متن|اطلاعات|کامل|مختصر|سخنرانی|کن|کنید|بده|بدید|بگو)\b.*$/i, "").trim();
+  // A conjunction usually introduces the subject of the speech, not part of a person's name.
+  name = name.replace(/\s+(?:و|در|از|برای|درباره|در\s+ایران)\s+.+$/i, "").trim();
+  const stopWords = new Set([
+    "لطفا","لطفاً","بهم","به","من","برام","برایم","بده","بدید","بنویس","بگو",
+    "ارائه","کن","کنید","توضیح","متن","کامل","مختصر","اطلاعات","زندگی",
+    "زندگی‌نامه","زندگینامه","نامه","بیوگرافی","نقش","رو","را","سخنرانی","تبدیل"
+  ]);
+  const tokens = name.split(/\s+/).filter(token =>
+    !stopWords.has(normalizePersonText(token)) && normalizePersonText(token).length > 1
+  );
   if (!tokens.length) return null;
   return { name: tokens.join(" "), tokens };
 }
@@ -233,9 +251,18 @@ async function lookupPersonSources(question) {
     p && !p.missing && !p.pageprops?.disambiguation && String(p.extract || "").trim().length > 100
   );
   const requested = normalizePersonText(lookup.name);
-  // Never pick a page merely because one token overlaps. A biography is used only
-  // when the canonical encyclopedia title exactly matches the complete requested name.
-  const exact = pages.filter(page => normalizePersonText(page.title) === requested);
+  // Accept only explicit, well-known honorific aliases; never infer identity from a
+  // shared surname or a single overlapping token.
+  const verifiedAliases = {
+    "شهید بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"],
+    "دکتر بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"],
+    "آیت الله بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"],
+    "آیت الله دکتر بهشتی": ["سید محمد بهشتی", "محمد حسینی بهشتی", "سید محمد حسینی بهشتی"]
+  };
+  const acceptedTitles = new Set([requested, ...(verifiedAliases[requested] || []).map(normalizePersonText)]);
+  // Never pick a page merely because one token overlaps. Require the complete
+  // requested title or a deliberately verified alias.
+  const exact = pages.filter(page => acceptedTitles.has(normalizePersonText(page.title)));
   if (exact.length !== 1) {
     return {
       lookup,
