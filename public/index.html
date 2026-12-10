@@ -980,7 +980,7 @@ let aiMessages=[],aiAvailableTopics=[],aiSelectedTopic="";
      let timer;
      const part=await Promise.race([
       reader.read(),
-      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل بیش از ۱۵ ثانیه متوقف شد؛ دوباره تلاش کن.")),15000)})
+      new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("پاسخ مدل بیش از ۱۰ ثانیه متوقف شد؛ دوباره تلاش کن.")),10000)})
      ]).finally(()=>clearTimeout(timer));
      if(part.done)break;
      buffer+=decoder.decode(part.value,{stream:true});
