@@ -150,3 +150,37 @@ body{background:radial-gradient(ellipse at 12% 8%,#dce8ff 0,transparent 28%),rad
 .wisdom-quote-links a:hover{opacity:1;color:#fff}
 .wisdom-avatar{object-fit:cover;object-position:center top}
 @media(max-width:680px){.aurora-admin-ai{padding:14px;margin:12px 0}.aai-form{grid-template-columns:1fr}.aai-form button{min-height:44px}.aai-bubble{max-width:96%}}
+
+
+/* MODERN ORANGE THEME — replaces the previous navy/blue visual accents */
+:root{
+ --aurora-blue:#f97316;--aurora-cyan:#fb923c;--aurora-violet:#ea580c;--aurora-amber:#fdba74;
+ --accent:#f97316;--accent-strong:#ea580c;
+}
+body{
+ background:radial-gradient(ellipse at 12% 8%,#ffedd5 0,transparent 30%),
+ radial-gradient(ellipse at 92% 18%,#fed7aa 0,transparent 27%),
+ radial-gradient(ellipse at 50% 100%,#fff7ed 0,transparent 32%),#fffaf5!important;
+}
+.hero,.aurora-dashboard{
+ background:radial-gradient(circle at 15% 15%,#ffffff38,transparent 24%),
+ radial-gradient(circle at 82% 90%,#fb923c55,transparent 30%),
+ linear-gradient(125deg,#7c2d12,#c2410c 52%,#f97316)!important;
+ box-shadow:0 24px 70px #c2410c35!important;
+}
+.aurora-dashboard-kicker{color:#ffedd5}
+.aurora-quickstat strong{color:#c2410c}
+.aurora-admin-editor{
+ background:radial-gradient(circle at 100% 0,#ffedd5,transparent 34%),linear-gradient(145deg,#fff,#fffaf5);
+ border-color:#fed7aa;
+}
+.aurora-admin-editor textarea{background:#2b160d;border-color:#9a3412}
+.btn:not(.danger){background:linear-gradient(120deg,#ea580c,#f97316);color:#fff}
+.btn.secondary{background:#fff7ed!important;color:#9a3412!important;border-color:#fed7aa!important}
+.nav.active,.mobile-nav-item.active{background:#ffedd5!important;color:#c2410c!important}
+.tag{background:#ffedd5!important;color:#9a3412!important}
+.panel,.stat,.member-card,.announcement-card,.community-item{border-color:#f1e4d8}
+.wisdom-quote{border-color:#fed7aa!important;background:linear-gradient(135deg,#fff7ed,#fff)!important}
+.wisdom-quote-kicker{color:#c2410c!important}
+.wisdom-quote-author{color:#9a3412!important}
+@media(prefers-reduced-motion:reduce){.view.active,.aurora-dashboard-orb,.aurora-dashboard:before,.aurora-dashboard:after{animation:none!important}}
