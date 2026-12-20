@@ -58,6 +58,24 @@ function renderWisdomQuote(nextQuote){
  box.querySelector(".wisdom-avatar-name").textContent=q.author;
 }
 
+
+/* Load the maintained quote catalogue; keep the small inline set as offline fallback. */
+async function loadWisdomCatalogue(){
+ try{
+  const response=await fetch("/data/wisdom-quotes.json",{cache:"no-cache"});
+  if(!response.ok)throw new Error("quote catalogue unavailable");
+  const rows=await response.json();
+  if(!Array.isArray(rows)||rows.length<1)throw new Error("invalid quote catalogue");
+  const clean=rows.filter(q=>q&&typeof q.text==="string"&&q.text.trim()&&typeof q.author==="string"&&q.author.trim());
+  if(clean.length){
+   wisdomQuotes=clean;
+   wisdomDeck=[];wisdomSeen=new Set();readSeenQuotes();
+   if($("#wisdomQuote"))renderWisdomQuote(nextWisdomQuote());
+  }
+ }catch(error){console.warn("Wisdom catalogue fallback:",error)}
+}
+loadWisdomCatalogue();
+
 function addDashboard(){
  const dash=$("#dashboard");if(!dash||dash.querySelector(".aurora-dashboard"))return;
  const hero=document.createElement("section");hero.className="aurora-dashboard";hero.innerHTML='<div class="aurora-dashboard-content"><span class="aurora-dashboard-kicker"><i></i> MOSHAHEER · LIVE OVERVIEW</span><h2>به جهان پویای مشاهیر خوش آمدید</h2><p>مرکز فرماندهی انجمن؛ جایی برای دیدن مسیر رشد، دستاوردها، سخنرانی‌ها و حرکت اعضا به سوی قله‌های تازه.</p></div><div class="aurora-dashboard-orb" aria-hidden="true"></div>';
